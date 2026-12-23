@@ -31,6 +31,7 @@ Raspberry X Manager is one app with two jobs:
 - **Your own profiles.** Save your setup, export it as a file and share it with friends.
 - **Checks after Windows updates.** If an update changed some tweaks, the app shows them and puts them back when you want.
 - **You decide.** Microsoft Defender and Windows Update stay on until you change them.
+- **Going open source.** The full source code will be published here, so everyone can see what each tweak does.
 
 ## Setup
 
@@ -79,6 +80,10 @@ Raspberry X Manager opens by itself and guides you:
 ## Bugs and feedback
 
 Found a bug or have an idea? Post it on the [Discord](https://discord.gg/DSuF6XgXMG) or open an [issue](https://github.com/mih7ael/raspberry-x-os/issues).
+
+## Open source
+
+Raspberry X OS is going open source, like the [RX Launcher](https://github.com/mih7ael/raspberry-x-launcher). The source code of the app and all tweaks will be published in this repository. It is not here yet.
 
 ## Third-party software
 
