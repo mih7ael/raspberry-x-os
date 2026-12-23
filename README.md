@@ -13,6 +13,9 @@
   <a href="https://discord.gg/DSuF6XgXMG"><b>💬 Join the Discord</b></a>
 </p>
 
+> [!WARNING]
+> The tweaks and settings of Raspberry X Manager are strictly intended for **Raspberry X OS**, installed with the ISO that the app builds. They are not meant for any other Windows and may cause problems there. On a normal PC, use the app only to create the ISO and the USB stick. Do not copy the app out of the ISO or try to skip the installation.
+
 ## How it works
 
 Raspberry X Manager is one app with two jobs:
