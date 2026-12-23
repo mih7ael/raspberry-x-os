@@ -42,7 +42,7 @@ You need a PC with Windows 11, a Windows 11 Pro license, and a USB stick with 16
 ### 1. Build the ISO
 
 1. Download `RaspberryX-Manager-Setup-<version>.exe` from the [latest release](https://github.com/mih7ael/raspberry-x-os/releases/latest) and run it.
-2. Download the Windows 11 ISO (x64) from [Microsoft](https://www.microsoft.com/software-download/windows11). In the app, **Show me how** explains it with pictures.
+2. Download the Windows 11 ISO (x64) from [Microsoft](https://www.microsoft.com/software-download/windows11). In the app, **Tutorial** explains it with pictures.
 3. Choose that ISO in the app. If you reinstall the same PC, also add its network drivers, so Wi-Fi works right away.
 4. Build the ISO.
 
@@ -71,7 +71,7 @@ Raspberry X Manager opens by itself and guides you:
 
 ## Good to know
 
-- Version 1.0.0 is the first public version. Expect bugs, and use it at your own risk.
+- Raspberry X is still new. Expect bugs, and use it at your own risk.
 - Printing and the camera are off after applying a profile. Both can be turned on again.
 - There is no finished ISO to download here, because Windows belongs to Microsoft. Please do not share yours.
 - To go back to normal Windows, install the original ISO from Microsoft.
