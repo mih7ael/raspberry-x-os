@@ -30,11 +30,13 @@ Choose what you want to make:
 - **USB stick** works on every PC and is the best choice.
 - **Only the ISO file** is for a virtual machine or your own USB tool.
 
-If you install on this same PC, also add its **network drivers**. Then Wi-Fi works right after the installation.
+If you install on this same PC, also add its **network drivers**. Then Wi-Fi works right after the installation. Turn it off when the ISO is for another PC or a virtual machine.
 
 ### 3. Your PC
 
-Choose your user name, the name of the PC, the time zone and the keyboard. You can add a folder of up to 4 GB. Its files are on the desktop of the new Windows. Everyone who gets the ISO can open them, so leave out private files.
+Choose your user name, the name of the PC, the time zone and the keyboard. The app starts with the keyboard of this PC. The new Windows only gets the keyboard you choose here, and you can add more later.
+
+You can add a folder of up to 4 GB. Its files are on the desktop of the new Windows. Everyone who gets the ISO can open them, so leave out private files.
 
 ### 4. Settings
 

@@ -1,6 +1,7 @@
 ﻿# Writes the vault: one Markdown note for each change that Raspberry X makes, for Obsidian, and the same data as one
 # JSON file for the website. Everything comes from the tweak files. Run it after a change in payload\RaspberryX\Tweaks.
 # The notes in vault\Facts are written by hand and are never touched.
+# The JSON also goes into the public docs, because raspberryx.net reads it from GitHub. The notes stay private.
 param([string]$Out = (Join-Path (Split-Path -Parent $PSScriptRoot) 'vault'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -154,5 +155,10 @@ $homeNote = @('# Raspberry X', '', 'Every change that Raspberry X makes to Windo
 # A pipe inside a table needs a backslash in Obsidian.
 $homeNote = $homeNote | ForEach-Object { if ($_ -match '^\| \[\[') { $_ -replace '(\[\[[^\]|]+)\|', '$1\|' } else { $_ } }
 [IO.File]::WriteAllText((Join-Path $Out 'Home.md'), (($homeNote -join "`n") + "`n"), $utf8)
-[IO.File]::WriteAllText((Join-Path $Out 'data\raspberry-x.json'), ((ConvertTo-Json $data -Depth 8) + "`n"), $utf8)
-Write-Host "Vault written: $($used.Count) notes and data\raspberry-x.json."
+$json = (ConvertTo-Json $data -Depth 8) + "`n"
+[IO.File]::WriteAllText((Join-Path $Out 'data\raspberry-x.json'), $json, $utf8)
+# In the public repository the folder is docs and not github\docs.
+$docs = Join-Path $root 'github\docs'
+if (-not (Test-Path -LiteralPath $docs)) { $docs = Join-Path $root 'docs' }
+[IO.File]::WriteAllText((Join-Path $docs 'raspberry-x.json'), $json, $utf8)
+Write-Host "Vault written: $($used.Count) notes, and raspberry-x.json for the vault and the public docs."

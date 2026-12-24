@@ -41,4 +41,11 @@ Tweaks are plain lists in `payload\RaspberryX\Tweaks`. The [guide](../payload/Ra
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Test-Payload.ps1
 ```
 
+Then write the lists in the documentation and `docs\raspberry-x.json` again. The website raspberryx.net reads both:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Build-Docs.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Build-Vault.ps1
+```
+
 The tests only read and simulate. Test real changes in a virtual machine, never on your own PC.

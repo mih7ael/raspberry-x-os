@@ -29,7 +29,7 @@ $rules = [System.IO.File]::ReadAllText((Join-Path $root 'AGENTS.md'))
 $end = $rules.IndexOf('## User constraints')
 if ($end -lt 0) { throw 'AGENTS.md has no part "User constraints".' }
 [System.IO.File]::WriteAllText((Join-Path $Target 'AGENTS.md'), $rules.Substring(0, $end).TrimEnd() + "`n", $utf8)
-[System.IO.File]::WriteAllText((Join-Path $Target '.gitignore'), (@('node_modules/', 'dist/', 'target/', 'app/src-tauri/gen/', 'work/', '.tools/', 'installer/', 'payload/RaspberryX/RaspberryX.exe', 'payload/RaspberryX/Config/', 'payload/RaspberryX/Logs/', '*.iso', '*.log') -join "`n") + "`n", $utf8)
+[System.IO.File]::WriteAllText((Join-Path $Target '.gitignore'), (@('node_modules/', 'dist/', 'target/', 'app/src-tauri/gen/', 'work/', '.tools/', 'installer/', 'vault/', 'payload/RaspberryX/RaspberryX.exe', 'payload/RaspberryX/Config/', 'payload/RaspberryX/Logs/', '*.iso', '*.log') -join "`n") + "`n", $utf8)
 [System.IO.File]::WriteAllText((Join-Path $Target '.gitattributes'), (@('* -text', '*.pow binary') -join "`n") + "`n", $utf8)
 
 # A last look: nothing with the name of a Windows account may be in the copy.

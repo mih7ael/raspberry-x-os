@@ -3,7 +3,9 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $tweaks = Join-Path $root 'payload\RaspberryX\Tweaks'
+# In the public repository the folder is docs and not github\docs.
 $out = Join-Path $root 'github\docs\catalog'
+if (-not (Test-Path -LiteralPath $out)) { $out = Join-Path $root 'docs\catalog' }
 $base = Import-PowerShellDataFile (Join-Path $tweaks 'Overall\Baseline.psd1')
 $parts = @(Get-ChildItem (Join-Path $tweaks 'Overall\WindowsOptions*.psd1') | Sort-Object { $_.BaseName -ne 'WindowsOptions' }, Name | ForEach-Object { Import-PowerShellDataFile $_.FullName })
 $options = @($parts | ForEach-Object { $_.Options } | Where-Object { $_ })

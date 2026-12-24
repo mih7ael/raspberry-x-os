@@ -3,8 +3,9 @@
 </h1>
 
 <p align="center">
+  <a href="https://raspberryx.net"><img alt="Website: visit" src="https://img.shields.io/badge/Website-Visit-E3114B?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
   <a href="https://discord.gg/DSuF6XgXMG"><img alt="Discord: join" src="https://img.shields.io/badge/Discord-Join-E3114B?style=for-the-badge&logo=discord&logoColor=white"></a>
-  <a href="docs/README.md"><img alt="Documentation: read" src="https://img.shields.io/badge/Documentation-Read-E3114B?style=for-the-badge&logo=readthedocs&logoColor=white"></a>
+  <a href="https://raspberryx.net/docs/"><img alt="Documentation: read" src="https://img.shields.io/badge/Documentation-Read-E3114B?style=for-the-badge&logo=readthedocs&logoColor=white"></a>
   <a href="https://github.com/mih7ael/raspberry-x-os/releases/latest"><img alt="Download the latest version" src="https://img.shields.io/github/v/release/mih7ael/raspberry-x-os?style=for-the-badge&label=Download&logo=github&logoColor=white&color=E3114B"></a>
 </p>
 
@@ -45,7 +46,7 @@ The app runs on your PC and collects no data about you.
 
 ## Help and bugs
 
-Read the [documentation](docs/README.md) and the [FAQ](docs/faq.md) first. For questions, ideas and bugs, join our [Discord](https://discord.gg/DSuF6XgXMG). Bugs are only reported there.
+Read the [documentation](https://raspberryx.net/docs/) and the [FAQ](docs/faq.md) first. The documentation is also here on GitHub, in the folder [`docs`](docs/README.md). For questions, ideas and bugs, join our [Discord](https://discord.gg/DSuF6XgXMG). Bugs are only reported there.
 
 ## Open source
 

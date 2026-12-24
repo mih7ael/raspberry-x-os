@@ -1,6 +1,6 @@
 [package]
 name = "raspberry-x-os"
-version = "1.0.2"
+version = "1.0.0"
 description = "Raspberry X: PC tweaks and Windows settings in one app"
 authors = ["Raspberry X"]
 license = "GPL-3.0-or-later"

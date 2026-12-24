@@ -5,7 +5,7 @@
 ## What you need
 
 - A 64-bit PC (x64) that runs Windows 11 now, to create the ISO.
-- A USB stick with 16 GB or more. **Everything on it is deleted.**
+- A USB stick with 16 GB or more. **Everything on it is deleted.** You do not need one for a virtual machine.
 - A Windows 11 Pro license. Raspberry X does not activate Windows.
 - About 20 GB of free space while the ISO is made. The app shows the exact number.
 - Internet during the first setup.

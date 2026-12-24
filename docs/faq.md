@@ -1,8 +1,6 @@
 # FAQ
 
 [Documentation](README.md) › FAQ
-WEOAODAODAODAJDAHDAHBSUDHBASDHBASJHD BADBA DHBADHBA DBA
-DANHDAHBDASHBDASBGHDASHUDHAUDHAUDA
 
 ### Can I use it on the Windows I have now?
 
@@ -47,6 +45,10 @@ Yes, from the Microsoft Store, which stays by default. Edge can be installed fro
 ### How do I go back to a normal Windows?
 
 Create a stick with the original Windows 11 from Microsoft and install it. Back up your files first.
+
+### Do I need a new ISO when the app gets an update?
+
+No. The app updates itself, also during the first setup. A new ISO only gives you a newer Windows and changes to the installation itself.
 
 ### Is it open source?
 

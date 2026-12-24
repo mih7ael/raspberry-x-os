@@ -940,6 +940,7 @@ if (Test-Path -LiteralPath $appExe) {
         $tauriConfText = Get-Content -LiteralPath $tauriConfPath -Raw
         Assert-Equal ($tauriConfText -like '*"title": "Raspberry X Manager"*') $true 'window title is Raspberry X Manager'
         Assert-Equal ($tauriConfText -notlike '*Raspberry X OS*') $true 'window config has no OS name'
+        Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\lib.rs') -Raw) -match 'fit_screen\(&mut config\);\s+tauri::WebviewWindowBuilder::from_config') $true 'the window is never bigger than the free part of the screen'
     }
     $uiFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'app\src') -Recurse -File | Where-Object { $_.Extension -in @('.ts', '.tsx') -and $_.Name -notlike 'mock*' })
     Assert-Equal ($uiFiles.Count -ge 10) $true 'app UI source files found'
@@ -1112,6 +1113,42 @@ if (Test-Path -LiteralPath $vaultFile) {
     Assert-Equal ((@($vault.tweaks | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.scope, $_.path, $_.name, $_.value }) | Sort-Object) -join ';') ((@($baseline.Registry | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.Scope, $_.Path, $_.Name, $_.Value }) | Sort-Object) -join ';') 'the vault has the same tweaks as the app'
     Assert-Equal (@($vault.services).Count, @($vault.tasks).Count, @($vault.commands).Count, @($vault.apps).Count -join ',') (@($baseline.ServicesToDisable).Count, @($baseline.TasksToDisable).Count, @($baseline.CommandsToRun).Count, 66 -join ',') 'the vault has every service, task, command and app'
 }
+# The website reads the docs and this JSON from GitHub. Run tools\Build-Docs.ps1 and tools\Build-Vault.ps1 when this fails.
+$docsDir = Join-Path $root 'github\docs'
+if (-not (Test-Path -LiteralPath $docsDir)) { $docsDir = Join-Path $root 'docs' }
+$siteText = [IO.File]::ReadAllText((Join-Path $docsDir 'raspberry-x.json'))
+$site = $siteText | ConvertFrom-Json
+Assert-Equal $site.version ([IO.File]::ReadAllText((Join-Path $root 'app\src-tauri\tauri.conf.json')) | ConvertFrom-Json).version 'website data: version of the app'
+Assert-Equal ((@($site.tweaks | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.scope, $_.path, $_.name, $_.value }) | Sort-Object) -join ';') ((@($baseline.Registry | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.Scope, $_.Path, $_.Name, $_.Value }) | Sort-Object) -join ';') 'website data: the same tweaks as the app'
+$siteOptions = @(Get-ChildItem (Join-Path $overallDir 'WindowsOptions*.psd1') | ForEach-Object { (Import-PowerShellDataFile $_.FullName).Options } | Where-Object { $_ })
+$siteApps = @(Get-Content -LiteralPath (Join-Path $overallDir 'remove-apps.txt') | Where-Object { $_.Trim() -and $_ -notmatch '^\s*#' })
+$realCounts = [ordered]@{ tweaks = @($baseline.Registry).Count; commands = @($baseline.CommandsToRun).Count; services = @($baseline.ServicesToDisable).Count; tasks = @($baseline.TasksToDisable).Count
+    apps = $siteApps.Count; appsRemovedByDefault = @($siteApps | Where-Object { $_.Trim() -notin 'Microsoft.WindowsStore', 'Microsoft.StorePurchaseApp' }).Count; settings = $siteOptions.Count }
+Assert-Equal (@($site.counts.PSObject.Properties.Name) -join ',') (@($realCounts.Keys) -join ',') 'website data: every count is checked'
+foreach ($name in $realCounts.Keys) {
+    Assert-Equal $site.counts.$name $realCounts[$name] ('website data: count of ' + $name)
+    if ($name -ne 'appsRemovedByDefault') { Assert-Equal @($site.$name).Count $realCounts[$name] ('website data: list of ' + $name) }
+}
+Assert-Equal @($site.profiles).Count 3 'website data: three profiles'
+if (Test-Path -LiteralPath $vaultFile) { Assert-Equal ([IO.File]::ReadAllText($vaultFile) -ceq $siteText) $true 'the vault and the public docs have the same JSON' }
+# Links between the pages, and the headlines they point to, as GitHub names them.
+function Get-Anchor([string]$Text) { ((($Text -replace '[*`]', '').Trim().ToLower() -replace '[^\p{L}\p{N} _-]', '') -replace ' ', '-') }
+$docBroken = @()
+$repoDir = Split-Path -Parent $docsDir
+foreach ($page in @(Get-ChildItem -LiteralPath $docsDir -Recurse -Filter '*.md') + @(Get-Item -LiteralPath (Join-Path $repoDir 'README.md'))) {
+    $text = [IO.File]::ReadAllText($page.FullName)
+    foreach ($m in [regex]::Matches(($text -replace '(?s)```.*?```', ''), '\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"')) {
+        $link = $m.Groups[1].Value + $m.Groups[2].Value
+        if ($link -match '^(https?:|mailto:)') { continue }
+        $file, $anchor = $link -split '#', 2
+        $target = if ($file) { [IO.Path]::GetFullPath((Join-Path $page.DirectoryName $file)) } else { $page.FullName }
+        # The source folders are next to the docs only in the public repository.
+        if (-not (Test-Path -LiteralPath $target)) { $target = $target.Replace($repoDir, $root) }
+        if (-not (Test-Path -LiteralPath $target)) { if ((Split-Path -Leaf $target) -ne 'LICENSE') { $docBroken += ('{0}: {1}' -f $page.Name, $link) }; continue }
+        if ($anchor -and @([regex]::Matches([IO.File]::ReadAllText($target), '(?m)^#+ (.+?)\s*$') | Where-Object { (Get-Anchor $_.Groups[1].Value) -eq $anchor }).Count -eq 0) { $docBroken += ('{0}: {1}' -f $page.Name, $link) }
+    }
+}
+Assert-Equal ($docBroken -join '; ') '' 'no link in the docs is broken'
 Assert-Equal @($baseline.CommandsToRun).Count 24 'baseline command count'
 Assert-Equal @($baseline.CommandsToRun | Where-Object { $_.Program -eq 'reg.exe' -and $_.Arguments[1] -match 'quietmoment(postoobe|game|fullscreen|presentation)$' -and $_.Arguments[7] -match '^434201000A02.*CA500000000000$' }).Count 4 'Do not disturb never turns on by itself (user decision)'
 Assert-Equal @($baseline.CommandsToRun | Where-Object { ($_.Program -eq 'dism.exe') -ne [bool]$_['Later'] }).Count 0 'slow commands run after the restart, so Apply does not wait for them'

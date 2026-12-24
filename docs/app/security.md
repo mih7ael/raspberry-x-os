@@ -23,7 +23,7 @@ Windows ignores the switch while **Tamper Protection** is on. No app is allowed 
 
 ## The account
 
-Your account has no password after the installation. You can add one in Windows Settings under **Accounts**.
+Your account has no password after the installation. To add one, open the accounts page of Windows under **System > This PC**.
 
 ## The app itself
 

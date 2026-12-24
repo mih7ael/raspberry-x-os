@@ -23,3 +23,5 @@ A bigger update can change tweaks back. The app checks this and shows you what c
 The app looks for a new version on GitHub when it opens. Click **Update** to install it. The app checks the file before it uses it, closes and opens again.
 
 Your profile, your choices and your apps stay. If the new version has new tweaks, the app asks you to finish the update.
+
+You do not need a new ISO for an update of the app. An older ISO works too, because the first setup offers the newest version by itself.

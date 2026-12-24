@@ -41,7 +41,7 @@ use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
-const VERSION: &str = "1.0.2";
+const VERSION: &str = "1.0.0";
 /// The official download page of the Windows 11 ISO.
 const YOUTUBE_URL: &str = "https://www.youtube.com/results?search_query=how+to+change+bios+settings";
 const WINDOWS_URL: &str = "https://www.microsoft.com/software-download/windows11";
@@ -2200,6 +2200,28 @@ pub fn taskbar_app() {
     bar::run(&args);
 }
 
+/// Small screens and laptops with a high scaling have less room than the window wants. Then it gets smaller instead of being cut off.
+fn fit_screen(config: &mut tauri::utils::config::WindowConfig) {
+    use windows_sys::Win32::Foundation::RECT;
+    use windows_sys::Win32::UI::{HiDpi::GetDpiForSystem, WindowsAndMessaging::*};
+    let mut area: RECT = unsafe { std::mem::zeroed() };
+    let (read, dpi, screen) = unsafe { (SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut area as *mut RECT).cast(), 0), GetDpiForSystem(), GetSystemMetrics(SM_CYSCREEN)) };
+    if read == 0 || dpi == 0 {
+        return;
+    }
+    let real = |pixels: i32| pixels as f64 * 96.0 / dpi as f64;
+    // The first setup hides the taskbar, so its room is always kept free.
+    let (width, height) = (real(area.right - area.left), real(area.bottom - area.top).min(real(screen) - 48.0));
+    if width < 320.0 || height < 240.0 {
+        return;
+    }
+    (config.width, config.height) = (config.width.min(width), config.height.min(height));
+    (config.min_width, config.min_height) = (config.min_width.map(|w| w.min(width)), config.min_height.map(|h| h.min(height)));
+    config.center = false;
+    config.x = Some(real(area.left) + (width - config.width) / 2.0);
+    config.y = Some(real(area.top) + (height - config.height) / 2.0);
+}
+
 pub fn settings_app() {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--self-test") {
@@ -2291,6 +2313,7 @@ pub fn settings_app() {
                     (config.width, config.height) = (960.0, 740.0);
                     (config.min_width, config.min_height) = (Some(760.0), Some(600.0));
                 }
+                fit_screen(&mut config);
                 tauri::WebviewWindowBuilder::from_config(app, &config)?.build()?;
             }
             if first_setup && !preview_mode() {

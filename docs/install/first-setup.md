@@ -12,7 +12,7 @@ Connect to the internet with a cable or Wi-Fi. The app then installs all Windows
 
 If a newer version of the app is out, the setup offers it first. **Not now** goes on with the version you have.
 
-This can take a while on the first day. Windows downloads your drivers in this step too.
+This can take a while on the first day. Windows downloads your drivers in this step too. The screen stays on, so you can see how far it is.
 
 ## 2. Profile
 
