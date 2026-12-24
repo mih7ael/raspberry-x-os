@@ -3,7 +3,7 @@ import { previewPlan } from "../api";
 import { PROFILE_DETAILS, PROFILE_ORDER, profileBullets, profileInfo, profileShort } from "../profiles";
 import { useStore } from "../store";
 import type { Plan, ProfileKey } from "../types";
-import { Icon, InfoButton, Loading, Modal, PageHead } from "../ui";
+import { Icon, InfoButton, Loading, Modal, PageHead, ProfileIcon } from "../ui";
 import { ApplyMainProfile } from "./applyprofile";
 import { tweakItems, type TweakItem, type TweakKind } from "./tweaks";
 
@@ -107,6 +107,7 @@ export function ProfilesPage() {
           const applied = state.appliedProfile === key;
           return (
             <section key={key} className={`profile-card ${applied ? "is-selected" : ""}`}>
+              <ProfileIcon profile={key} />
               <div className="profile-card-top">
                 <strong>
                   {profileShort(key)} <InfoButton label={`the ${profileShort(key)} profile`} onClick={() => setInfo(key)} />

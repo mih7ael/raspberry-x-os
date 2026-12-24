@@ -121,7 +121,7 @@ const state = (withPlan: boolean): AppState => ({
   rxOs: !new URLSearchParams(location.search).has("pc"), copiedOs: new URLSearchParams(location.search).has("copied"), setupDone: applied !== null, setupResume: 0, setupStep: new URLSearchParams(location.search).has("step") ? { step: new URLSearchParams(location.search).get("step") as "profile", profile: "Low" } : null, newTweaks: updated === "tweaks", appUpdated: updated !== null, appliedProfile: applied, appliedAt: applied && "2026-12-21T12:00:00Z", config,
   plan: withPlan ? plan(applied ?? "High", config.removeEdge, config.disabled) : null,
   powerPlans: [["381b4222-f694-41f0-9685-ff5bb260df2e", "Balanced"], ...Object.values(POWER).filter(([id]) => plans.has(id))].map(([id, name]) => ({ id, name, active: id === power })),
-  baseDir: "C:\\RaspberryX", logDir: "C:\\RaspberryX\\Logs", version: "1.0.1", elevated: true,
+  baseDir: "C:\\RaspberryX", logDir: "C:\\RaspberryX\\Logs", version: "1.0.2", elevated: true,
 });
 
 /** The same groups as remove-apps.txt. */
@@ -216,7 +216,7 @@ export async function handle(command: string, a: any): Promise<unknown> {
     case "custom_wallpaper": return "";
     case "pick_wallpaper": return { ok: true, path: "", url: "" };
     case "install_update": await wait(1500); return ok;
-    case "check_update": return { ok: true, current: "1.0.1", latest: new URLSearchParams(location.search).get("newer"), updateAvailable: new URLSearchParams(location.search).has("newer"), url: "", checked: true };
+    case "check_update": return { ok: true, current: "1.0.2", latest: new URLSearchParams(location.search).get("newer"), updateAvailable: new URLSearchParams(location.search).has("newer"), url: "", checked: true };
     case "install_windows_updates": updatesOpened ||= Date.now(); return ok;
     case "windows_update_status": {
       if (new URLSearchParams(location.search).has("problem")) return { ok: true, upToDate: false, searching: false, working: false, searched: Date.now() / 1000, reboot: false, running: false, problem: "Windows could not install an update. The download failed. (0x80240022)", waiting: [{ title: "2026-12 Security Update (KB5099001)", state: "waiting", percent: null }], failed: [], optional: [] };

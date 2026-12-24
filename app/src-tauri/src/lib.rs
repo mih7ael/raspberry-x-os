@@ -41,7 +41,7 @@ use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
-const VERSION: &str = "1.0.1";
+const VERSION: &str = "1.0.2";
 /// The official download page of the Windows 11 ISO.
 const YOUTUBE_URL: &str = "https://www.youtube.com/results?search_query=how+to+change+bios+settings";
 const WINDOWS_URL: &str = "https://www.microsoft.com/software-download/windows11";

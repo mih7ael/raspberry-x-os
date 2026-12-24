@@ -3,7 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as KeyEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { inTauri, setupPower } from "./api";
-import type { WinUpdate } from "./types";
+import type { ProfileKey, WinUpdate } from "./types";
 import osLogo from "./assets/logo-os.svg";
 import launcherLogo from "./assets/logo-launcher.svg";
 import logo from "./assets/logo-manager.svg";
@@ -66,6 +66,21 @@ export type IconName =
   | "updates"
   | "wifi"
   | "x";
+
+/** The icons of the three profiles, drawn by the user. */
+const PROFILE_ICONS: Record<ProfileKey, string> = {
+  Low: "M20 4c-7 0-13 4-13 11v2M7 17l-3 3M7 14h6M10 10.5h6",
+  Balanced: "M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z",
+  High: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
+};
+
+export function ProfileIcon({ profile }: { profile: ProfileKey }) {
+  return (
+    <svg className="profile-icon" width={30} height={30} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={PROFILE_ICONS[profile]} />
+    </svg>
+  );
+}
 
 export function Icon({ name, size = 16, className = "" }: { name: IconName; size?: number; className?: string }) {
   const props = {

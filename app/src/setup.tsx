@@ -8,7 +8,7 @@ import { ProtectionReminder, SecurityStep } from "./security";
 import { errorText, useStore } from "./store";
 import { TermsLink } from "./terms";
 import type { ProfileKey } from "./types";
-import { Icon, Loading, OsLogo, Steps, TitleBar } from "./ui";
+import { Icon, Loading, OsLogo, ProfileIcon, Steps, TitleBar } from "./ui";
 
 type Step = "update" | "welcome" | "ready" | "profile" | "security" | "applying" | "done" | "error";
 const STEPS = ["Get ready", "Profile", "Windows Security", "Apply"];
@@ -176,6 +176,7 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
             <div className="profile-grid" role="radiogroup" aria-label="Profiles">
               {PROFILE_ORDER.map((key) => (
                 <button key={key} type="button" role="radio" aria-checked={key === profile} className={`profile-card is-choice ${key === profile ? "is-selected" : ""}`} onClick={() => setChosen(key)}>
+                  <ProfileIcon profile={key} />
                   <span className="profile-card-top">
                     <strong>{profileShort(key)}</strong>
                     {key === recommended && <span className="chip chip-accent">Best for this PC</span>}
