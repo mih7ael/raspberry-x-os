@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::Power::{SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED};
 use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_TIME_CRITICAL};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_ESCAPE, VK_LWIN, VK_RWIN, VK_SHIFT};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -52,6 +53,9 @@ const HOOK_AGE: Duration = Duration::from_secs(1);
 
 /// The second net: a Start menu that opened anyway, for example with a touch, closes at once.
 fn close_start() {
+    // The updates take longer than the screen stays on, and a dark screen looks like a crash. Windows drops this
+    // request by itself when the thread ends.
+    unsafe { SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED) };
     while is_locked() {
         crate::shell::close_start_menu();
         std::thread::sleep(Duration::from_millis(100));

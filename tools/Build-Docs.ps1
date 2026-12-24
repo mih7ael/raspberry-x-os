@@ -48,8 +48,8 @@ $page = @('# Services and background tasks', '', '[Documentation](../README.md) 
     '> [!NOTE]', '> Printing is off after you apply a profile. Turn on **Printing** in the app to use a printer.', '',
     "## Services ($($base.ServicesToDisable.Count))", '', '| Service | Why it is off |', '| --- | --- |')
 foreach ($s in $base.ServicesToDisable) { $page += '| `{0}` | {1} |' -f $s.Name, (Format-Cell $s.Reason) }
-$page += @('', 'On Low-end PCs with a hard disk or another slow drive, `SysMain` is off too.', '', "## Background tasks ($($base.TasksToDisable.Count))", '', '| Task | Folder in Task Scheduler |', '| --- | --- |')
-foreach ($t in $base.TasksToDisable) { $page += '| {0} | `{1}` |' -f $t.Name, $t.Path.TrimEnd('\') }
+$page += @('', 'On Low-end PCs with a hard disk or another slow drive, `SysMain` is off too.', '', "## Background tasks ($($base.TasksToDisable.Count))", '', '| Task | What it does | Folder in Task Scheduler |', '| --- | --- | --- |')
+foreach ($t in $base.TasksToDisable) { $page += '| {0} | {1} | `{2}` |' -f $t.Name, (Format-Cell $t.Reason), $t.Path.TrimEnd('\') }
 Save-Page 'services.md' $page
 
 $page = @('# Windows settings in the app', '', '[Documentation](../README.md) › Windows settings in the app', '',

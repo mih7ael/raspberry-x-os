@@ -41,7 +41,7 @@ use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
-const VERSION: &str = "1.0.0";
+const VERSION: &str = "1.0.1";
 /// The official download page of the Windows 11 ISO.
 const YOUTUBE_URL: &str = "https://www.youtube.com/results?search_query=how+to+change+bios+settings";
 const WINDOWS_URL: &str = "https://www.microsoft.com/software-download/windows11";
@@ -58,6 +58,7 @@ const PLAN_GUIDS: [(&str, &str); 3] = [
 ];
 // GitHub repository for app update checks. Users can change it in Config\updates.json.
 const DEFAULT_UPDATE_REPO: &str = "mih7ael/raspberry-x-os";
+const WEBSITE_URL: &str = "https://raspberryx.net";
 const DISCORD_URL: &str = "https://discord.gg/DSuF6XgXMG";
 
 // Safe preview mode (`--preview`): simulated hardware, dry runs and in-memory state only.
@@ -1725,6 +1726,7 @@ fn open_link(link: String) -> Value {
     let root = app_root();
     let (repo, _) = update_settings(&root);
     let url = match link.as_str() {
+        "website" => WEBSITE_URL.to_string(),
         "discord" => DISCORD_URL.to_string(),
         "releases" => release_url(&repo),
         "windows" => WINDOWS_URL.to_string(),

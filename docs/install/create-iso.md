@@ -25,10 +25,10 @@ It must be an original Windows 11 for x64 with version 25H2 or newer.
 
 ### 2. Setup
 
-Choose how you want to install:
+Choose what you want to make:
 
 - **USB stick** works on every PC and is the best choice.
-- **Mount the ISO** works without a stick, but only on this PC.
+- **Only the ISO file** is for a virtual machine or your own USB tool.
 
 If you install on this same PC, also add its **network drivers**. Then Wi-Fi works right after the installation.
 

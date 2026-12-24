@@ -121,7 +121,7 @@ const state = (withPlan: boolean): AppState => ({
   rxOs: !new URLSearchParams(location.search).has("pc"), copiedOs: new URLSearchParams(location.search).has("copied"), setupDone: applied !== null, setupResume: 0, setupStep: new URLSearchParams(location.search).has("step") ? { step: new URLSearchParams(location.search).get("step") as "profile", profile: "Low" } : null, newTweaks: updated === "tweaks", appUpdated: updated !== null, appliedProfile: applied, appliedAt: applied && "2026-12-21T12:00:00Z", config,
   plan: withPlan ? plan(applied ?? "High", config.removeEdge, config.disabled) : null,
   powerPlans: [["381b4222-f694-41f0-9685-ff5bb260df2e", "Balanced"], ...Object.values(POWER).filter(([id]) => plans.has(id))].map(([id, name]) => ({ id, name, active: id === power })),
-  baseDir: "C:\\RaspberryX", logDir: "C:\\RaspberryX\\Logs", version: "1.0.0", elevated: true,
+  baseDir: "C:\\RaspberryX", logDir: "C:\\RaspberryX\\Logs", version: "1.0.1", elevated: true,
 });
 
 /** The same groups as remove-apps.txt. */
@@ -191,7 +191,7 @@ export async function handle(command: string, a: any): Promise<unknown> {
       if (a.seen.length > 0 || !location.search.includes("found") || (looks += 1) < 3) return { ok: true, path: "" };
       return { ...(await handle("pick_iso", {}) as object), id: "a" };
     case "pick_iso": window.dispatchEvent(new CustomEvent("mock-check", { detail: "Win11_English_x64.iso" })); await wait(1500); return { ok: true, path: "C:\\Win11.iso", name: "Windows 11 Pro", build: "26300.9457", language: "en-US", sizeGb: 8.4, apps: ISO_APPS };
-    case "iso_defaults": return { timeZone: "b", zones: system.time.zones, keyboard: "0407:00000407", keyboards: [{ id: "0407:00000407", name: "German" }, { id: "0409:00000409", name: "US" }], browsers: [["Google.Chrome.EXE", "Google Chrome", "Browser from Google"], ["Mozilla.Firefox", "Mozilla Firefox", "Open source browser from Mozilla"]].map(([id, name, about]) => ({ id, name, about })) };
+    case "iso_defaults": return { timeZone: "b", zones: system.time.zones, keyboard: "0409:00000407", keyboards: [{ id: "0407:00000407", name: "German" }, { id: "0409:00000409", name: "US" }], browsers: [["Google.Chrome.EXE", "Google Chrome", "Browser from Google"], ["Mozilla.Firefox", "Mozilla Firefox", "Open source browser from Mozilla"]].map(([id, name, about]) => ({ id, name, about })) };
     case "pick_files": return { ok: true, path: "C:\\Users\\me\\Documents\\My installers", sizeMb: 740 };
     case "pick_made_iso": return { ok: true, path: "C:\\Users\\me\\Desktop\\RaspberryX-OS.iso" };
     case "check_made_iso": await wait(1500); return location.search.includes("wrongiso") ? { ok: false, message: "This is not a Raspberry X OS ISO. Create one with this app first." } : ok;
@@ -216,7 +216,7 @@ export async function handle(command: string, a: any): Promise<unknown> {
     case "custom_wallpaper": return "";
     case "pick_wallpaper": return { ok: true, path: "", url: "" };
     case "install_update": await wait(1500); return ok;
-    case "check_update": return { ok: true, current: "1.0.0", latest: new URLSearchParams(location.search).get("newer"), updateAvailable: new URLSearchParams(location.search).has("newer"), url: "", checked: true };
+    case "check_update": return { ok: true, current: "1.0.1", latest: new URLSearchParams(location.search).get("newer"), updateAvailable: new URLSearchParams(location.search).has("newer"), url: "", checked: true };
     case "install_windows_updates": updatesOpened ||= Date.now(); return ok;
     case "windows_update_status": {
       if (new URLSearchParams(location.search).has("problem")) return { ok: true, upToDate: false, searching: false, working: false, searched: Date.now() / 1000, reboot: false, running: false, problem: "Windows could not install an update. The download failed. (0x80240022)", waiting: [{ title: "2026-12 Security Update (KB5099001)", state: "waiting", percent: null }], failed: [], optional: [] };

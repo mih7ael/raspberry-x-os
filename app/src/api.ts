@@ -131,7 +131,7 @@ export const setActivePowerPlan = (guid: string) => call<ActionResult>("set_acti
 export const checkUpdate = (force = false) => call<UpdateInfo>("check_update", { force });
 /** Downloads and starts the new version. The app closes and opens again. */
 export const installUpdate = () => call<ActionResult>("install_update");
-export const openLink = (link: "discord" | "releases" | "windows" | "youtube" | "files" | "launcher") => call<ActionResult>("open_link", { link });
+export const openLink = (link: "website" | "discord" | "releases" | "windows" | "youtube" | "files" | "launcher") => call<ActionResult>("open_link", { link });
 export const openDataFolder = () => call<ActionResult>("open_data_folder");
 export const openLogs = () => call<ActionResult>("open_logs");
 

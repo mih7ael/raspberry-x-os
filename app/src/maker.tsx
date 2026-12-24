@@ -9,7 +9,7 @@ import { BuildSteps, Checking, FlashCard, MadeIso, ReadyIso, StopButton, useFlas
 import { errorText, useStore } from "./store";
 import { TermsLink } from "./terms";
 import type { IsoChoices, IsoDefaults, IsoInfo } from "./types";
-import { Card, Icon, LauncherLogo, Logo, OsLogo, Radio, Row, Select, Steps, TitleBar, Toggle, type IconName } from "./ui";
+import { Card, Icon, LauncherLogo, Logo, Mark, OsLogo, Radio, Row, Select, Steps, TitleBar, Toggle, type IconName } from "./ui";
 import { UpdateNotice } from "./update";
 
 type View = "locked" | "welcome" | "windows" | "setup" | "pc" | "settings" | "apps" | "create" | "flash" | "stick";
@@ -63,6 +63,12 @@ const Flow = ({ rows }: { rows: [icon: IconName, title: string, text: string][] 
 );
 
 /** Like useState, but the value is still there when the user comes back from another page. */
+/** The keyboard of this PC in the list. "0409:00000407" is a German keyboard on an English Windows: only the layout behind the colon counts. */
+const keyboardOf = ({ keyboard, keyboards }: IsoDefaults) => {
+  const layout = keyboard.split(":")[1];
+  return (keyboards.find((k) => k.id === keyboard) ?? keyboards.find((k) => layout && k.id.endsWith(":" + layout)))?.id ?? "";
+};
+
 const kept: Record<string, unknown> = {};
 function useKept<T>(name: string, initial: T) {
   const [value, setValue] = useState<T>(() => (name in kept ? (kept[name] as T) : initial));
@@ -75,7 +81,7 @@ function useKept<T>(name: string, initial: T) {
 export function Maker({ embedded }: { embedded?: boolean }) {
   const { state, run, media, setMedia, runMedia, lookForUpdate, update } = useStore();
   const [view, setView] = useKept<View>("view", state.copiedOs ? "locked" : "welcome");
-  const [way, setWay] = useKept<"usb" | "mount">("way", "usb");
+  const [way, setWay] = useKept<"usb" | "iso">("way", "usb");
   const [drivers, setDrivers] = useKept("drivers", true);
   const [source, setSource] = useKept<IsoInfo | null>("source", null);
   const [reading, setReading] = useState(false);
@@ -175,7 +181,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
     isoDefaults()
       .then((d) => {
         setDefaults(d);
-        setOwn((o) => ({ ...o, timeZone: d.zones.some((z) => z.id === d.timeZone) ? d.timeZone : "UTC", keyboard: d.keyboards.some((k) => k.id === d.keyboard) ? d.keyboard : "" }));
+        setOwn((o) => ({ ...o, timeZone: d.zones.some((z) => z.id === d.timeZone) ? d.timeZone : "UTC", keyboard: keyboardOf(d) }));
       })
       .catch((e) => setProblem(errorText(e)));
   }, [view, defaults, setDefaults, setOwn]);
@@ -282,6 +288,9 @@ export function Maker({ embedded }: { embedded?: boolean }) {
           {/* In the full app these are on the About page. */}
           {!embedded && <TermsLink className="maker-link" icon={<Icon name="file" size={16} />} />}
           {!embedded && <span className="maker-icons">
+            <button type="button" className="icon-btn" aria-label="Website" title="raspberryx.net" onClick={() => void run(() => openLink("website"))}>
+              <Mark height={18} />
+            </button>
             <button type="button" className="icon-btn" aria-label="GitHub" title="GitHub" onClick={() => void run(() => openLink("releases"))}>
               <Icon name="github" size={20} />
             </button>
@@ -305,7 +314,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
     body = (
       <>
         {head("Create a Raspberry X OS ISO")}
-        <Steps labels={STEPS.map(([, label]) => label)} at={(view === "create" && way === "mount" && made && job !== "iso") || (view === "flash" && flash.done) ? STEPS.length : at} />
+        <Steps labels={STEPS.map(([, label]) => label)} at={(view === "create" && way === "iso" && made && job !== "iso") || (view === "flash" && flash.done) ? STEPS.length : at} />
         {view === "windows" && (
           <>
             <Card title="Windows ISO">
@@ -340,19 +349,19 @@ export function Maker({ embedded }: { embedded?: boolean }) {
         )}
         {view === "setup" && (
           <>
-            <Card title="How do you want to install it?">
+            <Card title="What do you want to make?">
               <Radio
-                name="How do you want to install it?"
+                name="What do you want to make?"
                 value={way}
                 onChange={setWay}
                 options={[
                   { value: "usb", label: "USB stick", badge: "Recommended", text: "The PC starts from the stick. Works on every PC. The stick needs 16 GB or more." },
-                  { value: "mount", label: "Mount the ISO", text: "Without a stick, from the Windows that runs now. Only for this PC." },
+                  { value: "iso", label: "Only the ISO file", text: "For a virtual machine or your own USB tool. The app does not make a stick." },
                 ]}
               />
             </Card>
             <Card>
-              <Row title="Network drivers of this PC" text="Wi-Fi and Ethernet work right after the install. Turn it off when the ISO is for another PC.">
+              <Row title="Network drivers of this PC" text="Wi-Fi and Ethernet work right after the install. Turn it off when the ISO is for another PC or a virtual machine.">
                 <Toggle label="Network drivers of this PC" checked={drivers} onChange={setDrivers} />
               </Row>
             </Card>
@@ -523,7 +532,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
         {view === "create" && job !== "iso" && made && (
           <>
             <ReadyIso iso={media.iso} label="Open folder" onFolder={() => void run(showIso)} />
-            {way === "mount" && <Install way="mount" />}
+            {way === "iso" && <Install way="iso" />}
           </>
         )}
         {view === "flash" && (
@@ -554,7 +563,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
               title="Setup"
               onChange={() => setView("setup")}
               rows={[
-                ["Install with", way === "usb" ? "USB stick" : "Mounting the ISO on this PC"],
+                ["Make", way === "usb" ? "USB stick" : "Only the ISO file"],
                 ["Network drivers", drivers ? "Wi-Fi and Ethernet drivers of this PC" : "None"],
                 ["Windows Setup", "Skips all the useless Windows setup pages: Microsoft account, privacy, personal info, ads."],
               ]}
@@ -619,7 +628,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
         >
           <Icon name="box" size={16} /> Create ISO
         </button>
-      ) : withStick || (view === "create" && way === "mount") ? (
+      ) : withStick || (view === "create" && way === "iso") ? (
         <>
           {/* The stick can also be made later, so Finish is always there after a new ISO. */}
           {(view !== "stick" || flash.done) && (
@@ -710,7 +719,7 @@ function Summary({ title, rows, onChange }: { title: string; rows: [name: string
 }
 
 /** What to do with the finished stick or ISO. */
-function Install({ way }: { way: "usb" | "mount" }) {
+function Install({ way }: { way: "usb" | "iso" }) {
   return (
     <Card title="Install it">
       <Flow
@@ -722,9 +731,9 @@ function Install({ way }: { way: "usb" | "mount" }) {
                 ["install", "Windows Setup", "Choose the drive for Windows. Everything on it is deleted."],
               ]
             : [
-                ["folder", "Mount", "Right-click the ISO and choose Mount. Open setup.exe in it."],
-                ["trash", "Keep nothing", "Click Change what to keep and choose Nothing. If it is not offered, use a USB stick."],
-                ["install", "Install", "Your files on this Windows drive are deleted. The language must be the same as now."],
+                ["box", "Use the ISO", "Put it in the DVD drive of a virtual machine, or write it to a stick with your own USB tool."],
+                ["keyboard", "Start from it", "Press a key when it asks. If your USB tool offers its own Windows settings, leave them off."],
+                ["install", "Windows Setup", "Choose the drive for Windows. Everything on it is deleted."],
               ]
         }
       />

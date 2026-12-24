@@ -7,6 +7,7 @@ import type { WinUpdate } from "./types";
 import osLogo from "./assets/logo-os.svg";
 import launcherLogo from "./assets/logo-launcher.svg";
 import logo from "./assets/logo-manager.svg";
+import mark from "./assets/mark.svg";
 
 export type IconName =
   | "about"
@@ -468,6 +469,11 @@ export function LauncherLogo({ className = "" }: { className?: string }) {
 /** The RX mark with MANAGER under the X, like the logo of the Launcher. */
 export function Logo({ className = "" }: { className?: string }) {
   return <img src={logo} width={178} height={46} alt="Raspberry X Manager" className={`logo ${className}`} draggable={false} />;
+}
+
+/** The RX logo alone, without a background. It is the link to the website. */
+export function Mark({ height }: { height: number }) {
+  return <img src={mark} width={Math.round(height * 1.19)} height={height} alt="" draggable={false} />;
 }
 
 /** Window buttons. The first setup cannot be closed and hides the Start menu, so it has a power button instead. */

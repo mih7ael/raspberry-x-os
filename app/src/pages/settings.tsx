@@ -7,7 +7,7 @@ import { pageOf, type Go, type PageId } from "../sections";
 import { errorText, useStore } from "../store";
 import { Terms } from "../terms";
 import type { } from "../types";
-import { Card, Icon, Loading, PageHead, PictureTiles, Row, Logo } from "../ui";
+import { Card, Icon, Loading, PageHead, PictureTiles, Row, Logo, Mark } from "../ui";
 import { DefenderBack, ProtectionReminder } from "../security";
 import { UpdateButton } from "../update";
 import { BiosTab } from "./bios";
@@ -149,6 +149,11 @@ export function AboutPage() {
               {checking ? "Checking…" : "Check for updates"}
             </button>
           )}
+        </Row>
+        <Row title="Website" text="raspberryx.net">
+          <button type="button" className="btn btn-secondary btn-square" aria-label="Open the website" title="Open the website" onClick={() => void run(() => openLink("website"))}>
+            <Mark height={16} />
+          </button>
         </Row>
         <Row title="Help and bug reports" text="Our Discord server">
           <button type="button" className="btn btn-secondary btn-square" aria-label="Open Discord" title="Open Discord" onClick={() => void run(() => openLink("discord"))}>

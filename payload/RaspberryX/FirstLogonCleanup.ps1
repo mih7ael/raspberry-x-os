@@ -9,6 +9,7 @@
     - Clean taskbar (user decision): Start, a small search icon, File Explorer and the app. No Task view and no
       Store pin. Explorer reads the pins only when it starts, so it is restarted once.
     - Lets the app open with administrator rights without a Windows prompt (a task made by the app).
+    - Removes the second keyboard that Windows adds next to the one chosen for the ISO (user decision).
     It removes no app and changes no other setting. Tweaks and app removal come only with Apply in the app.
 #>
 [CmdletBinding()]
@@ -107,7 +108,29 @@ foreach ($item in @(@('Search', 'SearchboxTaskbarMode', 1), @('Explorer\Advanced
     New-ItemProperty -Path $key -Name $item[1] -Value $item[2] -PropertyType DWord -Force | Out-Null
 }
 
-# 3. Restart Explorer, so the taskbar shows it at once.
+# 3. Only the keyboard that was chosen for the ISO. Windows adds the one of its language, and Alt+Shift then switches
+#    between them by accident, for example in a game. More keyboards can be added in the app.
+try {
+    $answer = @("$env:SystemRoot\Panther\unattend.xml", "$env:SystemRoot\System32\Sysprep\unattend.xml") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($answer -and [System.IO.File]::ReadAllText($answer) -match '<InputLocale>([0-9a-fA-F]{4}:0[0-9a-fA-F]{7})</InputLocale>') {
+        $keyboard = $Matches[1]
+        $languages = Get-WinUserLanguageList -ErrorAction Stop
+        $language = $languages | Where-Object { $_.InputMethodTips -contains $keyboard } | Select-Object -First 1
+        if ($language -and $language.InputMethodTips.Count -gt 1) {
+            $language.InputMethodTips.Clear()
+            $language.InputMethodTips.Add($keyboard)
+            Set-WinUserLanguageList -LanguageList $languages -Force -ErrorAction Stop -WarningAction SilentlyContinue
+            # The sign-in screen and new accounts get the same keyboard.
+            Copy-UserInternationalSettingsToSystem -WelcomeScreen $true -NewUser $true -ErrorAction Stop
+            Write-CleanupLog ('only_keyboard=' + $keyboard)
+        }
+    }
+}
+catch {
+    Write-CleanupLog ('keyboard_failed=' + $_.Exception.Message)
+}
+
+# 4. Restart Explorer, so the taskbar shows it at once.
 if (-not $NoExplorerRestart) {
     Get-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 800
@@ -117,7 +140,7 @@ if (-not $NoExplorerRestart) {
     Write-CleanupLog 'explorer_restarted=1'
 }
 
-# 4. Unlock the taskbar after Explorer has read the pin, so the user can pin and unpin apps.
+# 5. Unlock the taskbar after Explorer has read the pin, so the user can pin and unpin apps.
 if ($pinReady) {
     if (-not $NoExplorerRestart -and $env:APPDATA) {
         $pinFile = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Raspberry X Manager.lnk'

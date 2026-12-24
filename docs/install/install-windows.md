@@ -13,13 +13,12 @@
 > [!WARNING]
 > Everything on the drive you choose is deleted. Check the size and the name. If you are not sure, turn off the PC and unplug the other drives.
 
-## Without a stick
+## With only the ISO file
 
-This installs over the Windows that runs now. It only works when the ISO has the same language as your Windows. It is not tested as much as the USB stick.
+- **Virtual machine:** put the ISO in the DVD drive of a new Windows 11 machine and start it. Press a key when it asks.
+- **Your own USB tool:** write the ISO without changes. If the tool offers its own Windows settings, leave them off, because they can replace the ones in the ISO. Then follow the steps for the USB stick.
 
-1. Right-click the ISO, choose **Mount** and open `setup.exe`.
-2. Choose **Change what to keep**, then **Nothing**.
-3. Follow Windows Setup until the end.
+Do not open `setup.exe` inside the Windows that runs now. Old apps and settings could stay.
 
 ## What is skipped
 

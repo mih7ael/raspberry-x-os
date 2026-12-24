@@ -842,8 +842,9 @@ if (Test-Path -LiteralPath $cleanupPs1) {
     Assert-Equal ($tweakerText.Contains('"applyOnce":true')) $true 'own Start pins are not removed again at every sign-in'
     Assert-Equal ($cleanupText -like '*Raspberry X Manager.lnk*') $true 'first-logon cleanup adds the Start menu shortcut'
     Assert-Equal ($cleanupText.Contains('Desktop\Raspberry X Manager.lnk')) $true 'first-logon cleanup adds the desktop shortcut'
-    Assert-Equal ($cleanupText -match '(?s)LockedStartLayout -Value 1.*?3\. Restart Explorer.*?LockedStartLayout -Value 0') $true 'first-logon cleanup pins the app and unlocks the taskbar after Explorer has read the pin'
+    Assert-Equal ($cleanupText -match '(?s)LockedStartLayout -Value 1.*?4\. Restart Explorer.*?LockedStartLayout -Value 0') $true 'first-logon cleanup pins the app and unlocks the taskbar after Explorer has read the pin'
     Assert-Equal ($cleanupText.Contains('--register-launch-task')) $true 'first-logon cleanup makes the start task'
+    Assert-Equal ($cleanupText -match '(?s)InputMethodTips -contains \$keyboard.*InputMethodTips\.Clear\(\).*InputMethodTips\.Add\(\$keyboard\).*Copy-UserInternationalSettingsToSystem') $true 'only the keyboard chosen for the ISO stays'
     $layoutMatch = [regex]::Match($cleanupText, '(?s)<\?xml.*?</LayoutModificationTemplate>')
     $layoutPins = @(([xml]$layoutMatch.Value).GetElementsByTagName('taskbar:DesktopApp'))
     Assert-Equal $layoutPins.Count 2 'taskbar layout has two pins'
@@ -899,6 +900,7 @@ if (Test-Path -LiteralPath $appExe) {
         Assert-Equal ($mainRsText -like '*fn check_update(force: Option<bool>)*') $true 'app checks GitHub releases for updates'
         Assert-Equal ($mainRsText -like '*api.github.com/repos*') $true 'update check reads the GitHub releases API'
         Assert-Equal ($mainRsText -like '*fn open_link(link: String)*') $true 'app opens Discord and GitHub release links'
+        Assert-Equal ($mainRsText.Contains('const WEBSITE_URL: &str = "https://raspberryx.net";')) $true 'the RX logo opens the website'
         Assert-Equal ($mainRsText -like '*fn open_data_folder()*') $true 'app opens the data folder'
         Assert-Equal ($mainRsText -like '*fn get_boot()*') $true 'app opens before the tweaker has run'
         Assert-Equal ($mainRsText -like '*"-ApplyOptions"*') $true 'single settings are applied through the tweaker'
@@ -909,6 +911,7 @@ if (Test-Path -LiteralPath $appExe) {
         $lockRs = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\setuplock.rs') -Raw
         Assert-Equal ($lockRs -like '*!preview_mode() && rx_os() && saved_setup(&app_root()).profile.is_none()*') $true 'only the unfinished setup of Raspberry X OS is locked'
         Assert-Equal ($lockRs -like '*if !unfinished() || !is_admin()*') $true 'the lock never starts in preview or after the setup'
+        Assert-Equal ($lockRs -like '*fn close_start() {*SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED)*while is_locked()*') $true 'the screen stays on during the first setup'
         Assert-Equal ($lockRs -like '*UnhookWindowsHookEx(hook)*') $true 'the Windows key comes back after the setup'
         Assert-Equal ($mainRsText -like '*setuplock::unlock();*shell::restore_shell();*') $true 'leaving the setup unlocks the window'
         Assert-Equal ($mainRsText -match 'is_locked\(\) \{\s+setuplock::unlock\(\);\s+manager::forget_resume\(root\)') $true 'after apply the setup does not open again by itself'
@@ -1101,6 +1104,14 @@ Assert-Equal @($baseline.Registry | Where-Object { $_.Name -eq 'FontSmoothing' -
 Assert-Equal @($baseline.Registry | Where-Object { $_.Name -eq 'SystemResponsiveness' -and $_.Value -eq 10 }).Count 1 'SystemResponsiveness is 10, because Windows treats lower values as 20'
 Assert-Equal @($baseline.ServicesToDisable).Count 23 'baseline service count'
 Assert-Equal @($baseline.TasksToDisable).Count 31 'baseline task count'
+Assert-Equal @($baseline.TasksToDisable | Where-Object { -not $_.Reason }).Count 0 'every task says what it does'
+$vaultFile = Join-Path $root 'vault\data\raspberry-x.json'
+if (Test-Path -LiteralPath $vaultFile) {
+    # Not part of the public source. Run tools\Build-Vault.ps1 when this fails.
+    $vault = [IO.File]::ReadAllText($vaultFile) | ConvertFrom-Json
+    Assert-Equal ((@($vault.tweaks | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.scope, $_.path, $_.name, $_.value }) | Sort-Object) -join ';') ((@($baseline.Registry | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.Scope, $_.Path, $_.Name, $_.Value }) | Sort-Object) -join ';') 'the vault has the same tweaks as the app'
+    Assert-Equal (@($vault.services).Count, @($vault.tasks).Count, @($vault.commands).Count, @($vault.apps).Count -join ',') (@($baseline.ServicesToDisable).Count, @($baseline.TasksToDisable).Count, @($baseline.CommandsToRun).Count, 66 -join ',') 'the vault has every service, task, command and app'
+}
 Assert-Equal @($baseline.CommandsToRun).Count 24 'baseline command count'
 Assert-Equal @($baseline.CommandsToRun | Where-Object { $_.Program -eq 'reg.exe' -and $_.Arguments[1] -match 'quietmoment(postoobe|game|fullscreen|presentation)$' -and $_.Arguments[7] -match '^434201000A02.*CA500000000000$' }).Count 4 'Do not disturb never turns on by itself (user decision)'
 Assert-Equal @($baseline.CommandsToRun | Where-Object { ($_.Program -eq 'dism.exe') -ne [bool]$_['Later'] }).Count 0 'slow commands run after the restart, so Apply does not wait for them'
@@ -1273,6 +1284,9 @@ foreach ($path in @('//u:LocalAccount/u:Name', '//u:LocalAccount/u:DisplayName',
 Assert-Equal $own.SelectSingleNode('//u:ComputerName', $ownNs).InnerText 'GAMING-PC1' 'own PC name in the answer file'
 Assert-Equal $own.SelectSingleNode('//u:TimeZone', $ownNs).InnerText 'W. Europe Standard Time' 'own time zone in the answer file'
 Assert-Equal @($own.SelectNodes('//u:InputLocale', $ownNs) | Where-Object { $_.InnerText -eq '0409:00000407' }).Count 2 'own keyboard in the answer file, without its language'
+Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src\maker.tsx') -Raw).Contains('keyboards.find((k) => layout && k.id.endsWith(":" + layout))')) $true 'a German keyboard on an English Windows is found'
+$makerPage = Get-Content -LiteralPath (Join-Path $root 'app\src\maker.tsx') -Raw
+Assert-Equal ($makerPage.Contains('label: "Only the ISO file"') -and $makerPage -notmatch '(?i)mount|setup\.exe') $true 'the ISO maker offers no install from a mounted ISO'
 Assert-Equal @($own.SelectNodes('//u:UILanguage', $ownNs) | Where-Object { $_.InnerText -eq 'en-US' }).Count 3 'the keyboard does not change the language'
 $ownTarget = Join-Path $testRoot 'own-iso'
 Save-Choices -Target $ownTarget -Chosen $chosen

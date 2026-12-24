@@ -44,37 +44,37 @@
 
     # Telemetry, compatibility and feedback tasks. Missing tasks are skipped.
     TasksToDisable = @(
-        @{ Path = '\Microsoft\Windows\Application Experience\';                  Name = 'Microsoft Compatibility Appraiser' }
-        @{ Path = '\Microsoft\Windows\Application Experience\';                  Name = 'ProgramDataUpdater' }
-        @{ Path = '\Microsoft\Windows\Autochk\';                                 Name = 'Proxy' }
-        @{ Path = '\Microsoft\Windows\Customer Experience Improvement Program\'; Name = 'Consolidator' }
-        @{ Path = '\Microsoft\Windows\Customer Experience Improvement Program\'; Name = 'UsbCeip' }
-        @{ Path = '\Microsoft\Windows\DiskDiagnostic\';                          Name = 'Microsoft-Windows-DiskDiagnosticDataCollector' }
-        @{ Path = '\Microsoft\Windows\Feedback\Siuf\';                          Name = 'DmClient' }
-        @{ Path = '\Microsoft\Windows\Feedback\Siuf\';                          Name = 'DmClientOnScenarioDownload' }
-        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'UsageDataReporting' }
-        @{ Path = '\Microsoft\Windows\Power Efficiency Diagnostics\'; Name = 'AnalyzeSystem' }
-        @{ Path = '\Microsoft\Windows\Windows Error Reporting\'; Name = 'QueueReporting' }
-        @{ Path = '\Microsoft\Windows\Maps\'; Name = 'MapsUpdateTask' }
-        @{ Path = '\Microsoft\Windows\Maps\'; Name = 'MapsToastTask' }
-        @{ Path = '\Microsoft\Windows\Sustainability\'; Name = 'SustainabilityTelemetry' }
-        @{ Path = '\Microsoft\Windows\Sustainability\'; Name = 'PowerGridForecastTask' }
-        @{ Path = '\Microsoft\Windows\PI\'; Name = 'Sqm-Tasks' }
-        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'UsageDataReceiver' }
-        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'UsageDataFlushing' }
-        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'BootstrapUsageDataReporting' }
-        @{ Path = '\Microsoft\Windows\PerformanceTrace\'; Name = 'ShowFeedbackToast' }
-        @{ Path = '\Microsoft\Windows\PerformanceTrace\'; Name = 'WhesvcToast' }
-        @{ Path = '\Microsoft\Windows\AccountHealth\'; Name = 'RecoverabilityToastTask' }
-        @{ Path = '\Microsoft\Windows\AppListBackup\'; Name = 'Backup' }
-        @{ Path = '\Microsoft\Windows\AppListBackup\'; Name = 'BackupNonMaintenance' }
-        @{ Path = '\Microsoft\Windows\CloudRestore\'; Name = 'Backup' }
-        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'MareBackup' }
-        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'Microsoft Compatibility Appraiser Exp' }
-        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'StartupAppTask' }
-        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'PcaPatchDbTask' }
-        @{ Path = '\Microsoft\Windows\PushToInstall\'; Name = 'LoginCheck' }
-        @{ Path = '\Microsoft\Windows\Speech\'; Name = 'SpeechModelDownloadTask' }
+        @{ Path = '\Microsoft\Windows\Application Experience\';                  Name = 'Microsoft Compatibility Appraiser'; Reason = 'Collects data about programs and drivers and sends it to Microsoft when telemetry is on.' }
+        @{ Path = '\Microsoft\Windows\Application Experience\';                  Name = 'ProgramDataUpdater'; Reason = 'Collects data about installed programs for the customer experience program.' }
+        @{ Path = '\Microsoft\Windows\Autochk\';                                 Name = 'Proxy'; Reason = 'Collects disk check data for the customer experience program.' }
+        @{ Path = '\Microsoft\Windows\Customer Experience Improvement Program\'; Name = 'Consolidator'; Reason = 'Sends usage data of Windows to Microsoft.' }
+        @{ Path = '\Microsoft\Windows\Customer Experience Improvement Program\'; Name = 'UsbCeip'; Reason = 'Collects data about USB devices for Microsoft.' }
+        @{ Path = '\Microsoft\Windows\DiskDiagnostic\';                          Name = 'Microsoft-Windows-DiskDiagnosticDataCollector'; Reason = 'Sends data about disks and the PC to Microsoft.' }
+        @{ Path = '\Microsoft\Windows\Feedback\Siuf\';                          Name = 'DmClient'; Reason = 'Loads the questions with which Windows asks for feedback.' }
+        @{ Path = '\Microsoft\Windows\Feedback\Siuf\';                          Name = 'DmClientOnScenarioDownload'; Reason = 'Loads more feedback questions for certain situations.' }
+        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'UsageDataReporting'; Reason = 'Reports how new Windows features are used.' }
+        @{ Path = '\Microsoft\Windows\Power Efficiency Diagnostics\'; Name = 'AnalyzeSystem'; Reason = 'Looks for settings that use a lot of power.' }
+        @{ Path = '\Microsoft\Windows\Windows Error Reporting\'; Name = 'QueueReporting'; Reason = 'Sends saved error reports to Microsoft.' }
+        @{ Path = '\Microsoft\Windows\Maps\'; Name = 'MapsUpdateTask'; Reason = 'Updates offline maps.' }
+        @{ Path = '\Microsoft\Windows\Maps\'; Name = 'MapsToastTask'; Reason = 'Shows notifications about offline maps.' }
+        @{ Path = '\Microsoft\Windows\Sustainability\'; Name = 'SustainabilityTelemetry'; Reason = 'Collects data about the energy use of the PC.' }
+        @{ Path = '\Microsoft\Windows\Sustainability\'; Name = 'PowerGridForecastTask'; Reason = 'Loads a forecast of the power grid, so Windows can plan updates for greener hours.' }
+        @{ Path = '\Microsoft\Windows\PI\'; Name = 'Sqm-Tasks'; Reason = 'Collects data about Secure Boot and the security chip for Microsoft.' }
+        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'UsageDataReceiver'; Reason = 'Collects how new Windows features are used.' }
+        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'UsageDataFlushing'; Reason = 'Saves the collected data about new Windows features.' }
+        @{ Path = '\Microsoft\Windows\Flighting\FeatureConfig\'; Name = 'BootstrapUsageDataReporting'; Reason = 'Starts the reports about new Windows features.' }
+        @{ Path = '\Microsoft\Windows\PerformanceTrace\'; Name = 'ShowFeedbackToast'; Reason = 'Asks for feedback about the speed of the PC.' }
+        @{ Path = '\Microsoft\Windows\PerformanceTrace\'; Name = 'WhesvcToast'; Reason = 'Shows notifications of the Windows health service.' }
+        @{ Path = '\Microsoft\Windows\AccountHealth\'; Name = 'RecoverabilityToastTask'; Reason = 'Reminds you to add recovery details to a Microsoft account.' }
+        @{ Path = '\Microsoft\Windows\AppListBackup\'; Name = 'Backup'; Reason = 'Saves the list of your apps to the Microsoft account.' }
+        @{ Path = '\Microsoft\Windows\AppListBackup\'; Name = 'BackupNonMaintenance'; Reason = 'Saves the list of your apps outside the maintenance time.' }
+        @{ Path = '\Microsoft\Windows\CloudRestore\'; Name = 'Backup'; Reason = 'Saves Windows settings for a restore from the cloud.' }
+        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'MareBackup'; Reason = 'Collects data about desktop programs for the app backup.' }
+        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'Microsoft Compatibility Appraiser Exp'; Reason = 'A second version of the compatibility check that collects data for Microsoft.' }
+        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'StartupAppTask'; Reason = 'Checks startup apps and shows a notification when there are many.' }
+        @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'PcaPatchDbTask'; Reason = 'Updates the list of the Program Compatibility Assistant.' }
+        @{ Path = '\Microsoft\Windows\PushToInstall\'; Name = 'LoginCheck'; Reason = 'Checks at the sign-in for apps that were sent to this PC from the Store website.' }
+        @{ Path = '\Microsoft\Windows\Speech\'; Name = 'SpeechModelDownloadTask'; Reason = 'Downloads models for speech recognition.' }
     )
 
     # Commands that ship with Windows and are safe to run after the registry plan.
