@@ -46,7 +46,8 @@ function Get-DiskId {
 
 function Send-Percent {
     param([string]$Stage, [long]$Done, [long]$All)
-    $percent = [int][math]::Min(99, [math]::Floor($Done * 100 / [math]::Max(1, $All)))
+    # The types are needed: with a plain 1 PowerShell uses Int32, and an ISO is bigger than that.
+    $percent = [int][math]::Min([double]99, [math]::Floor([double]$Done * 100 / [math]::Max([long]1, $All)))
     if ($percent -ne $script:lastPercent) { $script:lastPercent = $percent; Send @{ stage = $Stage; percent = $percent } }
 }
 

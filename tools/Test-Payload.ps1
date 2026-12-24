@@ -1283,6 +1283,16 @@ foreach ($change in @(@{ BusType = 'NVMe' }, @{ BusType = 'SATA' }, @{ BusType =
     foreach ($k in $change.Keys) { $badStick[$k] = $change[$k] }
     Assert-Equal (Test-UsbStick ([pscustomobject]$badStick)) $false ('USB writer refuses: ' + (@($change.Keys)[0]) + ' ' + (@($change.Values)[0]))
 }
+# An ISO is bigger than Int32 allows. The percent failed there, after the stick was erased.
+& {
+    . ([scriptblock]::Create($usbAst.Find({ param($a) $a -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $a.Name -eq 'Send-Percent' }, $true).Extent.Text))
+    $sent = New-Object System.Collections.ArrayList
+    function Send { param($Data) $null = $sent.Add($Data.percent) }
+    $script:lastPercent = -1
+    foreach ($done in @(0, 1000, 4538050713, 9076101426)) { Send-Percent 'write' $done 9076101426 }
+    Send-Percent 'write' 0 0
+    Assert-Equal ($sent -join ',') '0,50,99,0' 'USB writer shows the percent of an ISO over 2 GB'
+}
 $usbText = Get-Content -LiteralPath (Join-Path $payloadDir 'Iso\UsbWriter.ps1') -Raw
 Assert-Equal ($usbText.IndexOf('The USB stick changed.') -gt 0 -and $usbText.IndexOf('The USB stick changed.') -lt $usbText.IndexOf('Clear-Disk -Number')) $true 'USB writer checks the stick again before it erases it'
 
