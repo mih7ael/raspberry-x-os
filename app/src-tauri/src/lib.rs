@@ -44,7 +44,7 @@ const CREATE_NO_WINDOW: u32 = 0x08000000;
 const VERSION: &str = "1.0.0";
 /// The official download page of the Windows 11 ISO.
 const YOUTUBE_URL: &str = "https://www.youtube.com/results?search_query=how+to+change+bios+settings";
-const WINDOWS_URL: &str = "https://www.microsoft.com/software-download/windows11";
+const WINDOWS_URL: &str = "https://www.microsoft.com/en-us/software-download/windows11";
 const PROFILES: [&str; 3] = ["Low", "Balanced", "High"];
 const PLAN_NAMES: [(&str, &str); 3] = [
     ("Low", "Raspberry X Low"),
