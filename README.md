@@ -11,7 +11,7 @@
 <p align="center">A clean Windows 11, tuned for gaming, with your settings in one place.</p>
 
 <p align="center">
-  <img src="docs/images/app-home.webp" alt="The home page of Raspberry X Manager on a tuned PC" width="720">
+  <img src="docs/images/manager-tour.webp" alt="A tour of Raspberry X Manager: home, profiles, every tweak, customization, system, network, apps, privacy, updates, creating an ISO and about" width="830">
 </p>
 
 ## Install Raspberry X OS
