@@ -4,7 +4,7 @@
 
 ### Can I use it on the Windows I have now?
 
-Only to create the ISO. The tweaks work on Raspberry X OS alone, because they are made for a fresh install. The app checks this and does not change a normal Windows. Please do not try to get around it: install Raspberry X OS from the USB stick instead.
+Only to create the ISO. The tweaks work on Raspberry X OS alone, because they are made for a fresh install. The app checks this and does not change a normal Windows. Please do not try to get around it, because Windows can break or some things will not work right. Install Raspberry X OS from the USB stick instead.
 
 ### Can I download a finished ISO?
 

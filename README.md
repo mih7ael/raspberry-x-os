@@ -22,7 +22,7 @@
 3. Back up your files, start the PC from the stick and install Windows. The first setup opens by itself, updates Windows and tunes your PC.
 
 > [!IMPORTANT]
-> The tweaks work only on **Raspberry X OS**, not on a normal Windows 11. You need a **fresh install** from the USB stick that the app makes. On a normal Windows, the app only creates the ISO. Do not try to get around this check: the tweaks are made and tested only for a fresh install, and we cannot help with other installs.
+> The tweaks work only on **Raspberry X OS**, not on a normal Windows 11. You need a **fresh install** from the USB stick that the app makes. On a normal Windows, the app only creates the ISO. Do not try to get around this check: Windows can break or some things will not work right, because the tweaks are made and tested only for a fresh install. We cannot help with other installs.
 
 > [!WARNING]
 > Installing deletes everything on the drive you choose.
