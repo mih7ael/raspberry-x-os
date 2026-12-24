@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Raspberry X Manager",
+  "mainBinaryName": "RaspberryX",
+  "version": "1.0.0",
+  "identifier": "com.raspberryx.os",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Raspberry X Manager",
+        "width": 1260,
+        "height": 820,
+        "minWidth": 980,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "visible": false,
+        "backgroundColor": "#020102"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "publisher": "Raspberry X",
+    "copyright": "Copyright © 2026 Raspberry X",
+    "shortDescription": "PC tweaks and Windows settings in one app",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../../payload/RaspberryX/Tweaker.ps1": "Tweaker.ps1",
+      "../../payload/RaspberryX/Tweaks/": "Tweaks/",
+      "../../payload/RaspberryX/raspberry-x-wallpaper.png": "raspberry-x-wallpaper.png",
+      "../../payload/RaspberryX/raspberry-x-user.png": "raspberry-x-user.png",
+      "../../payload/RaspberryX/updates.json": "updates.json",
+      "../../payload/RaspberryX/Iso/": "Iso/",
+      "../../payload/autounattend.xml": "Iso/autounattend.xml",
+      "../../payload/RaspberryX/FirstLogonSetup.cmd": "Iso/FirstLogonSetup.cmd",
+      "../../payload/RaspberryX/FirstLogonCleanup.ps1": "Iso/FirstLogonCleanup.ps1",
+      "../../payload/RaspberryX/raspberry-x-logo-transparent.png": "Iso/raspberry-x-logo-transparent.png",
+      "../../payload/RaspberryX/RaspberryX-Info.txt": "Iso/RaspberryX-Info.txt"
+    }
+  }
+}

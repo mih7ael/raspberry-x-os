@@ -1,0 +1,259 @@
+RASPBERRY X OS
+==============
+
+Raspberry X OS is a tuned Windows 11 Pro image for maximum performance.
+
+First launch
+------------
+Raspberry X Manager opens after the first sign-in and covers the screen, so you
+can focus on the setup. The taskbar and the desktop come back when you apply a
+profile or close the app. The setup cannot be skipped.
+
+Press "Set up this PC", pick a profile (the best one for your hardware is
+selected), accept the terms and press "Continue & apply". Your settings stay
+as they are until then.
+To go back to a normal Windows, install Windows again.
+Restart Windows to finish. The Raspberry X wallpaper is set at the end.
+
+Later, open "Raspberry X Manager" from the desktop, the taskbar or the Start
+menu. It opens with administrator rights without asking.
+It is also the settings app of the PC.
+
+Before the profile, the app installs Windows updates by itself. When Windows
+needs a restart, the setup goes on after you sign in.
+
+Security
+--------
+Defender, SmartScreen and the administrator question are under Privacy >
+Security. They stay on until you turn them off. For Defender, Windows wants you
+to turn off Tamper Protection yourself first; the app opens the page.
+
+Before the tweaks, the setup asks you to turn off four switches in Windows
+Security, because Defender can block them. It opens the page and goes on by
+itself. Turn them back on afterwards, the app reminds you. If you do not want
+Defender, turn it off under Privacy > Security.
+
+Make your own ISO or USB stick
+------------------------------
+On a normal Windows, Raspberry X Manager only does this and asks for administrator
+rights at every start. On Raspberry X OS, open "Install Raspberry X OS".
+The app explains with pictures how to get the
+Windows 11 ISO from Microsoft. Choose the file in the app, and it adds
+Raspberry X. It can also write a USB stick (16 GB or more). Everything on it is deleted.
+You choose your user name, PC name, time zone, keyboard, a browser, the apps that
+are removed, RX Launcher (on by default) and a folder of your own files for the desktop.
+
+Windows updates and graphics driver
+-----------------------------------
+Updates > Settings: automatic, only when you start them, or completely off.
+Without updates your PC gets no security fixes. Apps > Get apps shows the driver
+app for your graphics card (NVIDIA, AMD or Intel).
+
+Updates of the app
+------------------
+The app looks for a new version when it opens. Press Update: it downloads the
+new version, installs it and opens again. An update can bring a new look,
+new functions or new tweaks. If it also changes Windows, the app asks you to
+finish the update. Your profile, choices and apps stay.
+
+On a normal Windows
+-------------------
+RaspberryX-Manager.exe opens the same app on any Windows 11, without an
+installation. There it only builds Raspberry X OS and does not change that PC. The tweaks are for a clean install
+with the ISO.
+
+Terms of Use
+------------
+You use Raspberry X Manager at your own risk. Read the Terms of Use under About.
+
+Account
+-------
+User name: RASPBERRY X, or the name you chose while making the ISO
+Password:  none (leave the password box empty)
+The account signs in automatically on the first sign-in only. After a restart,
+sign in again with the same name and an empty password.
+
+Profiles and power plans
+------------------------
+Low-end:   Raspberry X Low
+           RAM under 8 GB, or a hard disk / eMMC boot drive, or fewer than
+           4 logical processors. Cool, responsive plan with boost enabled,
+           half the cores awake on AC, active cooling, cool firmware preference.
+           SysMain off when the boot disk is slow; hardware GPU scheduling off.
+Balanced:  Raspberry X Balanced
+           Other PCs. Aggressive boost on AC, performance firmware preference,
+           PCIe savings off on AC, moderate battery savings. Hardware GPU
+           scheduling off.
+High-end:  Raspberry X Ultimate
+           16 GB RAM or more, an SSD / NVMe / virtual boot disk, and 8 or more
+           logical processors. CPU at 100% on AC, no core parking on AC, low
+           latency PCIe, aggressive boost. Hardware GPU scheduling on real PCs.
+
+Each profile has its own power plan built from the Ultimate Performance
+template. On battery every plan uses battery-aware settings. If importing the
+plan fails, the tweaker rebuilds it from RaspberryX-Plans.psd1, then falls back
+to Ultimate Performance (High-end desktops and VMs) or High performance.
+
+You can change the profile on the Profiles page. The tweaks and the power plan
+change with it. To install or switch only a power plan, open System > Power.
+No tweak is applied. The apps you ticked were removed while Windows installed.
+
+Windows settings in the app
+---------------------------
+Changes work at once, without Apply. A few need an Explorer restart, a new
+sign-in or a PC restart; the app tells you.
+
+  Customization  Windows taskbar and Start, home screen, look, File Explorer, windows
+  System         display, sound, power, mouse, gaming, accessibility, storage
+  Network        Wi-Fi, Bluetooth, connection
+                 (Wi-Fi and Bluetooth can be turned off completely)
+  Apps           get apps, uninstall, startup, Microsoft apps
+  Privacy        camera, microphone, location, app permissions
+
+Use "Find a setting" at the top (Ctrl+F) to search. Accounts, printers,
+default apps, night light, Windows Security and a few others stay in Windows.
+The app has a button for each of them on the matching page.
+
+Raspberry X taskbar (removed for now)
+-------------------------------------
+The custom Raspberry X taskbar was removed from the app for now because
+anti-cheat software can flag it. The Windows taskbar and the Windows
+notifications stay in use. Use Customization > Windows taskbar & Start to
+change normal Windows taskbar options.
+
+Your choices are saved in C:\RaspberryX\Config\options.json and are kept when
+you apply a profile again.
+
+Tweak explanations and info popups
+----------------------------------
+Every registry tweak, service, scheduled task, command, removed app and Windows
+option has a short explanation in its row and an info button next to its name.
+Press the info button to open a full popup that explains what the tweak does,
+the exact registry location and value or service/task/command, why it is in the
+plan and how to change it. The same popup explains Windows option choices and
+their registry values.
+
+Custom power plan
+-----------------
+Made your own power plan? Put its name or GUID in:
+C:\RaspberryX\Tweaks\Overall\power-plan.txt
+Then apply a profile again from the app. It uses your plan for every profile.
+If the plan is not on the PC, the tweaker uses the profile's Raspberry X plan
+and writes a warning in the log.
+
+Customize every tweak
+---------------------
+Open Tweaks. Every registry entry, service, scheduled task, command and optional
+app has a switch and an info button. Turn a tweak off and press Apply. It is
+skipped from then on. Changes that already ran are not reverted automatically.
+The Microsoft apps and Microsoft Edge are under Apps > Microsoft apps.
+
+Clean desktop and taskbar
+-------------------------
+The first sign-in adds the app to the desktop, the taskbar and the Start menu.
+The taskbar shows only Start, a small search icon, File Explorer and the app.
+You can pin and unpin what you want. Nothing else is changed until you apply a
+profile. Apply also sets the Raspberry X picture on the lock screen.
+Apply clears the pinned Start apps. Your taskbar pins stay.
+You can hide desktop icons and change Windows taskbar options under Customization.
+
+Microsoft Edge
+--------------
+Microsoft Edge is removed by default after the profile is applied, using
+Microsoft's own uninstaller. WebView2 stays installed so apps and games keep
+working. To keep Edge, turn it off under Apps > Microsoft apps and apply again.
+If you install Edge again yourself, turn it off there too.
+Other browsers are under Apps > Get apps.
+Windows Update does not install Edge again after that. You still can.
+
+Updates and GitHub
+------------------
+Raspberry X updates
+  The app checks GitHub for the latest release when it starts. If a newer
+  version exists, the sidebar shows it. Click it to open About, which
+  opens the GitHub releases page. Drafts and prereleases are ignored.
+
+  The repository and the automatic check are set in:
+    C:\RaspberryX\updates.json
+  or, if it exists, C:\RaspberryX\Config\updates.json (this overrides the
+  first file). Example:
+    { "githubRepo": "mih7ael/raspberry-x-os", "checkUpdates": true }
+  Change githubRepo to your public GitHub owner/repo. Set checkUpdates to false
+  to turn automatic checks off. When you publish a new version, raise VERSION
+  in the app, rebuild it, and publish a GitHub release with a new tag such as
+  v1.1.0 (not a draft or prerelease). Installed apps then show the update
+  notice. GitHub allows 60 unauthenticated update checks per hour per IP.
+
+Windows Update
+  Windows Update stays on in every profile. The setup and the Updates page
+  search and install updates by themselves. Optional updates are only shown.
+  Updates > Installed updates removes an update that causes problems.
+
+Privacy and permissions
+-----------------------
+The tweaker turns off telemetry, ad ID, activity uploads, location, phone calls,
+call history, contacts, calendar, Tasks, email, messaging, radio control,
+notification access, app diagnostics, account info, other devices, camera, file
+libraries and local generative AI for apps. It also turns off Find my device,
+online speech, input personalization, typing insights, feedback, search history,
+search suggestions, search location, Cortana, search highlights, voice activation
+and text and image generation for apps. Optional apps and OneDrive setup are
+removed.
+
+Microphone stays enabled so voice apps such as Discord work. Camera is off for
+Store apps and desktop apps. Other app permissions such as documents, pictures
+and file system apply to Store apps; desktop apps keep normal file access. To
+use one of them again, open Privacy in the app.
+
+Printing and gaming extras
+--------------------------
+Printing is off: Print Spooler and printer notifications are disabled. To print
+again, turn on System > This PC > Printing and restart the PC.
+
+Xbox Game Bar overlays are off: overlay apps are removed, background recording,
+startup tips and the Xbox controller shortcut are off. Game Mode stays on for game
+performance; you can change both under System > Gaming.
+Xbox services stay enabled so games such as Minecraft keep working.
+
+Logs and config files
+---------------------
+C:\RaspberryX\Logs
+C:\RaspberryX\firstlogon.log
+C:\RaspberryX\Config\options.json
+C:\RaspberryX\Config\setup.json
+C:\RaspberryX\updates.json
+C:\RaspberryX\Config\updates.json (optional override)
+
+Tweaks folder
+-------------
+C:\RaspberryX\Tweaks
+  Overall      shared settings, Windows options, app list, power plan definitions
+  Low-End      slow disk and low memory settings
+  Mid-End      balanced settings
+  High-End     high-performance settings
+
+Try the app safely (hidden preview mode)
+----------------------------------------
+To run the app on a PC without changing anything, open the RaspberryX folder
+(the folder with RaspberryX.exe and Tweaker.ps1) and run:
+  RaspberryX.exe --preview
+  RaspberryX.exe --preview-pc   (as on a normal Windows)
+Preview mode does not ask for administrator rights and does not change
+Windows. The app looks and works like the normal app: there is no preview bar,
+notice, chip or disabled-looking button. It uses simulated hardware and dry-run
+plans and keeps changes in memory only. Apply, tweak switches, Windows options,
+profile changes, power plan switching, restart and Links all respond normally
+but write no files and change no Windows settings. No files are written in
+C:\RaspberryX.
+
+Kept on purpose
+---------------
+Windows Update, Microsoft Defender, Firewall, SmartScreen, User Account Control,
+audio, Bluetooth, network services, Xbox services, WebView2 and driver
+services stay enabled. The search index is off (System > Performance
+turns it on), so searching files takes longer.
+
+Activation
+----------
+The ISO uses a public Windows 11 Pro setup key so Setup can select Pro without a
+prompt. It does not activate Windows. Use your own Pro license or key.

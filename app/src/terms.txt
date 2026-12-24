@@ -1,0 +1,53 @@
+RASPBERRY X MANAGER TERMS OF USE
+Last updated: 24 December 2026
+
+1. Acceptance of These Terms
+By downloading, installing, running or using Raspberry X Manager ("Raspberry X"), or by allowing another person to use it on your PC, you confirm that you have read and understood these Terms of Use ("Terms") and agree to be bound by them. If you do not agree to these Terms, do not install or use Raspberry X. If you use Raspberry X for an organisation, you accept these Terms on behalf of that organisation and confirm that you have authority to do so.
+
+2. What Raspberry X Does
+Raspberry X is a free utility that changes settings in Microsoft Windows and in applications installed on the PC. Changes may include: editing the registry; turning Windows services and scheduled tasks on or off; changing power plans, privacy permissions, visual effects and other Windows options; removing optional Microsoft applications; removing Microsoft Edge when you choose to do so; removing OneDrive setup files and shortcuts; changing the desktop wallpaper; installing or uninstalling applications and Windows updates at your request; turning off security features of Windows, such as Microsoft Defender, SmartScreen or administrator prompts, when you choose to do so; and making Windows installation media from an original Windows image, which includes erasing a USB drive that you select. Raspberry X makes these changes only when you start them. Changes persist and do not undo themselves unless you reverse them or use a Windows restore point.
+
+3. Licence and Permitted Use
+Raspberry X is free software. Its source code is licensed under the GNU General Public License, version 3 or (at your option) any later version. You may use, study, share and change it under that licence, and you receive the full text with the source code. Nothing in these Terms limits the rights which that licence gives you; if the two disagree about the software, the licence applies. The names and logos of Raspberry X are not part of that licence, so a changed version needs its own name and must not look like it comes from the Raspberry X Team. Use Raspberry X only on PCs that you own or are authorised to administer.
+
+4. Your Responsibilities
+You are solely responsible for your decision to use Raspberry X and for the settings, applications and files on your PC. Before applying changes, you must: read the descriptions shown in the app; create a backup of important files and a Windows restore point or disk image; make sure you have another web browser if you choose to remove Microsoft Edge; and check that disabling printing, cameras, notifications, services or other settings does not break a task, device, school or work requirement, or application that you need. You must not use Raspberry X on a PC managed by an employer, school or other organisation unless you are authorised to do so.
+
+5. Backups
+Raspberry X does not make a backup or a Windows restore point. You agree that you are responsible for keeping your own backups. The developers are not responsible for any loss of data, files, settings, applications, accounts, game progress or operating system functionality.
+
+6. Assumption of Risk
+You understand and accept that modifying Windows settings, services, registry values, power plans, installed applications and system components carries risk. These risks include, without limitation: a PC that fails to start or needs recovery; lost or corrupted files; broken drivers, applications, games or hardware features; loss of internet, audio, Bluetooth, printing, camera or other functionality; Windows Update reinstalling removed applications; and problems with third-party software. You use Raspberry X entirely at your own risk.
+
+7. No Warranty
+To the maximum extent permitted by applicable law, Raspberry X is provided "AS IS" and "AS AVAILABLE", with all faults and without warranty of any kind. The developers, maintainers, contributors and distributors (together, the "Raspberry X Team") expressly disclaim all warranties and conditions, whether express, implied or statutory, including the implied warranties of merchantability, fitness for a particular purpose, title, non-infringement, accuracy, and uninterrupted or error-free operation. No advice or information, whether oral or written, creates any warranty that is not stated in these Terms. The Raspberry X Team is a group of volunteer contributors and is not a company. Raspberry X is a free community project and is not affiliated with, endorsed by or supported by Microsoft Corporation or any other third-party company.
+
+8. Limitation of Liability
+To the maximum extent permitted by applicable law, in no event shall the Raspberry X Team be liable for any indirect, incidental, special, consequential, exemplary or punitive damages, or for any loss of profits, revenue, data, files, goodwill, business, game accounts, game progress or computer use, even if advised of the possibility of such damages and regardless of the legal theory (contract, tort, negligence, strict liability or otherwise). This includes, without limitation, damage to hardware or software, a PC that does not start, loss of access to accounts or services, anti-cheat or game bans, and the cost of repair or replacement. To the maximum extent permitted by law, the total aggregate liability of the Raspberry X Team for all claims relating to Raspberry X shall not exceed the greater of (a) the total amount you paid to obtain Raspberry X, which is zero, or (b) the minimum amount required by applicable law.
+
+9. Indemnification
+You agree to indemnify, defend and hold harmless the Raspberry X Team from and against any and all claims, damages, liabilities, losses, costs and expenses (including reasonable legal fees) arising out of or relating to your use of Raspberry X, your breach of these Terms, or your violation of any law or third-party right.
+
+10. Third-Party Software, Services and Trademarks
+Raspberry X can install, remove or interact with software and services from third parties, including applications from Microsoft Store and winget, Microsoft Edge, Windows Update and the RX Launcher. Those products are governed by their own licences and terms. The Raspberry X Team does not control and is not responsible for third-party software, services, content, accounts or data practices. Microsoft, Windows, Microsoft Edge and other names and logos are trademarks of their respective owners and are used only to identify the products involved.
+
+11. Games, Anti-Cheat and Online Services
+Online games and anti-cheat software may inspect, block or restrict system changes, background programs, custom taskbars, overlays or notification tools. Raspberry X does not guarantee compatibility with any game, anti-cheat system or online service. You are solely responsible for following the terms of service of every game and platform you use. The Raspberry X Team is not liable for any warning, suspension, penalty, ban, lost account or lost progress.
+
+12. Privacy and Local Operation
+Raspberry X runs on your PC and stores its settings and logs in its own folder. It does not collect telemetry. It contacts GitHub only when it checks for a newer app release, opens links you click, and uses Windows Update and winget when you ask it to; those services have their own privacy terms. You are responsible for keeping your PC, account and files secure.
+
+13. Updates and Changes
+The Raspberry X Team may change, suspend or discontinue Raspberry X or any feature at any time, including removing features. These Terms may be updated from time to time; the version shown in the app or installer is the current version. Continued use after a change means you accept the updated Terms.
+
+14. Termination and Uninstallation
+You may stop using Raspberry X at any time. Uninstalling the app does not reverse settings, registry changes, removed applications or other changes that were already applied; those must be reverted separately, for example with Windows Settings or by installing Windows again. The disclaimers and limits of liability in these Terms continue after your use ends.
+
+15. Consumer Rights and Mandatory Law
+Nothing in these Terms excludes or limits any right that cannot be excluded or limited under the law that applies to you, including mandatory consumer rights, or any liability for death or personal injury caused by negligence, fraud, fraudulent misrepresentation, gross negligence or wilful misconduct. If any provision of these Terms is found invalid or unenforceable, the remaining provisions remain in full force and effect, and the invalid provision is replaced by a valid provision that comes closest to its intent.
+
+16. General
+These Terms and the licence named in section 3 are the entire agreement between you and the Raspberry X Team regarding Raspberry X and replace any earlier agreement about it. A failure to enforce any provision is not a waiver. You may not assign these Terms; the Raspberry X Team may assign them to a successor. These Terms are governed by the laws of the country in which the official Raspberry X source repository is maintained, without regard to its conflict-of-law rules, and the competent courts of that country have exclusive jurisdiction, except where mandatory law gives you the right to bring a claim in your own local courts. The English version of these Terms prevails in case of translation conflicts.
+
+17. Contact
+For questions about these Terms, use the Discord server linked on the About page of the Raspberry X app.

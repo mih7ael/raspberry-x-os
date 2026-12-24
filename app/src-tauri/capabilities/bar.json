@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "bar",
+  "description": "The desktop widget host (RaspberryX-Taskbar.exe) only listens for changes. Everything else goes through Rust commands. The custom taskbar is removed for now.",
+  "windows": ["bar", "menu", "desk"],
+  "permissions": ["core:event:default"]
+}

@@ -1,0 +1,89 @@
+# Raspberry X OS optional app removal list.
+# One exact Appx package name per line. Names not present in Windows are skipped.
+# Lines that start with # are comments.
+# Kept on purpose: Settings (ImmersiveControlPanel), Microsoft.Paint (Paint),
+# WebView2, App Installer / winget (Microsoft.DesktopAppInstaller), Security UI
+# (Microsoft.SecHealthUI), Xbox Identity Provider and the runtime libraries.
+# Microsoft Edge is removed by the separate "Remove Microsoft Edge" option.
+
+# AI, news and web feeds
+Microsoft.Copilot
+Microsoft.MicrosoftOfficeHub
+Microsoft.549981C3F5F10
+Microsoft.BingSearch
+Microsoft.BingNews
+Microsoft.BingWeather
+Microsoft.BingFinance
+Microsoft.BingSports
+Microsoft.BingFoodAndDrink
+Microsoft.BingHealthAndFitness
+Microsoft.StartExperiencesApp
+
+# Microsoft Store (App Installer / winget stays for the Get apps page)
+Microsoft.WindowsStore
+Microsoft.StorePurchaseApp
+
+# Third-party apps pinned by Windows
+5319275A.WhatsAppDesktop
+AdobeSystemsIncorporated.AdobePhotoshopExpress
+7EE7776C.LinkedInforWindows
+
+# Chat, phone, help and feedback
+MSTeams
+MicrosoftTeams
+Microsoft.SkypeApp
+Microsoft.YourPhone
+MicrosoftWindows.CrossDevice
+Microsoft.People
+microsoft.windowscommunicationsapps
+Microsoft.WindowsFeedbackHub
+Microsoft.GetHelp
+Microsoft.Getstarted
+MicrosoftCorporationII.QuickAssist
+MicrosoftCorporationII.MicrosoftFamily
+
+# Xbox extras, games and 3D
+Microsoft.GamingApp
+Microsoft.XboxApp
+Microsoft.XboxGamingOverlay
+Microsoft.Xbox.TCUI
+Microsoft.XboxGameOverlay
+Microsoft.XboxSpeechToTextOverlay
+Microsoft.MicrosoftSolitaireCollection
+Microsoft.Microsoft3DViewer
+Microsoft.3DBuilder
+Microsoft.MSPaint
+Microsoft.Print3D
+Microsoft.MixedReality.Portal
+Microsoft.MicrosoftJournal
+
+# Photos, camera, media and built-in apps
+Microsoft.Windows.Photos
+Microsoft.OneDrive.Photos
+Microsoft.WindowsCamera
+Microsoft.ZuneMusic
+Microsoft.WindowsCalculator
+Microsoft.WindowsAlarms
+Microsoft.WindowsNotepad
+Microsoft.ScreenSketch
+Microsoft.WindowsTerminal
+
+# Extra productivity and media apps
+Clipchamp.Clipchamp
+Microsoft.OutlookForWindows
+Microsoft.Todos
+Microsoft.MicrosoftStickyNotes
+Microsoft.PowerAutomateDesktop
+Microsoft.Windows.DevHome
+Microsoft.Office.OneNote
+Microsoft.WindowsSoundRecorder
+Microsoft.ZuneVideo
+Microsoft.WindowsMaps
+Microsoft.OneConnect
+Microsoft.Wallet
+Microsoft.Messaging
+Microsoft.OneDriveSync
+
+# Widgets (WinUtil: Widgets - Remove; the Allow Widgets policy also turns the board off)
+Microsoft.WidgetsPlatformRuntime
+MicrosoftWindows.Client.WebExperience

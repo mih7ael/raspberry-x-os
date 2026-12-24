@@ -1,0 +1,8 @@
+# Raspberry X OS custom power plan override (optional).
+# By default the tweaker imports and activates the plan for your profile:
+#   Low -> Raspberry X Low, Balanced -> Raspberry X Balanced, High -> Raspberry X Ultimate.
+# Put ONE power plan name or GUID on the first line that does not start with # to use your own plan instead.
+# It is used only if it exists on the PC. Find names and GUIDs in a Command Prompt with:  powercfg /list
+# Examples (remove the # at the start of a line to use it):
+# Ultimate Performance
+# e9a42b02-d5df-448d-aa00-03f14749eb61

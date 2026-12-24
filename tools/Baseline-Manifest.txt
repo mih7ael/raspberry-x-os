@@ -1,0 +1,241 @@
+HKLM|SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\DataCollection|LimitDiagnosticLogCollection|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\DataCollection|LimitDumpCollection|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowDeviceNameInTelemetry|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\DataCollection|DoNotShowFeedbackNotifications|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\FindMyDevice|AllowFindMyDevice|DWord|0|
+HKCU|Software\Microsoft\Siuf\Rules|NumberOfSIUFInPeriod|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Privacy|TailoredExperiencesWithDiagnosticDataEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo|Enabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo|DisabledByGroupPolicy|DWord|1|
+HKCU|Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy|HasAccepted|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\InputPersonalization|AllowInputPersonalization|DWord|0|
+HKCU|Software\Microsoft\Input\TIPC|Enabled|DWord|0|
+HKCU|Software\Microsoft\InputPersonalization|RestrictImplicitTextCollection|DWord|1|
+HKCU|Software\Microsoft\InputPersonalization|RestrictImplicitInkCollection|DWord|1|
+HKCU|Software\Microsoft\InputPersonalization\TrainedDataStore|HarvestContacts|DWord|0|
+HKCU|Software\Microsoft\Personalization\Settings|AcceptedPrivacyPolicy|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\System|EnableActivityFeed|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\System|PublishUserActivities|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\System|UploadUserActivities|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsAI|AllowRecallEnablement|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsAI|DisableAIDataAnalysis|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsAI|DisableClickToDo|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot|TurnOffWindowsCopilot|DWord|1|
+HKCU|Software\Policies\Microsoft\Windows\WindowsCopilot|TurnOffWindowsCopilot|DWord|1|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowCopilotButton|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsAccessTasks|DWord|2|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsAccessSystemAIModels|DWord|2|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsActivateWithVoice|DWord|2|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsActivateWithVoiceAboveLock|DWord|2|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsAccessGraphicsCaptureWithoutBorder|DWord|2|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_IrisRecommendations|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_AccountNotifications|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_TrackProgs|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowSyncProviderNotifications|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings|TaskbarEndTask|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableWindowsConsumerFeatures|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableSoftLanding|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableWindowsSpotlightFeatures|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableConsumerAccountStateContent|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\CloudContent|DisableCloudOptimizedContent|DWord|1|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SilentInstalledAppsEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|PreInstalledAppsEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|OemPreInstalledAppsEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SoftLandingEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SystemPaneSuggestionsEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338388Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338389Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338387Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-353694Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-353696Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-310093Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RotatingLockScreenOverlayEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|DisableWebSearch|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|AllowSearchHighlights|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|ConnectedSearchUseWeb|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|AllowCloudSearch|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Search|BingSearchEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Search|CortanaConsent|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|AllowCortana|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|AllowSearchToUseLocation|DWord|0|
+HKCU|Software\Policies\Microsoft\Windows\Explorer|DisableSearchHistory|DWord|1|
+HKCU|Software\Policies\Microsoft\Windows\Explorer|DisableSearchBoxSuggestions|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Sensor\Overrides\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}|SensorPermissionState|DWord|0|
+HKLM|SYSTEM\Maps|AutoUpdateEnabled|DWord|0|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\phoneCall|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\phoneCall|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\phoneCallHistory|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\phoneCallHistory|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\contacts|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\contacts|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appointments|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appointments|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\email|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\email|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\chat|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\chat|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\radios|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\radios|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userNotificationListener|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userNotificationListener|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userDataTasks|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userDataTasks|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\documentsLibrary|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\documentsLibrary|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\picturesLibrary|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\picturesLibrary|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\videosLibrary|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\videosLibrary|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\musicLibrary|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\musicLibrary|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\broadFileSystemAccess|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\broadFileSystemAccess|Value|String|Deny|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync|Value|String|Deny|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\System|DisableAutomaticRestartSignOn|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon|AutoAdminLogon|String|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization|DODownloadMode|DWord|0|
+HKLM|SYSTEM\CurrentControlSet\Control\Session Manager|DisableWpbtExecution|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Device Metadata|PreventDeviceMetadataFromNetwork|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|StartupBoostEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|BackgroundModeEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|ShowRecommendationsEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|EdgeShoppingAssistantEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|PersonalizationReportingEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|PromotionalTabsEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|ShowMicrosoftRewards|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|WebWidgetAllowed|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|HideFirstRunExperience|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|ConfigureDoNotTrack|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|UserFeedbackAllowed|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|AlternateErrorPagesEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|EdgeCollectionsEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|DiagnosticData|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|EdgeAssetDeliveryServiceEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|WalletDonationEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|DefaultBrowserSettingsCampaignEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Edge|MicrosoftEdgeInsiderPromotionEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\EdgeUpdate|CreateDesktopShortcutDefault|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\OneDrive|DisableFileSyncNGSC|DWord|1|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize|StartupDelayInMSec|DWord|0|
+HKCU|Software\Microsoft\GameBar|AutoGameModeEnabled|DWord|1|
+HKCU|Software\Microsoft\GameBar|AllowAutoGameMode|DWord|1|
+HKCU|Software\Microsoft\GameBar|ShowStartupPanel|DWord|0|
+HKCU|Software\Microsoft\GameBar|UseNexusForGameBarEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\GameDVR|AppCaptureEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\GameDVR|HistoricalCaptureEnabled|DWord|0|
+HKCU|System\GameConfigStore|GameDVR_Enabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\GameDVR|AllowGameDVR|DWord|0|
+HKCU|Control Panel\Desktop|FontSmoothing|String|0|
+HKCU|Control Panel\Desktop|FontSmoothingType|DWord|2|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects|VisualFXSetting|DWord|2|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|EnableTransparency|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|TaskbarAnimations|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ListviewAlphaSelect|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ListviewShadow|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|IconsOnly|DWord|1|
+HKCU|Software\Microsoft\Windows\DWM|EnableAeroPeek|DWord|0|
+HKCU|Control Panel\Desktop\WindowMetrics|MinAnimate|String|0|
+HKCU|Control Panel\Desktop|DragFullWindows|String|0|
+HKCU|Control Panel\Desktop|MenuShowDelay|String|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications|GlobalUserDisabled|DWord|1|
+HKLM|SYSTEM\CurrentControlSet\Control\Power\PowerThrottling|PowerThrottlingOff|DWord|1|DesktopOrVM
+HKLM|SYSTEM\CurrentControlSet\Control\Power\PowerThrottling|PowerThrottlingOff|DWord|0|Laptop
+HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Power|HibernateEnabled|DWord|0|DesktopOrVM
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\FlyoutMenuSettings|ShowHibernateOption|DWord|0|DesktopOrVM
+HKLM|SOFTWARE\Policies\Microsoft\Windows\WindowsAI|DisableSettingsAgent|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint|DisableCocreator|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint|DisableImageCreator|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint|DisableGenerativeFill|DWord|1|
+HKLM|SOFTWARE\Policies\WindowsNotepad|DisableAIFeatures|DWord|1|
+HKCU|Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement|ScoobeSystemSettingEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\SQMClient\Windows|CEIPEnable|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppCompat|AITEnable|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisableInventory|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisableUAR|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Messaging|AllowMessageSync|DWord|0|
+HKCU|Software\Policies\Microsoft\Windows\CloudContent|DisableThirdPartySuggestions|DWord|1|
+HKCU|Software\Policies\Microsoft\Windows\CloudContent|DisableTailoredExperiencesWithDiagnosticData|DWord|1|
+HKCU|Software\Policies\Microsoft\Windows\CloudContent|DisableWindowsSpotlightOnActionCenter|DWord|1|
+HKCU|Software\Policies\Microsoft\Windows\CloudContent|DisableWindowsSpotlightOnSettings|DWord|1|
+HKCU|Software\Policies\Microsoft\Windows\CloudContent|DisableWindowsSpotlightWindowsWelcomeExperience|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|AllowOnlineTips|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Speech|AllowSpeechModelUpdate|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\OOBE|DisablePrivacyExperience|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Task Scheduler\Maintenance|WakeUp|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Personalization|NoLockScreenCamera|DWord|1|
+HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Environment|DOTNET_CLI_TELEMETRY_OPTOUT|String|1|
+HKLM|SYSTEM\CurrentControlSet\Control\Session Manager\Environment|POWERSHELL_TELEMETRY_OPTOUT|String|1|
+HKCU|Control Panel\Keyboard|KeyboardDelay|String|0|
+HKCU|Control Panel\Keyboard|KeyboardSpeed|String|31|
+HKLM|SYSTEM\CurrentControlSet\Control|SvcHostSplitThresholdInKB|DWord|2147483647|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShouldPrelaunchFileExplorer|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration|IsResumeAllowed|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Explorer|HideRecommendedPersonalizedSites|DWord|1|
+HKCU|Software\Policies\Microsoft\Windows\CloudContent|DisableSpotlightCollectionOnDesktop|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput|AllowLinguisticDataCollection|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\System|RSoPLogging|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Suggested|Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.BackupReminder|Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338393Enabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-353698Enabled|DWord|0|
+HKLM|SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile|SystemResponsiveness|DWord|10|
+HKLM|SOFTWARE\Microsoft\Settings\FindMyDevice|LocationSyncEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location|ShowGlobalPrompts|DWord|0|
+HKCU|Control Panel\International\User Profile|HttpAcceptLanguageOptOut|DWord|1|
+HKCU|Software\Microsoft\Windows\CurrentVersion\SystemSettings\AccountNotifications|EnableAccountNotifications|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\SearchSettings|IsDeviceSearchHistoryEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\SearchSettings|IsAADCloudSearchEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\SearchSettings|IsMSACloudSearchEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\SearchSettings|IsStoreSuggestionsEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Explorer|DisableSearchBoxSuggestions|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Search|EnableDynamicContentInWSB|DWord|0|
+HKLM|SYSTEM\CurrentControlSet\Policies\Microsoft\FeatureManagement\Overrides|1694661260|DWord|0|
+HKLM|SYSTEM\CurrentControlSet\Policies\Microsoft\FeatureManagement\Overrides|3369582732|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CDP|EnablePromotionalAppsForShare|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|IsEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Start|ShowRecentList|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer|ShowRecent|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_TrackDocs|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|ContentDeliveryAllowed|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|FeatureManagementEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContentEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RemediationRequired|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|PreInstalledAppsEverEnabled|DWord|0|
+HKCU|Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RotatingLockScreenEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Dsh|DisableWidgetsOnLockScreen|DWord|1|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Lock Screen|LockScreenWidgetsEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisablePCA|DWord|1|
+HKCU|Software\Microsoft\Input\Settings|InsightsEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\TabletPC|PreventHandwritingDataSharing|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports|PreventHandwritingErrorReports|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\WDI\{9c5a40da-b965-4fc3-8781-88dd50a6299d}|ScenarioExecutionEnabled|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting|Disabled|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\SettingSync|DisableSettingSync|DWord|2|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\SettingSync|DisableSettingSyncUserOverride|DWord|1|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\System|AllowCrossDeviceClipboard|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\System|EnableCdp|DWord|0|
+HKLM|SYSTEM\CurrentControlSet\Control\Remote Assistance|fAllowToGetHelp|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\Windows\Appx|AllowAutomaticAppArchiving|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\MRT|DontReportInfectionInformation|DWord|1|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer|ShowCloudFilesInQuickAccess|DWord|0|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\downloadsFolder|Value|String|Deny|
+HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\downloadsFolder|Value|String|Deny|
+HKLM|SYSTEM\CurrentControlSet\Control\WMI\Autologger\Diagtrack-Listener|Start|DWord|0|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableFirstLogonAnimation|DWord|0|

@@ -1,0 +1,34 @@
+# Before you start
+
+[Documentation](../README.md) › Before you start
+
+## What you need
+
+- A 64-bit PC (x64) that runs Windows 11 now, to create the ISO.
+- A USB stick with 16 GB or more. **Everything on it is deleted.**
+- A Windows 11 Pro license. Raspberry X does not activate Windows.
+- About 20 GB of free space while the ISO is made. The app shows the exact number.
+- Internet during the first setup.
+
+The ISO also installs on PCs without TPM 2.0 or Secure Boot. Microsoft does not support Windows 11 there, and some games with anti-cheat need both.
+
+## Back up your files
+
+> [!WARNING]
+> Installing Windows deletes everything on the drive you choose. Raspberry X makes no backup.
+
+Copy these to another drive or the cloud:
+
+- Documents, pictures, videos and the files on your desktop
+- Saved games that are not in the cloud
+- Bookmarks and passwords of your browser
+- Recovery codes for two-step sign-in
+- License keys of your programs
+
+If your drive is encrypted with BitLocker, save the recovery key too.
+
+## Is it right for you?
+
+Raspberry X OS is made for gaming PCs. Use a normal Windows if this is a work or school PC that somebody else manages, or if you need printing and the camera every day and do not want to turn them on yourself.
+
+Next: [Create the ISO](create-iso.md)

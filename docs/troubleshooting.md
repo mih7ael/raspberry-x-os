@@ -1,0 +1,46 @@
+# Fix a problem
+
+[Documentation](README.md) › Fix a problem
+
+## Create the ISO
+
+**Windows protected your PC.** The app is not signed yet. Click **More info**, then **Run anyway**.
+
+**The app does not accept my ISO.** It must be an original Windows 11 for x64 from Microsoft, version 25H2 or newer. ISOs that somebody else changed do not work.
+
+**My USB stick is not in the list.** It needs 16 GB or more and must not have Windows on it. Plug it in directly, not through a hub.
+
+## Install Windows
+
+**The PC starts the old Windows.** Open the boot menu right after the restart and choose the stick. Many PCs use <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>F8</kbd> or <kbd>Esc</kbd>.
+
+**No drive is shown.** Windows needs the storage driver of your PC. This happens on some laptops with Intel RST or VMD. Get the driver from the maker of the PC, copy it to the stick and click **Load Driver**.
+
+**Windows Setup starts again after a restart.** The PC started from the stick a second time. Remove the stick and restart.
+
+## First setup
+
+**No internet.** Use a network cable, or install the network driver from a USB stick with **Open files**.
+
+**The updates do not finish.** Click **Try again**. If the app asks for a restart, do that first.
+
+**Applying stopped halfway.** Restart the PC. The setup opens again with your choices, and you click **Continue & apply**.
+
+## After the setup
+
+**A game or program has a problem.** Turn a setting you changed back to its default. The defaults are in [Windows settings in the app](catalog/settings.md). Then restart the PC.
+
+**Voice chat works, but the camera does not.** Turn on the camera under **Privacy > App permissions**.
+
+**A setting changes back by itself.** A Windows update can do that. Open the app, it shows what changed.
+
+## Report a bug
+
+Bugs are only reported on our [Discord](https://discord.gg/DSuF6XgXMG). Please write:
+
+- What you did and what happened
+- The version of the app (**About**) and of Windows
+- Your profile and your hardware (**Home**)
+- A picture of the problem, if you have one
+
+The logs are in `C:\RaspberryX\Logs`. They contain details about your PC, so look at them before you share one, and never post a password or a license key.

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+app/src-tauri/gen/
+work/
+.tools/
+installer/
+payload/RaspberryX/RaspberryX.exe
+payload/RaspberryX/Config/
+payload/RaspberryX/Logs/
+*.iso
+*.log
