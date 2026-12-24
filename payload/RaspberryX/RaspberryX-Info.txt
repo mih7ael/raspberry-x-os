@@ -256,4 +256,4 @@ turns it on), so searching files takes longer.
 Activation
 ----------
 The ISO uses a public Windows 11 Pro setup key so Setup can select Pro without a
-prompt. It does not activate Windows. Use your own Pro license or key.
+prompt. It does not activate Windows.

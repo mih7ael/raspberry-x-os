@@ -26,6 +26,6 @@ You do not see the questions about a Microsoft account, privacy and ads. Windows
 
 - The account has **no password**. Anyone at your PC can sign in, so add one if you share the PC.
 - Your PC signs in by itself only the first time.
-- An activation message can appear until you activate Windows with your license.
+- An activation message can appear until Windows is activated. Raspberry X does not activate it.
 
 Next: [First setup](first-setup.md)

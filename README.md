@@ -30,7 +30,7 @@
 > [!WARNING]
 > Installing deletes everything on the drive you choose.
 
-You need a 64-bit PC, a USB stick with 16 GB or more and your own Windows 11 Pro license. Read [Before you start](docs/install/before-you-start.md) first, then follow the [install guide](docs/install/create-iso.md).
+You need a 64-bit PC and a USB stick with 16 GB or more. Read [Before you start](docs/install/before-you-start.md) first, then follow the [install guide](docs/install/create-iso.md).
 
 ## What it changes
 

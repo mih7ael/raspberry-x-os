@@ -12,11 +12,11 @@ No. Windows belongs to Microsoft, so nobody may share it. The app makes the ISO 
 
 ### Does it activate Windows?
 
-No. You need your own Windows 11 Pro license.
+No, Raspberry X does not activate Windows.
 
 ### Does it work with Windows Home?
 
-The ISO always installs Windows 11 Pro. A Home key does not activate it.
+The ISO always installs Windows 11 Pro.
 
 ### Do I get more FPS?
 
