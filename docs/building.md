@@ -35,7 +35,7 @@ payload\RaspberryX\RaspberryX.exe --preview-pc
 
 ## Change a tweak
 
-Tweaks are plain lists in `payload\RaspberryX\Tweaks`. The [guide](../payload/RaspberryX/Tweaks/README.md) explains the format, and [AGENTS.md](../AGENTS.md) has the rules of the project. Run the tests after a change:
+Tweaks are plain lists in `payload\RaspberryX\Tweaks`. The [guide](../payload/RaspberryX/Tweaks/README.md) explains the format and has the rules. Run the tests after a change:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\Test-Payload.ps1

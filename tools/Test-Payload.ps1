@@ -727,7 +727,6 @@ $requiredFiles = @(
     (Join-Path $root 'app\src\terms.txt'),
     (Join-Path $root 'app\bar.html'),
     (Join-Path $root 'README.md'),
-    (Join-Path $root 'AGENTS.md'),
     (Join-Path $root 'tools\Export-RaspberryXPowerPlans.ps1')
 )
 foreach ($file in $requiredFiles) {

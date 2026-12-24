@@ -1,6 +1,5 @@
-﻿# Writes the vault: one Markdown note for each change that Raspberry X makes, for Obsidian, and the same data as one
-# JSON file for the website. Everything comes from the tweak files. Run it after a change in payload\RaspberryX\Tweaks.
-# The notes in vault\Facts are written by hand and are never touched.
+﻿# Writes raspberry-x.json, the data of every change that Raspberry X makes, for the public docs and the website.
+# With -Out <folder>, or when the folder vault exists, it also writes one note for each change, for Obsidian. Everything comes from the tweak files. Run it after a change in payload\RaspberryX\Tweaks.
 # The JSON also goes into the public docs, because raspberryx.net reads it from GitHub. The notes stay private.
 param([string]$Out = (Join-Path (Split-Path -Parent $PSScriptRoot) 'vault'))
 $ErrorActionPreference = 'Stop'
@@ -90,6 +89,13 @@ $data.profiles = @(foreach ($folder in 'Low-End', 'Mid-End', 'High-End') {
 $data.counts = [ordered]@{ tweaks = $data.tweaks.Count; commands = $data.commands.Count; services = $data.services.Count; tasks = $data.tasks.Count; apps = $data.apps.Count
     appsRemovedByDefault = @($data.apps | Where-Object { $_.removedByDefault }).Count; settings = $data.settings.Count }
 
+$json = (ConvertTo-Json $data -Depth 8) + "`n"
+# In the public repository the folder is docs and not github\docs.
+$docs = Join-Path $root 'github\docs'
+if (-not (Test-Path -LiteralPath $docs)) { $docs = Join-Path $root 'docs' }
+[IO.File]::WriteAllText((Join-Path $docs 'raspberry-x.json'), $json, $utf8)
+if (-not $PSBoundParameters.ContainsKey('Out') -and -not (Test-Path -LiteralPath $Out)) { Write-Host 'raspberry-x.json written for the public docs.'; return }
+
 # Only the folders that this script makes are written again, so notes of deleted tweaks do not stay.
 $made = 'Windows tweaks', 'Commands', 'Services', 'Background tasks', 'Apps', 'Settings', 'Profiles'
 foreach ($folder in $made) {
@@ -155,10 +161,5 @@ $homeNote = @('# Raspberry X', '', 'Every change that Raspberry X makes to Windo
 # A pipe inside a table needs a backslash in Obsidian.
 $homeNote = $homeNote | ForEach-Object { if ($_ -match '^\| \[\[') { $_ -replace '(\[\[[^\]|]+)\|', '$1\|' } else { $_ } }
 [IO.File]::WriteAllText((Join-Path $Out 'Home.md'), (($homeNote -join "`n") + "`n"), $utf8)
-$json = (ConvertTo-Json $data -Depth 8) + "`n"
 [IO.File]::WriteAllText((Join-Path $Out 'data\raspberry-x.json'), $json, $utf8)
-# In the public repository the folder is docs and not github\docs.
-$docs = Join-Path $root 'github\docs'
-if (-not (Test-Path -LiteralPath $docs)) { $docs = Join-Path $root 'docs' }
-[IO.File]::WriteAllText((Join-Path $docs 'raspberry-x.json'), $json, $utf8)
 Write-Host "Vault written: $($used.Count) notes, and raspberry-x.json for the vault and the public docs."

@@ -59,4 +59,4 @@ Keys: `reg|Scope|Path|Name|When`, `svc|Name`, `task|PathName`, `cmd|Program|Argu
 Do not add internet-downloaded commands, registry-cleaner rules, timer tweaks,
 TCP "gaming" tweaks, page-file rules, CPU-security bypasses, or blanket service
 removals. Do not disable Xbox services, Windows Security, Windows Update or the
-microphone. See `AGENTS.md` for the full safety bar and trusted sources.
+microphone. Trust Microsoft Learn and other primary sources, not forum tips.
