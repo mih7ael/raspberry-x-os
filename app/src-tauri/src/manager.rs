@@ -200,13 +200,13 @@ pub fn restart_and_resume(root: &Path) -> Value {
     if let Err(message) = saved {
         return fail(&message);
     }
-    let args = ["/r", "/t", "2", "/c", "Raspberry X Manager continues after the restart."].map(String::from);
-    let (code, _, err) = run_process("shutdown.exe", &args);
-    if code == 0 {
-        return ok();
+    match crate::updates::restart_windows(2, "Raspberry X Manager continues after the restart.") {
+        Ok(()) => ok(),
+        Err(message) => {
+            forget_resume(root);
+            fail(&message)
+        }
     }
-    forget_resume(root);
-    fail(&tail(&err, 200))
 }
 
 /// Asks the Microsoft Store to update its apps. Windows does that in the background and reports nothing.

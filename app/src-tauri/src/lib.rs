@@ -1510,15 +1510,7 @@ fn restart_pc(reopen: bool) -> Value {
     if reopen {
         let _ = manager::open_after_restart();
     }
-    let args: Vec<String> = vec![
-        "/r".into(),
-        "/t".into(),
-        "10".into(),
-        "/c".into(),
-        "Raspberry X tweaks applied. Restarting in 10 seconds.".into(),
-    ];
-    let (code, _, _) = run_process("shutdown.exe", &args);
-    json!({ "ok": code == 0 })
+    updates::restart_windows(10, "Raspberry X Manager restarts Windows in 10 seconds.").map_or_else(|message| fail(&message), |_| ok())
 }
 
 /// The setup hides the Start menu, so it has its own power button.
@@ -1527,8 +1519,10 @@ fn setup_power(restart: bool) -> Value {
     if preview_mode() {
         return ok();
     }
-    let args = [if restart { "/r" } else { "/s" }, "/t", "0"].map(String::from);
-    let (code, _, err) = run_process("shutdown.exe", &args);
+    if restart {
+        return updates::restart_windows(0, "Raspberry X Manager restarts Windows.").map_or_else(|message| fail(&message), |_| ok());
+    }
+    let (code, _, err) = run_process("shutdown.exe", &["/s", "/t", "0"].map(String::from));
     if code == 0 { ok() } else { fail(&err) }
 }
 

@@ -58,6 +58,50 @@ fn restart_needed() -> bool {
     RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey(r"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired").is_ok()
 }
 
+/// Restarts Windows like "Update and restart" in the Start menu. A normal restart (shutdown.exe /r) leaves updates that
+/// Windows installs while it shuts down, and then asks for the restart again and again (seen on a real PC).
+/// Without waiting updates it is a normal restart.
+pub fn restart_windows(seconds: u32, message: &str) -> Result<(), String> {
+    use windows_sys::Win32::System::Shutdown::*;
+    const IN_PROGRESS: u32 = 1115;
+    const ALREADY_PLANNED: u32 = 1190;
+    // The same reason that Windows Update writes into the event log.
+    let reason = SHTDN_REASON_MAJOR_OPERATINGSYSTEM | SHTDN_REASON_MINOR_SERVICEPACK | SHTDN_REASON_FLAG_PLANNED;
+    let flags = SHUTDOWN_RESTART | SHUTDOWN_INSTALL_UPDATES | SHUTDOWN_FORCE_SELF | SHUTDOWN_FORCE_OTHERS;
+    allow_shutdown();
+    match unsafe { InitiateShutdownW(std::ptr::null(), crate::shell::wide(message).as_ptr(), seconds, flags, reason) } {
+        0 | IN_PROGRESS | ALREADY_PLANNED => Ok(()),
+        // Better a normal restart than none.
+        _ => {
+            let args = ["/r", "/t", &seconds.to_string(), "/c", message].map(String::from);
+            let (code, _, err) = crate::run_process("shutdown.exe", &args);
+            if code == 0 { Ok(()) } else { Err(crate::tail(err.trim(), 200)) }
+        }
+    }
+}
+
+/// Windows lets a program restart the PC only after it turned this right on for itself.
+fn allow_shutdown() -> bool {
+    use windows_sys::Win32::Foundation::{CloseHandle, GetLastError};
+    use windows_sys::Win32::Security::{AdjustTokenPrivileges, LookupPrivilegeValueW, SE_PRIVILEGE_ENABLED, TOKEN_ADJUST_PRIVILEGES, TOKEN_PRIVILEGES, TOKEN_QUERY};
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+    unsafe {
+        let mut token = std::ptr::null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &mut token) == 0 {
+            return false;
+        }
+        let mut right: TOKEN_PRIVILEGES = std::mem::zeroed();
+        right.PrivilegeCount = 1;
+        right.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+        let done = LookupPrivilegeValueW(std::ptr::null(), crate::shell::wide("SeShutdownPrivilege").as_ptr(), &mut right.Privileges[0].Luid) != 0
+            && AdjustTokenPrivileges(token, 0, &right, 0, std::ptr::null_mut(), std::ptr::null_mut()) != 0
+            // It also answers with success when the right was not given.
+            && GetLastError() == 0;
+        CloseHandle(token);
+        done
+    }
+}
+
 /// Seconds since 1970 of a time as Windows saves it here: 2026-12-24T02:00:00Z.
 pub fn parse_utc(text: &str) -> Option<i64> {
     let part = |from: usize, to: usize| text.get(from..to)?.parse::<i64>().ok();
@@ -318,6 +362,9 @@ pub fn history() -> Value {
 
 /// For the self-test: reads only.
 pub fn self_test() -> Result<(), String> {
+    if !allow_shutdown() {
+        return Err("The app may not restart Windows".into());
+    }
     let one = |optional, reason| Found { title: "a".into(), optional, reason, running: None };
     let base = || Now { searching: false, working: false, searched: Some(150), booted: 100, time: 200, restart: false, paused: None };
     let done = |found: &[Found], now: Now| verdict(found, &now)["upToDate"] == json!(true);

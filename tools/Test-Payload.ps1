@@ -918,6 +918,8 @@ if (Test-Path -LiteralPath $appExe) {
         Assert-Equal ($mainRsText -like '*fn windows_update_status(*') $true 'app reads the state of Windows Update'
         Assert-Equal ($mainRsText -like '*"previewMode": true*') $true 'app state reports preview mode'
         $updatesRs = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\updates.rs') -Raw
+        $managerRs = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\manager.rs') -Raw
+        Assert-Equal ($updatesRs.Contains('SHUTDOWN_RESTART | SHUTDOWN_INSTALL_UPDATES') -and $managerRs.Contains('updates::restart_windows(') -and [regex]::Matches($mainRsText, 'updates::restart_windows\(').Count -eq 2 -and -not $managerRs.Contains('"/r"')) $true 'a restart installs the waiting Windows updates'
         $workRs = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\updatework.rs') -Raw
         Assert-Equal ($updatesRs -like '*StartScan(true)*' -and $workRs -like '*BeginDownload*' -and $workRs -like '*BeginInstall*') $true 'app searches, downloads and installs Windows updates without Settings'
         Assert-Equal ($workRs -like '*IsInstalled=0 and IsHidden=0 and BrowseOnly=0*') $true 'optional Windows updates are never installed by the app'
