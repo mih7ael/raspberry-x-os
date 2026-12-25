@@ -2,7 +2,9 @@
 
 [Documentation](../README.md) › First setup
 
-Raspberry X Manager opens by itself after the first sign-in. It covers the screen until your PC is ready.
+**▶ Video:** [watch this part on YouTube](https://youtu.be/3MSkb7v6pfs?t=274)
+
+Raspberry X Manager opens by itself after the first sign-in. It covers the screen until your PC is ready. Click **Set up this PC**.
 
 <img src="../images/first-setup.webp" alt="Welcome to Raspberry X OS, with the button Set up this PC" width="720">
 
@@ -18,11 +20,11 @@ This can take a while on the first day. Windows downloads your drivers in this s
 
 The app looks at your hardware and suggests a profile. You can take another one. Read [Profiles and power plans](../app/profiles.md) for the differences.
 
-Read and accept the Terms of Use. Nothing is changed before that.
+Read and accept the Terms of Use, then click **Continue & apply**. Nothing is changed before that.
 
 ## 3. Windows Security
 
-Microsoft Defender can block the tweaks. The app opens Windows Security and asks you to turn off four switches:
+Microsoft Defender can block the tweaks. Click **Open Windows Security** and turn off four switches. Click **Yes** when Windows asks for permission.
 
 - Real-time protection
 - Cloud-delivered protection
@@ -32,11 +34,16 @@ Microsoft Defender can block the tweaks. The app opens Windows Security and asks
 The setup goes on by itself when they are off. Only you can move these switches, the app never does.
 
 > [!IMPORTANT]
-> Turn them on again after the setup. The app reminds you until you do.
+> Turn all four on again after the setup. The app reminds you until you do.
 
 ## 4. Apply and restart
 
-The app applies the profile and installs RX Launcher and the browser you chose. Click **Restart now** at the end. Your PC is ready.
+The app applies the profile and installs RX Launcher and the browser you chose. Then:
+
+1. Click **Open Windows Security** and turn the four switches on again.
+2. Click **Restart now**.
+
+Your PC is ready. You can change everything later in Raspberry X Manager.
 
 ## No internet?
 

@@ -2,16 +2,19 @@
 
 [Documentation](../README.md) › Install Windows
 
+**▶ Video:** [watch this part on YouTube](https://youtu.be/3MSkb7v6pfs?t=197)
+
 ## With the USB stick
 
 1. Plug the stick into the PC and restart it.
-2. Open the boot menu right after the restart. Press the key a few times. It is often <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>F8</kbd> or <kbd>Esc</kbd>.
-3. Choose the USB stick.
-4. Choose the drive for Windows and click **Next**.
-5. Wait until the desktop appears. The PC restarts several times. Leave the stick in, but do not start from it again.
+2. Open the boot menu: press its key again and again right after the restart. It is often <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>F8</kbd> or <kbd>Esc</kbd>. The right key depends on your PC.
+3. Choose the USB stick. Its name often starts with `UEFI`.
+4. Find the drive for Windows. Choose an old partition on this drive and click **Delete Partition**. Repeat this for every partition of this drive, but not for other drives or the USB stick.
+5. Choose the **Unallocated Space** of this drive and click **Next**.
+6. Wait until the desktop appears. The PC restarts several times, this is normal. Leave the stick in, but do not press the boot menu key and do not start from the stick again.
 
 > [!WARNING]
-> Everything on the drive you choose is deleted. Check the size and the name. If you are not sure, turn off the PC and unplug the other drives.
+> Everything on the drive you choose is deleted, and you cannot undo it. Check the size and the name first. If you are not sure, turn off the PC and unplug the other drives.
 
 ## With only the ISO file
 

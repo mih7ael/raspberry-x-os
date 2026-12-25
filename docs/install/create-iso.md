@@ -2,6 +2,8 @@
 
 [Documentation](../README.md) › Create the ISO
 
+**▶ Video:** [watch this part on YouTube](https://youtu.be/3MSkb7v6pfs?t=22)
+
 Do this on the Windows you have now. It changes nothing on this PC, and you can keep using it.
 
 <img src="../images/create-iso.webp" alt="The start page of Raspberry X Manager with the button Create an ISO" width="720">
@@ -19,7 +21,15 @@ Do this on the Windows you have now. It changes nothing on this PC, and you can 
 
 ### 1. Windows
 
-Click **Get it from Microsoft**. The app shows with pictures how to download the Windows 11 ISO. When the download is finished, the app finds the file in your Downloads folder by itself. You can also choose an ISO you already have.
+Click **Get it from Microsoft**. The app shows the steps with pictures:
+
+1. Click **Open the Microsoft page**.
+2. Scroll down to **Download Windows 11 Disk Image (ISO) for x64 devices**, choose Windows 11 and click **Confirm**.
+3. Choose your language and click **Confirm** again.
+4. Click **64-bit Download** and wait. The file is large.
+5. Go back to the app. It finds the file in your Downloads folder by itself. Click **Continue**.
+
+You can also choose an ISO you already have.
 
 It must be an original Windows 11 for x64 with version 25H2 or newer.
 
@@ -46,15 +56,23 @@ Choices about Microsoft Defender, processor protections, memory integrity, Windo
 
 **Install RX Launcher** is ticked by default. The first setup then downloads the newest version of our [game launcher](https://github.com/mih7ael/raspberry-x-launcher).
 
-Choose the browser that is installed for you, and the apps that are removed. Edge is removed by default, so choose another browser here.
+Edge is removed by default, so choose another browser here. The first setup installs it.
+
+Every app with a check mark is removed. Take away the check mark of the apps you want to keep.
 
 ### 6. Create
 
-Check your choices and click **Create ISO**. Keep the app open until it is finished.
+Check your choices and click **Create ISO**. Choose where to save the file and click **Save**. This takes a few minutes. Keep the app open until it is finished.
 
 ### 7. Flash USB
 
-This step is only there when you use a stick. Choose it and click **Flash USB**. You can also click **Finish** and write the stick later, with **Flash a USB stick from an existing ISO** on the start page.
+This step is only there when you use a stick.
+
+1. Plug in the stick. The app finds it by itself.
+2. Check that it is the right stick and click **Flash USB**.
+3. Click **Erase and flash**. Do not unplug the stick until it is finished.
+
+You can also click **Finish** and write the stick later, with **Flash a USB stick from an existing ISO** on the start page.
 
 The app only offers USB drives with 16 GB or more that do not have Windows on them.
 

@@ -17,6 +17,8 @@
 
 ## Install Raspberry X OS
 
+**▶ [Watch the installation guide on YouTube](https://youtu.be/3MSkb7v6pfs)** (7 minutes), or follow these steps:
+
 1. Download `RaspberryX-Manager.exe` from the [latest release](https://github.com/mih7ael/raspberry-x-os/releases/latest) and open it. It needs no installation.
 2. Choose **Create an ISO**. The app shows you how to get Windows 11 from Microsoft, asks a few questions and writes the USB stick.
 3. Back up your files, start the PC from the stick and install Windows. The first setup opens by itself, updates Windows and tunes your PC.
