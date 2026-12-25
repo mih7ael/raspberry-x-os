@@ -4,7 +4,8 @@
 ; tools\Build-App.ps1 calls this with VERSION, SOURCE (folder with the built app), ICON and OUT.
 ; TEST_DIR makes a test copy without administrator rights that uses that folder instead of Program Files.
 Unicode true
-SetCompressor /SOLID lzma
+; Not compressed, so antivirus programs can look at every file inside. Defender took the packed file for a trojan (Wacatac.C!ml).
+SetCompress off
 !include LogicLib.nsh
 !include FileFunc.nsh
 
