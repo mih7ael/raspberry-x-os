@@ -40,6 +40,8 @@ If you turn off a tweak that already ran, it is left out the next time. Its old 
 - **Games:** Steam, Epic Games Launcher, GOG Galaxy, EA app, Ubisoft Connect, Battle.net, Roblox, Minecraft Launcher
 - **Other:** RX Launcher, Discord, Spotify, OBS Studio, 7-Zip, WinRAR, MSI Afterburner
 
+Click **Cancel** to stop an app that is waiting or downloading. When its setup already runs, it cannot be cancelled anymore, because that could break the app. Uninstall it afterwards instead.
+
 The page also shows the driver app for your graphics card (NVIDIA, AMD or Intel). For AMD it opens their website, because AMD does not let apps download it.
 
 ## BIOS

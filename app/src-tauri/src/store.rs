@@ -60,6 +60,61 @@ const APPS: [App; 20] = [
 static INSTALLING: Mutex<()> = Mutex::new(());
 static PREVIEW: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
+/// An app that waits for its turn or is being installed.
+struct Job {
+    id: String,
+    /// winget or the download, 0 while nothing runs.
+    pid: u32,
+    /// The setup of the app itself runs. Stopping it halfway could leave a broken app.
+    setup: bool,
+    cancelled: bool,
+}
+static JOBS: Mutex<Vec<Job>> = Mutex::new(Vec::new());
+
+fn with_job<T>(id: &str, work: impl FnOnce(&mut Job) -> T) -> Option<T> {
+    JOBS.lock().unwrap_or_else(|e| e.into_inner()).iter_mut().find(|j| j.id == id).map(work)
+}
+
+fn started(id: &str, pid: u32) {
+    with_job(id, |job| {
+        job.pid = pid;
+        // Cancelled in the moment before it started.
+        if job.cancelled {
+            shell::stop(pid);
+        }
+    });
+}
+
+fn ended(id: &str) {
+    with_job(id, |job| job.pid = 0);
+}
+
+/// From here on the install cannot be cancelled. False when it already was.
+fn setup_begins(id: &str) -> bool {
+    with_job(id, |job| {
+        job.pid = 0;
+        job.setup = !job.cancelled;
+        job.setup
+    })
+    .unwrap_or(true)
+}
+
+/// Stops the waiting or the download. A setup that already runs is never stopped.
+pub fn cancel(id: &str) -> Value {
+    with_job(id, |job| {
+        // winget starts the setup of the app as its own child.
+        if job.setup || (job.pid != 0 && crate::launch::has_child(job.pid)) {
+            return fail("The download is done and the setup already runs. Stopping it now could break the app. You can uninstall it when it is finished.");
+        }
+        if job.pid != 0 && !job.cancelled && !shell::stop(job.pid) {
+            return fail("It is too late to cancel, the install is almost finished.");
+        }
+        job.cancelled = true;
+        ok()
+    })
+    .unwrap_or_else(|| fail("This app is not being installed anymore."))
+}
+
 pub fn reset_preview() {
     PREVIEW.lock().unwrap_or_else(|e| e.into_inner()).clear();
 }
@@ -149,19 +204,42 @@ fn install_as_admin(id: &str, source: &str) -> Option<u32> {
     use std::process::Stdio;
     let args = ["install", "--id", id, "--exact", "--source", source, "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"].map(String::from);
     // Without pipes: an app that the installer starts would keep them open.
-    let status = crate::hidden_command(&protected_winget()?.to_string_lossy(), &args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().ok()?;
-    status.code().map(|code| code as u32)
+    let mut winget = crate::hidden_command(&protected_winget()?.to_string_lossy(), &args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().ok()?;
+    started(id, winget.id());
+    let status = winget.wait().ok();
+    ended(id);
+    status?.code().map(|code| code as u32)
 }
 
 pub fn install(id: &str) -> Value {
     let Some(app) = APPS.iter().find(|a| a.id == id) else { return fail("Unknown app.") };
+    {
+        let mut jobs = JOBS.lock().unwrap_or_else(|e| e.into_inner());
+        if jobs.iter().any(|j| j.id == id) {
+            return fail(&format!("{} is already being installed.", app.name));
+        }
+        jobs.push(Job { id: id.to_string(), pid: 0, setup: false, cancelled: false });
+    }
     // One after the other: Windows allows only one installer at a time.
     let _turn = INSTALLING.lock().unwrap_or_else(|e| e.into_inner());
+    let result = if with_job(id, |job| job.cancelled) == Some(true) { ok() } else { install_now(app) };
+    let mut jobs = JOBS.lock().unwrap_or_else(|e| e.into_inner());
+    let cancelled = jobs.iter().any(|j| j.id == id && j.cancelled);
+    jobs.retain(|j| j.id != id);
+    if cancelled { json!({ "ok": false, "cancelled": true }) } else { result }
+}
+
+fn install_now(app: &App) -> Value {
     if app.id == AMD {
         return if preview_mode() { ok() } else { crate::open_target(AMD_PAGE) };
     }
     if preview_mode() {
-        std::thread::sleep(std::time::Duration::from_millis(1600));
+        for _ in 0..30 {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            if with_job(app.id, |job| job.cancelled) == Some(true) {
+                return ok();
+            }
+        }
         PREVIEW.lock().unwrap_or_else(|e| e.into_inner()).push(app.id.to_string());
         return ok();
     }
@@ -176,7 +254,9 @@ pub fn install(id: &str) -> Value {
     let line = format!("\"{winget}\" install --id {} --exact --source {source} --silent --accept-package-agreements --accept-source-agreements --disable-interactivity", app.id);
     let as_admin = if crate::is_admin() && !AS_USER.contains(&app.id) { install_as_admin(app.id, source) } else { None };
     // 0xC0000135: this copy of winget cannot start by itself.
-    match as_admin.filter(|code| *code != 0xC000_0135).or_else(|| shell::run_as_user_and_wait(&line)) {
+    let done = as_admin.filter(|code| *code != 0xC000_0135).or_else(|| shell::run_as_user_and_wait(&line, |pid| started(app.id, pid)));
+    ended(app.id);
+    match done {
         // 0, "already installed" and "no newer version"
         Some(0 | 0x8A15_0061 | 0x8A15_002B) => ok(),
         Some(code) => fail(&format!("{} was not installed (winget error 0x{code:08X}).", app.name)),
@@ -185,7 +265,7 @@ pub fn install(id: &str) -> Value {
 }
 
 fn download_launcher(folder: &std::path::Path) -> Result<String, String> {
-    crate::selfupdate::download_release(LAUNCHER_REPO, "*_x64-setup.exe", folder).map_err(|e| format!("RX Launcher could not be downloaded. {e}"))
+    crate::selfupdate::download_release(LAUNCHER_REPO, "*_x64-setup.exe", folder, |pid| started(LAUNCHER, pid)).map_err(|e| format!("RX Launcher could not be downloaded. {e}"))
 }
 
 /// `check` only looks for the link. Else the file is downloaded and must have a valid signature of NVIDIA.
@@ -201,7 +281,7 @@ fn nvidia_script(folder: &str, check: bool) -> String {
 }
 
 fn run_nvidia_script(folder: &str, check: bool) -> Result<String, String> {
-    let (code, out, _) = crate::run_process("powershell.exe", &["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &nvidia_script(folder, check)].map(String::from));
+    let (code, out, _) = crate::run_process_known("powershell.exe", &["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &nvidia_script(folder, check)].map(String::from), |pid| started(NVIDIA, pid));
     if code == 0 { Ok(out.trim().to_string()) } else { Err(format!("NVIDIA App could not be downloaded. {}", crate::tail(out.trim(), 200))) }
 }
 
@@ -221,6 +301,7 @@ fn install_nvidia() -> Value {
         return fail(&format!("The file could not be saved. {e}"));
     }
     let result = match run_nvidia_script(&folder.to_string_lossy(), false) {
+        Ok(_) if !setup_begins(NVIDIA) => ok(),
         // The window of NVIDIA opens, and the user accepts its license there.
         Ok(file) => match std::process::Command::new(file).status() {
             Ok(status) if status.success() => ok(),
@@ -236,8 +317,9 @@ fn install_nvidia() -> Value {
 fn install_launcher() -> Value {
     let folder = crate::unique_temp_dir("launcher");
     let result = match download_launcher(&folder) {
+        Ok(_) if !setup_begins(LAUNCHER) => ok(),
         // The setup file installs for the signed-in user and needs no administrator rights.
-        Ok(file) => match shell::run_as_user_and_wait(&format!("\"{file}\" /S")) {
+        Ok(file) => match shell::run_as_user_and_wait(&format!("\"{file}\" /S"), |_| ()) {
             Some(0) => ok(),
             Some(code) => fail(&format!("RX Launcher was not installed (error {code}).")),
             None => fail("The installer could not be started."),
@@ -256,7 +338,49 @@ pub fn test_launcher_download() -> Result<u64, String> {
     size
 }
 
+/// Cancels a waiting app and a download, but never a program that already started a setup.
+fn test_cancel() -> Result<(), String> {
+    const TEST: &str = "Self.Test";
+    let add = || JOBS.lock().unwrap_or_else(|e| e.into_inner()).push(Job { id: TEST.into(), pid: 0, setup: false, cancelled: false });
+    let clear = || JOBS.lock().unwrap_or_else(|e| e.into_inner()).retain(|j| j.id != TEST);
+    let run = |program: &str, args: &[&str]| {
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        crate::hidden_command(program, &args).stdout(std::process::Stdio::null()).spawn().map_err(|e| e.to_string())
+    };
+    if cancel(TEST)["ok"] != json!(false) {
+        return Err("An app that is not being installed was cancelled".into());
+    }
+    add();
+    let waiting = cancel(TEST)["ok"] == json!(true) && !setup_begins(TEST);
+    clear();
+
+    add();
+    let mut download = run("ping.exe", &["-n", "20", "127.0.0.1"])?;
+    started(TEST, download.id());
+    let stopped = cancel(TEST)["ok"] == json!(true);
+    if !stopped {
+        let _ = download.kill();
+    }
+    let _ = download.wait();
+    clear();
+
+    add();
+    let mut parent = run("cmd.exe", &["/c", "ping -n 4 127.0.0.1"])?;
+    started(TEST, parent.id());
+    for _ in 0..30 {
+        if crate::launch::has_child(parent.id()) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    let kept = cancel(TEST)["ok"] == json!(false) && parent.try_wait().is_ok_and(|end| end.is_none());
+    let _ = parent.wait();
+    clear();
+    if waiting && stopped && kept { Ok(()) } else { Err(format!("Cancel an install: waiting={waiting} download={stopped} setup kept={kept}")) }
+}
+
 pub fn self_test() -> Result<(), String> {
+    test_cancel()?;
     if !matches("git", "git") || matches("github desktop", "git") || !matches("steam", "steam") || !matches("7-zip 26.00 (x64)", "7-zip") {
         return Err("Installed apps are not recognized".into());
     }

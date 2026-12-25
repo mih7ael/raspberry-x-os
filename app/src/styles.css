@@ -1985,8 +1985,16 @@ body:has(.modal) .toast.ok {
   font-size: var(--fs-sm);
 }
 .store-app .btn,
-.store-app > .chip {
+.store-app > .chip,
+.store-progress {
   flex: none;
+}
+.store-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
 }
 
 /* ---------- networks ---------- */

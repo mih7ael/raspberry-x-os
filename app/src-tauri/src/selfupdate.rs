@@ -24,9 +24,9 @@ fn release_script(repo: &str, asset: &str, folder: &str) -> String {
     )
 }
 
-pub fn download_release(repo: &str, asset: &str, folder: &Path) -> Result<String, String> {
+pub fn download_release(repo: &str, asset: &str, folder: &Path, started: impl FnOnce(u32)) -> Result<String, String> {
     let script = release_script(repo, asset, &folder.to_string_lossy());
-    let (code, out, _) = crate::run_process("powershell.exe", &["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &script].map(String::from));
+    let (code, out, _) = crate::run_process_known("powershell.exe", &["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &script].map(String::from), started);
     if code == 0 { Ok(out.trim().to_string()) } else { Err(crate::tail(out.trim(), 200)) }
 }
 
@@ -78,7 +78,7 @@ fn start(app: &tauri::AppHandle, root: &Path) -> Value {
     if let Err(e) = std::fs::create_dir_all(&folder) {
         return fail(&format!("The update could not be saved. {e}"));
     }
-    let file = match download_release(repo, ASSET, &folder) {
+    let file = match download_release(repo, ASSET, &folder, |_| ()) {
         Ok(file) => file,
         Err(message) => {
             let _ = std::fs::remove_dir_all(&folder);

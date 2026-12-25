@@ -1010,6 +1010,7 @@ if (Test-Path -LiteralPath $appExe) {
             @('wifiConnect', 'Wi-Fi'),
             @('bluetoothPair', 'Bluetooth'),
             @('installApp', 'app installs'),
+            @('cancelInstall', 'an install can be cancelled'),
             @('export function MenuView', 'own Start menu'),
             @('PROFILE_DETAILS', 'profile info')
         )) {

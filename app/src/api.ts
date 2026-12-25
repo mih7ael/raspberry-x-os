@@ -82,7 +82,8 @@ export const bluetoothPower = (on: boolean) => call<ActionResult>("bluetooth_pow
 export const bluetoothPair = (id: string) => call<ActionResult>("bluetooth_pair", { id });
 export const bluetoothAnswer = (yes: boolean) => call<ActionResult>("bluetooth_answer", { yes });
 export const bluetoothRemove = (id: string) => call<ActionResult>("bluetooth_remove", { id });
-export const installApp = (id: string) => call<ActionResult>("install_app", { id });
+export const installApp = (id: string) => call<ActionResult & { cancelled?: boolean }>("install_app", { id });
+export const cancelInstall = (id: string) => call<ActionResult>("cancel_install", { id });
 
 export const getTaskbar = () => call<unknown>("get_taskbar");
 export const saveTaskbar = (config: unknown) => call<ActionResult>("save_taskbar", { config });

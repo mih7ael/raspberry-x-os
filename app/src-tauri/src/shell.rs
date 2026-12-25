@@ -12,7 +12,7 @@ use windows_sys::Win32::Security::{
 };
 use windows_sys::Win32::System::Threading::{
     CreateProcessWithTokenW, GetExitCodeProcess, OpenProcess, OpenProcessToken, QueryFullProcessImageNameW, WaitForSingleObject, CREATE_NO_WINDOW, INFINITE,
-    PROCESS_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, STARTUPINFOW,
+    PROCESS_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, STARTUPINFOW, TerminateProcess,
 };
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{SendInput, INPUT, INPUT_KEYBOARD, KEYEVENTF_KEYUP, VK_ESCAPE};
 use windows_sys::Win32::UI::Shell::{SHChangeNotify, ShellExecuteW, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
@@ -269,6 +269,16 @@ pub fn is_running(pid: u32) -> bool {
     }
 }
 
+/// Ends a program that this app started.
+pub fn stop(pid: u32) -> bool {
+    unsafe {
+        let process = OpenProcess(PROCESS_TERMINATE, 0, pid);
+        let done = !process.is_null() && TerminateProcess(process, 1) != 0;
+        CloseHandle(process);
+        done
+    }
+}
+
 /// Entry point of the guard process.
 pub fn restore_after(pid: u32) {
     let begin = std::time::Instant::now();
@@ -395,15 +405,15 @@ pub fn run_elevated(exe: &Path, args: &str) -> bool {
 /// Run a command line as the signed-in user, without this app's administrator rights.
 /// Uninstallers that need more rights ask for them themselves.
 pub fn run_as_user(command_line: &str) -> bool {
-    start_as_user(command_line, false).is_some()
+    start_as_user(command_line, false, |_| ()).is_some()
 }
 
-/// The same, but waits for the end and returns the exit code.
-pub fn run_as_user_and_wait(command_line: &str) -> Option<u32> {
-    start_as_user(command_line, true)
+/// The same, but waits for the end and returns the exit code. `started` gets the id of the process.
+pub fn run_as_user_and_wait(command_line: &str, started: impl FnOnce(u32)) -> Option<u32> {
+    start_as_user(command_line, true, started)
 }
 
-fn start_as_user(command_line: &str, wait: bool) -> Option<u32> {
+fn start_as_user(command_line: &str, wait: bool, started: impl FnOnce(u32)) -> Option<u32> {
     unsafe {
         let mut pid = 0u32;
         GetWindowThreadProcessId(GetShellWindow(), &mut pid);
@@ -432,6 +442,7 @@ fn start_as_user(command_line: &str, wait: bool) -> Option<u32> {
         if !ok {
             return None;
         }
+        started(info.dwProcessId);
         let mut code = 0;
         if wait {
             WaitForSingleObject(info.hProcess, INFINITE);

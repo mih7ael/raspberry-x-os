@@ -1,6 +1,6 @@
 // Install, uninstall, startup and the Microsoft apps that a profile removes.
 import { useState } from "react";
-import { installApp, setStartupApp, uninstallApp } from "../api";
+import { cancelInstall, installApp, setStartupApp, uninstallApp } from "../api";
 import { useStore } from "../store";
 import { Card, Confirm, Icon, LauncherLogo, Loading, Row, Toggle } from "../ui";
 import { FeaturesCard } from "./parts";
@@ -26,6 +26,7 @@ function GetApps() {
   const { run, notify, installs, setInstalls } = useStore();
   const [group, setGroup] = useState("All");
   const [query, setQuery] = useState("");
+  const [stopping, setStopping] = useState<string[]>([]);
   if (!data) return <Card title="Get apps"><Loading text="Looking which apps you have…" /></Card>;
 
   const launcher = data.apps.find((a) => a.id === LAUNCHER);
@@ -36,19 +37,39 @@ function GetApps() {
   const shown = others.filter((a) => (q ? `${a.name} ${a.about}`.toLowerCase().includes(q) : group === "All" || a.group === group));
   const install = async (id: string, name: string) => {
     setInstalls((list) => [...list, id]);
-    const installed = await run(() => installApp(id));
-    if (installed) {
+    let cancelled = false;
+    const installed = await run(async () => {
+      const result = await installApp(id);
+      cancelled = result.cancelled === true;
+      return cancelled ? { ok: true } : result;
+    });
+    if (cancelled) {
+      notify({ kind: "ok", text: `${name} was cancelled.` });
+    } else if (installed) {
       set((d) => d && { ...d, apps: d.apps.map((a) => (a.id === id ? { ...a, installed: true } : a)) });
       notify({ kind: "ok", text: `${name} is installed.` });
     }
     setInstalls((list) => list.filter((x) => x !== id));
+    setStopping((list) => list.filter((x) => x !== id));
+  };
+  const cancel = async (id: string) => {
+    setStopping((list) => [...list, id]);
+    if (!(await run(() => cancelInstall(id)))) setStopping((list) => list.filter((x) => x !== id));
   };
   const button = (a: typeof others[number], ready: boolean) =>
     a.installed ? (
       <span className="chip chip-ok"><Icon name="check" size={12} /> Installed</span>
+    ) : installs.includes(a.id) ? (
+      <span className="store-progress" role="status">
+        {installs[0] === a.id && <span className="spinner" aria-hidden="true" />}
+        {installs[0] === a.id ? "Installing…" : "Waiting…"}
+        <button type="button" className="btn btn-secondary btn-sm" aria-label={`Cancel ${a.name}`} disabled={stopping.includes(a.id)} onClick={() => void cancel(a.id)}>
+          Cancel
+        </button>
+      </span>
     ) : (
-      <button type="button" className="btn btn-primary btn-sm" disabled={installs.includes(a.id) || !ready} onClick={() => void install(a.id, a.name)}>
-        {installs[0] === a.id ? "Installing…" : installs.includes(a.id) ? "Waiting…" : "Install"}
+      <button type="button" className="btn btn-primary btn-sm" disabled={!ready} onClick={() => void install(a.id, a.name)}>
+        Install
       </button>
     );
   return (

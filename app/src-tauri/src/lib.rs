@@ -29,7 +29,7 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -226,7 +226,16 @@ fn hidden_command(program: &str, args: &[String]) -> Command {
 }
 
 fn run_process(program: &str, args: &[String]) -> (i32, String, String) {
-    match hidden_command(program, args).output() {
+    run_process_known(program, args, |_| ())
+}
+
+/// `started` gets the id of the process, so that it can be stopped.
+fn run_process_known(program: &str, args: &[String], started: impl FnOnce(u32)) -> (i32, String, String) {
+    let child = hidden_command(program, args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn();
+    match child.and_then(|c| {
+        started(c.id());
+        c.wait_with_output()
+    }) {
         Ok(out) => (
             out.status.code().unwrap_or(-1),
             String::from_utf8_lossy(&out.stdout).to_string(),
@@ -1226,6 +1235,11 @@ async fn install_app(id: String) -> Result<Value, String> {
 }
 
 #[tauri::command]
+async fn cancel_install(id: String) -> Result<Value, String> {
+    background(move |_| store::cancel(&id)).await
+}
+
+#[tauri::command]
 async fn get_taskbar() -> Result<Value, String> {
     background(move |_| bar::load()).await
 }
@@ -2159,6 +2173,7 @@ fn builder() -> tauri::Builder<tauri::Wry> {
             bluetooth_answer,
             bluetooth_remove,
             install_app,
+            cancel_install,
             get_taskbar,
             save_taskbar,
             device_batteries,

@@ -283,6 +283,16 @@ pub fn unregister() {
 
 fn copies(exe: &Path) -> HashSet<u32> {
     let name = exe.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    processes(|_, program| program == name)
+}
+
+/// True when this process has started another program. Its own console window (conhost) does not count.
+pub fn has_child(pid: u32) -> bool {
+    !processes(|parent, program| parent == pid && program != "conhost.exe").is_empty()
+}
+
+/// `wanted` gets the id of the parent process and the file name in small letters.
+fn processes(wanted: impl Fn(u32, &str) -> bool) -> HashSet<u32> {
     let mut found = HashSet::new();
     unsafe {
         let list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -290,7 +300,7 @@ fn copies(exe: &Path) -> HashSet<u32> {
         let mut more = Process32FirstW(list, &mut entry) != 0;
         while more {
             let end = entry.szExeFile.iter().position(|c| *c == 0).unwrap_or(0);
-            if String::from_utf16_lossy(&entry.szExeFile[..end]).to_lowercase() == name {
+            if wanted(entry.th32ParentProcessID, &String::from_utf16_lossy(&entry.szExeFile[..end]).to_lowercase()) {
                 found.insert(entry.th32ProcessID);
             }
             more = Process32NextW(list, &mut entry) != 0;

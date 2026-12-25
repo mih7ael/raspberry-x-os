@@ -12,6 +12,7 @@ const POWER: Record<string, [string, string]> = {
   High: ["a3f5c2e1-7b4d-4c9a-9e2f-6d1b8a4c0e53", "Raspberry X Ultimate"],
 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const mockCancelled = new Set<string>();
 
 // ?pc=1 shows the app of a normal Windows.
 // ?offline=1 shows the Wi-Fi step of the setup.
@@ -179,7 +180,8 @@ export async function handle(command: string, a: any): Promise<unknown> {
     case "bluetooth_search": await wait(1200); if (system.bluetooth.devices.length < 2) system.bluetooth.devices.push({ id: "b2", name: "Headset", paired: false, connected: false }); return structuredClone(system.bluetooth);
     case "bluetooth_power": system.bluetooth.on = a.on; return ok;
     case "bluetooth_pair": case "bluetooth_remove": await wait(700); system.bluetooth.devices.forEach((d) => { if (d.id === a.id) d.paired = d.connected = command === "bluetooth_pair"; }); return ok;
-    case "install_app": await wait(1500); system.store.apps.forEach((x) => { if (x.id === a.id) x.installed = true; }); return ok;
+    case "cancel_install": mockCancelled.add(a.id); return ok;
+    case "install_app": mockCancelled.delete(a.id); await wait(3000); if (mockCancelled.delete(a.id)) return { ok: false, cancelled: true }; system.store.apps.forEach((x) => { if (x.id === a.id) x.installed = true; }); return ok;
     case "get_taskbar": case "bar_config": return structuredClone(taskbar);
     case "save_taskbar": taskbar = { ...taskbar, ...a.config, enabled: taskbar.enabled }; return ok;
     case "device_batteries": return DEVICES;
