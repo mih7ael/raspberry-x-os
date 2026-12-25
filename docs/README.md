@@ -33,5 +33,6 @@ Everything about Raspberry X OS and Raspberry X Manager.
 
 - [FAQ](faq.md)
 - [Fix a problem](troubleshooting.md)
+- [Benchmark](benchmark.md): RX OS against Normal Windows in Fortnite
 - [Discord](https://discord.gg/DSuF6XgXMG): questions, ideas and bugs
 - [Website](https://raspberryx.net): raspberryx.net

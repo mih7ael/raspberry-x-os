@@ -44,7 +44,7 @@ You need a 64-bit PC and a USB stick with 16 GB or more. Read [Before you start]
 | Control | 220 Windows settings in one app, from the taskbar to Windows Update. | [Settings](docs/catalog/settings.md) |
 | Security | Microsoft Defender, the firewall and Windows Update stay on until you change them. | [Security](docs/app/security.md) |
 
-How much faster your games run depends on your PC. Some features are off after the setup, such as printing and the camera. You can turn each one on again.
+How much faster your games run depends on your PC. Our [benchmark](docs/benchmark.md) shows Fortnite on RX OS and on a normal Windows 11. Some features are off after the setup, such as printing and the camera. You can turn each one on again.
 
 ## See every change
 
@@ -66,6 +66,7 @@ The whole app and every tweak are here, under the [GPL-3.0 license](LICENSE). Yo
 | [`payload/RaspberryX/Tweaks`](payload/RaspberryX/Tweaks) | Every tweak and setting as a readable list |
 | [`payload/RaspberryX`](payload/RaspberryX) | The engine that applies them, and the ISO and USB tools |
 | [`tools`](tools) | Build script and tests |
+| [`benchmark`](benchmark) | The CapFrameX recordings of our [benchmark](docs/benchmark.md) |
 
 [Build it yourself](docs/building.md) explains how to make the app from the code.
 

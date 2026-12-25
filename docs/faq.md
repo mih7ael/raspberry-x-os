@@ -20,7 +20,7 @@ The ISO always installs Windows 11 Pro.
 
 ### Do I get more FPS?
 
-It depends on your PC. There are fewer programs in the background, which helps weak PCs the most. We do not promise a number.
+It depends on your PC. There are fewer programs in the background, which helps weak PCs the most. We do not promise a number. The [benchmark](benchmark.md) shows what we measured on our own PC.
 
 ### Do games with anti-cheat work?
 
