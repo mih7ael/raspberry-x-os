@@ -625,7 +625,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Short       = 'Delete temporary files automatically when the drive gets full.'
             Description = 'Sets the Storage Sense switch for your account.'
             OnText      = 'Windows cleans up by itself.'

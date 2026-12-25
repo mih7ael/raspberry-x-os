@@ -224,9 +224,9 @@ function Invoke-PlanTest {
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Key -notmatch '^win\|' -or -not $_.Short -or -not $_.Description -or -not $_.Group -or -not $_.Name }).Count 0 ($Name + ' Windows options have short and full explanations')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Toggle' -and ($_.Value -isnot [bool]) }).Count 0 ($Name + ' toggle option values are booleans')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Choice' -and -not (@($_.Choices | ForEach-Object { $_.Value }) -contains [string]$_.Value) }).Count 0 ($Name + ' choice option values are valid')
-    Assert-Equal @($plan.OptionRegistry).Count 69 ($Name + ' option registry entry count')
+    Assert-Equal @($plan.OptionRegistry).Count 70 ($Name + ' option registry entry count')
     Assert-Equal @($plan.OptionRegistry | Where-Object { $_.Key -notmatch '^opt\|' -or $_.Note -notlike 'Windows option:*' }).Count 0 ($Name + ' option registry keys and notes')
-    Assert-Equal $plan.Counts.OptionRegistryPlanned 69 ($Name + ' option registry planned count')
+    Assert-Equal $plan.Counts.OptionRegistryPlanned 70 ($Name + ' option registry planned count')
     Assert-Equal @($plan.AppCatalog).Count 66 ($Name + ' app catalog count')
     Assert-Equal @($plan.Registry | Where-Object { -not $_.Key }).Count 0 ($Name + ' registry entries have keys')
     Assert-Equal @($plan.Services | Where-Object { -not $_.Key }).Count 0 ($Name + ' services have keys')
@@ -523,7 +523,7 @@ function Invoke-WindowsOptionsTest {
         Assert-Equal ($logText.Contains('[DRY-RUN] WALLPAPER set a plain black background')) $true 'Windows options: black background logged'
         Assert-Equal ($logText.Contains('[DRY-RUN] OPTION REG HKCU:\Software\Microsoft\GameBar :: AutoGameModeEnabled = 0')) $true 'Windows options: Game Mode registry log line'
         Assert-Equal ($logText.Contains('[DRY-RUN] VISUAL EFFECTS on')) $true 'Windows options: all visual effects follow the animations option'
-        Assert-Equal ($logText.Contains('Windows options planned: 69; failed: 0')) $true 'Windows options: planned count logged'
+        Assert-Equal ($logText.Contains('Windows options planned: 70; failed: 0')) $true 'Windows options: planned count logged'
     }
 
     $badPath = Join-Path $caseRoot 'options-bad.json'
@@ -1171,7 +1171,7 @@ Assert-Equal @($windowsOptionsDef.Options).Count 50 'main Windows options count'
 # The other files add options to the same groups. Import-PowerShellDataFile cannot read one file of this size.
 $allWindowsOptions = @($windowsOptionsDef.Options)
 $looksOff = @('snap', 'snapFlyout', 'snapBar', 'snapSuggest', 'snapGroups', 'taskbarBadges', 'navGallery', 'touchFeedback', 'dynamicLighting', 'signInBlur', 'frequentFolders', 'autocorrect', 'spellcheck', 'stickyKeysShortcut', 'trayBell', 'menuShare', 'menuVersions', 'menuCast', 'menuCompat', 'edgeSwipe', 'startupSound', 'diagnostics', 'dataUsage', 'searchIndex')
-$alwaysWritten = @(@('nvidiaReports', 'securityIcon', 'altTabTabs', 'classicMenu', 'explorerOpenTo') + $looksOff | ForEach-Object { "win|$_" })
+$alwaysWritten = @(@('nvidiaReports', 'securityIcon', 'altTabTabs', 'classicMenu', 'explorerOpenTo', 'storageSense') + $looksOff | ForEach-Object { "win|$_" })
 foreach ($optionFile in @(Get-ChildItem -LiteralPath $overallDir -Filter 'WindowsOptions-*.psd1')) {
     $moreOptions = @((Import-PowerShellDataFile -LiteralPath $optionFile.FullName).Options)
     # User decision: games come before other apps, and everything that is only for looks is off. These are written by every apply.
