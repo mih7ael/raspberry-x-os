@@ -23,7 +23,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-$wimlib = Join-Path $PSScriptRoot 'wimlib-imagex.exe'
+$dism = Join-Path $env:SystemRoot 'System32\dism.exe'
 
 function Send {
     param($Data)
@@ -49,6 +49,44 @@ function Send-Percent {
     # The types are needed: with a plain 1 PowerShell uses Int32, and an ISO is bigger than that.
     $percent = [int][math]::Min([double]99, [math]::Floor([double]$Done * 100 / [math]::Max([long]1, $All)))
     if ($percent -ne $script:lastPercent) { $script:lastPercent = $percent; Send @{ stage = $Stage; percent = $percent } }
+}
+
+function Test-WimPart {
+    # Reads a part of the Windows image again and compares it with the checksums that DISM saved in it:
+    # one SHA-1 value for every 10 MB between the header (208 bytes) and the end of the file table.
+    param([string]$File)
+    $stream = New-Object System.IO.FileStream($File, 'Open', 'Read', 'Read', 1048576, 'SequentialScan')
+    $sha = New-Object System.Security.Cryptography.SHA1CryptoServiceProvider
+    try {
+        $reader = New-Object System.IO.BinaryReader($stream)
+        $stream.Position = 48
+        $end = $reader.ReadInt64() -band 0xFFFFFFFFFFFFFF
+        $end += $reader.ReadInt64()
+        $stream.Position = 124
+        $size = $reader.ReadInt64() -band 0xFFFFFFFFFFFFFF
+        $place = $reader.ReadInt64()
+        if ($size -lt 32 -or $place + $size -gt $stream.Length -or $end -le 208 -or $end -gt $stream.Length) { return $false }
+        $stream.Position = $place
+        $null = $reader.ReadInt32()
+        $count = $reader.ReadInt32()
+        $chunk = $reader.ReadInt32()
+        if ($chunk -lt 1MB -or $chunk -gt 256MB -or $count -ne [math]::Ceiling(($end - 208) / $chunk) -or $size -lt 12 + 20 * [long]$count) { return $false }
+        $sums = $reader.ReadBytes(20 * $count)
+        $stream.Position = 208
+        $buffer = New-Object byte[] $chunk
+        for ($i = 0; $i -lt $count; $i++) {
+            $need = [int][math]::Min([long]$chunk, $end - $stream.Position)
+            $have = 0
+            while ($have -lt $need) {
+                $n = $stream.Read($buffer, $have, $need - $have)
+                if ($n -le 0) { return $false }
+                $have += $n
+            }
+            if ([BitConverter]::ToString($sha.ComputeHash($buffer, 0, $need)) -ne [BitConverter]::ToString($sums, 20 * $i, 20)) { return $false }
+        }
+        return $true
+    }
+    finally { $sha.Dispose(); $stream.Dispose() }
 }
 
 $mounted = $false
@@ -109,14 +147,14 @@ try {
     $done = [long]0
     foreach ($file in $files) {
         $target = Join-Path $stick $file.FullName.Substring($from.Length)
-        New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force -ErrorAction SilentlyContinue | Out-Null
+        $null = [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($target))
         [System.IO.File]::Copy($file.FullName, $target, $true)
         [System.IO.File]::SetAttributes($target, 'Normal')
         $done += $file.Length
         Send-Percent 'write' $done $total
     }
     $parts = Join-Path $stick 'sources\install.swm'
-    $job = Start-Process -FilePath $wimlib -ArgumentList @('split', ('"{0}"' -f (Join-Path $from 'sources\install.wim')), ('"{0}"' -f $parts), '3800') -PassThru -NoNewWindow -RedirectStandardOutput ([System.IO.Path]::GetTempFileName())
+    $job = Start-Process -FilePath $dism -ArgumentList @('/English', '/Split-Image', ('"/ImageFile:{0}"' -f (Join-Path $from 'sources\install.wim')), ('"/SWMFile:{0}"' -f $parts), '/FileSize:3800', '/CheckIntegrity') -PassThru -NoNewWindow -RedirectStandardOutput ([System.IO.Path]::GetTempFileName())
     $null = $job.Handle
     while (-not $job.WaitForExit(1500)) {
         $written = [long](Get-ChildItem -Path (Join-Path $stick 'sources\install*.swm') -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
@@ -132,11 +170,10 @@ try {
     foreach ($file in $files) {
         if ((Get-Item -LiteralPath (Join-Path $stick $file.FullName.Substring($from.Length)) -Force).Length -ne $file.Length) { throw 'The USB stick is not complete. Try another stick.' }
     }
-    $ErrorActionPreference = 'Continue'
-    & $wimlib verify $parts ('--ref=' + (Join-Path $stick 'sources\install*.swm')) 2>&1 | Out-Null
-    $bad = $LASTEXITCODE -ne 0
-    $ErrorActionPreference = 'Stop'
-    if ($bad) { throw 'The data on the USB stick is damaged. Try another stick.' }
+    $made = @(Get-ChildItem -Path (Join-Path $stick 'sources\install*.swm'))
+    # Every part knows how many there are (byte 42), so a missing one is noticed.
+    $count = if ($made.Count) { $head = New-Object byte[] 44; $stream = [System.IO.File]::OpenRead($made[0].FullName); $null = $stream.Read($head, 0, 44); $stream.Dispose(); [BitConverter]::ToUInt16($head, 42) } else { 0 }
+    if (-not $made.Count -or $count -ne $made.Count -or @($made | Where-Object { -not (Test-WimPart $_.FullName) }).Count) { throw 'The data on the USB stick is damaged. Try another stick.' }
     Write-VolumeCache -DriveLetter $stick.Substring(0, 1) -ErrorAction SilentlyContinue
     # The same as "Eject" in Explorer.
     $ejected = $false

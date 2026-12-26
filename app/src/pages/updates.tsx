@@ -17,7 +17,13 @@ export function UpdatesPage({ tab, go }: { tab: string; go: Go }) {
   const option = options?.find((o) => o.Key === "win|windowsUpdates");
   const off = option?.Current === "off";
   const waiting = now?.waiting ?? [];
-  const busy = !!(now?.running || now?.searching || now?.working);
+  // Windows itself says "working" for minutes although nothing happens, so that alone does not count here. The app's own
+  // work goes on a little after the search, only to be sure that nothing new appears.
+  const searchDone = !!now?.searched && Date.now() / 1000 - now.searched < 60;
+  const moving = waiting.some((u) => u.state === "downloading" || u.state === "installing");
+  // Here the user clicks, so the button comes as soon as only the restart is left. The setup restarts by itself and waits longer.
+  const reboot = !!now?.reboot || (!!now?.ok && !now.searching && waiting.length > 0 && waiting.every((u) => u.state === "restart"));
+  const busy = !!(now?.searching || moving || (now?.running && (waiting.length > 0 || !searchDone)));
 
   useEffect(() => {
     const read = () => {
@@ -43,7 +49,7 @@ export function UpdatesPage({ tab, go }: { tab: string; go: Go }) {
     <>
       <PageHead title="Updates">
         {!off && (
-          now?.reboot ? (
+          reboot ? (
             <button type="button" className="btn btn-primary" onClick={restart}>
               <Icon name="restart" /> Restart now
             </button>
@@ -76,13 +82,13 @@ export function UpdatesPage({ tab, go }: { tab: string; go: Go }) {
           {now && !now.ok && <p className="setup-error wrap">{now.message || "Windows Update did not answer."}</p>}
           {now?.ok && (
             <>
-              {now.paused && !now.reboot ? (
+              {now.paused && !reboot ? (
                 <p className="all-good">
                   <Icon name="updates" size={18} /> Updates are paused until {day(now.paused)}
                 </p>
               ) : now.searching ? (
                 <Loading text="Windows is looking for updates…" />
-              ) : now.reboot ? (
+              ) : reboot ? (
                 <p className="all-good">
                   <Icon name="restart" size={18} /> Restart the PC to finish the updates
                 </p>
@@ -90,7 +96,7 @@ export function UpdatesPage({ tab, go }: { tab: string; go: Go }) {
                 <p className="all-good">
                   <Icon name="check" size={18} /> Windows is up to date. Last checked {day(now.searched)}
                 </p>
-              ) : now.working && waiting.length === 0 ? (
+              ) : busy && waiting.length === 0 ? (
                 <Loading text="Windows is working on updates…" />
               ) : waiting.length === 0 ? (
                 <p className="all-good">

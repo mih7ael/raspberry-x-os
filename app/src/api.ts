@@ -33,8 +33,36 @@ export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in
 
 // The browser mock is compiled only for `npm run preview:mock` (vite --mode mock).
 // It is dead code in the production build, so the mock plan is never shipped in the exe.
+/** Saves an error in errors.log on this PC. */
+export function saveError(action: string, message: string) {
+  if (inTauri && message) void invoke("log_error", { action, message }).catch(() => undefined);
+}
+
+/** Texts that must never be in the log, for example the password of a Wi-Fi. */
+function secrets(value: unknown, name = ""): string[] {
+  if (typeof value === "string") return value && /pass|secret|^key$/i.test(name) ? [value] : [];
+  return value && typeof value === "object" ? Object.entries(value).flatMap(([k, v]) => secrets(v, k)) : [];
+}
+
+/** Every button and page asks Windows here, so every error passes here too. */
+async function saved<T>(command: string, args: Record<string, unknown>): Promise<T> {
+  // "part" and "action" say which setting it was.
+  const action = [command, args.part, args.action].filter((word) => typeof word === "string").join(" ");
+  const save = (text: string) => saveError(action, secrets(args).reduce((all, secret) => all.split(secret).join("***"), text));
+  try {
+    const answer = await invoke<T>(command, args);
+    const { ok, message, problem } = (answer ?? {}) as { ok?: unknown; message?: unknown; problem?: unknown };
+    if (ok === false && typeof message === "string") save(message);
+    if (typeof problem === "string") save(problem);
+    return answer;
+  } catch (e) {
+    save(e instanceof Error ? e.message : String(e));
+    throw e;
+  }
+}
+
 async function call<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
-  if (inTauri) return invoke<T>(command, args);
+  if (inTauri) return saved<T>(command, args);
   if (import.meta.env.MODE === "mock") return (await import("./mock")).handle(command, args) as Promise<T>;
   throw new Error("This build has no backend. Open Raspberry X Manager instead.");
 }

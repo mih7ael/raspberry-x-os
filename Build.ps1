@@ -147,7 +147,7 @@ Assert-File (Join-Path $payloadProduct 'Tweaks\Overall\WindowsOptions-Desktop.ps
 Assert-File (Join-Path $payloadProduct 'Tweaks\Overall\WindowsOptions-System.psd1') 'Windows options definition (system)'
 Assert-File (Join-Path $payloadProduct 'Tweaks\Overall\WindowsOptions-Extras.psd1') 'Windows options definition (extras)'
 Assert-File (Join-Path $payloadProduct 'Tweaks\Overall\WindowsOptions-Security.psd1') 'Windows options definition (security)'
-foreach ($isoTool in @('IsoBuilder.ps1', 'UsbWriter.ps1', 'wimlib-imagex.exe', 'libwim-15.dll')) { Assert-File (Join-Path $payloadProduct ('Iso\' + $isoTool)) ('ISO builder: ' + $isoTool) }
+foreach ($isoTool in @('IsoBuilder.ps1', 'UsbWriter.ps1')) { Assert-File (Join-Path $payloadProduct ('Iso\' + $isoTool)) ('ISO builder: ' + $isoTool) }
 Assert-File (Join-Path $payloadProduct 'Tweaks\Overall\WindowsOptions-Advanced.psd1') 'Windows options definition (advanced)'
 Assert-File (Join-Path $payloadProduct 'Tweaks\README.md') 'tweak layout guide'
 Assert-File (Join-Path $payloadProduct 'Tweaks\Overall\Baseline.psd1') 'overall tweak definition'

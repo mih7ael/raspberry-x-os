@@ -58,10 +58,41 @@ fn restart_needed() -> bool {
     RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey(r"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired").is_ok()
 }
 
-/// Restarts Windows like "Update and restart" in the Start menu. A normal restart (shutdown.exe /r) leaves updates that
-/// Windows installs while it shuts down, and then asks for the restart again and again (seen on a real PC).
-/// Without waiting updates it is a normal restart.
+/// How long Windows Update gets to start its own restart.
+const OWN_RESTART_SECONDS: u64 = 60;
+
+/// Updates that are in and only wait for the restart.
+fn updates_wait() -> bool {
+    restart_needed() || status()["waiting"].as_array().is_some_and(|list| list.iter().any(|u| u["state"] == "restart"))
+}
+
+/// Restarts Windows. When updates wait, Windows Update does it, like "Restart now" in Settings. Only it finishes every
+/// update: after other restarts, also with SHUTDOWN_INSTALL_UPDATES, drivers waited again and again (seen on real PCs).
+/// When it did not restart after a minute, the app finishes the updates and restarts itself.
 pub fn restart_windows(seconds: u32, message: &str) -> Result<(), String> {
+    static STARTED: AtomicBool = AtomicBool::new(false);
+    // Own thread: the window can have another COM mode than Windows Update needs.
+    if !std::thread::spawn(updates_wait).join().unwrap_or(false) {
+        return restart_now(seconds, message);
+    }
+    if STARTED.swap(true, Ordering::SeqCst) {
+        return Ok(());
+    }
+    let message = message.to_string();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(seconds.into()));
+        crate::setuplock::note("Windows Update is asked to restart.");
+        let (code, _, _) = crate::run_process("UsoClient.exe", &["UpdateAndRestartDevice".to_string()]);
+        std::thread::sleep(Duration::from_secs(OWN_RESTART_SECONDS));
+        let finished = updatework::commit().map_or_else(|e| e.message(), |_| "ok".into());
+        let end = restart_now(0, &message);
+        crate::setuplock::note(&format!("Windows Update did not restart (code {code}). Updates finished by the app: {finished}. Restart: {end:?}."));
+        STARTED.store(false, Ordering::SeqCst);
+    });
+    Ok(())
+}
+
+fn restart_now(seconds: u32, message: &str) -> Result<(), String> {
     use windows_sys::Win32::System::Shutdown::*;
     const IN_PROGRESS: u32 = 1115;
     const ALREADY_PLANNED: u32 = 1190;

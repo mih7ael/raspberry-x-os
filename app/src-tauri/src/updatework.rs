@@ -159,6 +159,12 @@ unsafe fn session() -> WinResult<IUpdateSession> {
     Ok(session)
 }
 
+/// Finishes updates that are in and wait for the restart. Microsoft wants it once, right before the restart.
+pub fn commit() -> WinResult<()> {
+    let _ = updates::init_com();
+    unsafe { session()?.CreateUpdateInstaller()?.cast::<IUpdateInstaller4>()?.Commit(0) }
+}
+
 /// Everything that is not optional and not installed.
 unsafe fn search(session: &IUpdateSession) -> WinResult<IUpdateCollection> {
     session.CreateUpdateSearcher()?.Search(&BSTR::from("IsInstalled=0 and IsHidden=0 and BrowseOnly=0"))?.Updates()
@@ -258,5 +264,5 @@ pub fn self_test() -> Result<(), String> {
         return Err("The steps of the Windows updates are wrong".into());
     }
     let _ = updates::init_com();
-    unsafe { session().and_then(|s| s.CreateUpdateInstaller()) }.map(drop).map_err(|e| format!("The Windows Update Agent did not answer: {}", e.message()))
+    unsafe { session().and_then(|s| s.CreateUpdateInstaller()?.cast::<IUpdateInstaller4>()) }.map(drop).map_err(|e| format!("The Windows Update Agent did not answer: {}", e.message()))
 }

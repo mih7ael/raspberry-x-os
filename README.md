@@ -74,5 +74,4 @@ The whole app and every tweak are here, under the [GPL-3.0 license](LICENSE). Yo
 
 - There is no finished ISO to download, because Windows belongs to Microsoft. Please do not share yours.
 - Raspberry X does not activate Windows.
-- The app uses [wimlib](https://wimlib.net/) (GPLv3 / LGPLv3) to make the ISO. Its licenses are in the `Iso` folder of the app.
 - Raspberry X is not connected to Microsoft or the Raspberry Pi Foundation. Game names and artwork belong to their owners.

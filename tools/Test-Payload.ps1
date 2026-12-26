@@ -704,8 +704,6 @@ $requiredFiles = @(
     (Join-Path $overallDir 'WindowsOptions-Security.psd1'),
     (Join-Path $payloadDir 'Iso\IsoBuilder.ps1'),
     (Join-Path $payloadDir 'Iso\UsbWriter.ps1'),
-    (Join-Path $payloadDir 'Iso\wimlib-imagex.exe'),
-    (Join-Path $payloadDir 'Iso\libwim-15.dll'),
     (Join-Path $payloadDir 'Iso\COPYING.GPLv3.txt'),
     (Join-Path $overallDir 'WindowsOptions-Advanced.psd1'),
     (Join-Path $overallDir 'WindowsOptions-Performance.psd1'),
@@ -920,6 +918,11 @@ if (Test-Path -LiteralPath $appExe) {
         $updatesRs = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\updates.rs') -Raw
         $managerRs = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\manager.rs') -Raw
         Assert-Equal ($updatesRs.Contains('SHUTDOWN_RESTART | SHUTDOWN_INSTALL_UPDATES') -and $managerRs.Contains('updates::restart_windows(') -and [regex]::Matches($mainRsText, 'updates::restart_windows\(').Count -eq 2 -and -not $managerRs.Contains('"/r"')) $true 'a restart installs the waiting Windows updates'
+        Assert-Equal ($updatesRs.Contains('"UpdateAndRestartDevice"') -and $updatesRs.Contains('updatework::commit()')) $true 'waiting updates are finished by the restart of Windows Update, with an own one after a minute'
+        $apiTs = Get-Content -LiteralPath (Join-Path $root 'app\src\api.ts') -Raw
+        Assert-Equal ($apiTs.Contains('if (inTauri) return saved<T>(command, args);') -and [regex]::Matches($apiTs, 'invoke[<(]').Count -eq 2 -and $mainRsText.Contains('errorlog::log_error,') -and $mainRsText.Contains('errorlog::note("crash"')) $true 'every error of the app goes into errors.log'
+        Assert-Equal ($apiTs.Contains('.join("***")')) $true 'errors.log never holds a password'
+        Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src\pages\updates.tsx') -Raw).Contains('now?.working')) $false 'the Updates page does not wait for a Windows that only says it works'
         $workRs = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\updatework.rs') -Raw
         Assert-Equal ($updatesRs -like '*StartScan(true)*' -and $workRs -like '*BeginDownload*' -and $workRs -like '*BeginInstall*') $true 'app searches, downloads and installs Windows updates without Settings'
         Assert-Equal ($workRs -like '*IsInstalled=0 and IsHidden=0 and BrowseOnly=0*') $true 'optional Windows updates are never installed by the app'
@@ -1369,8 +1372,36 @@ $removePlan = Get-Content -LiteralPath (Join-Path $removeRoot 'apps-result.json'
 Assert-Equal (@($removePlan.AppList).Count -eq 64 -and $removePlan.AppList -notcontains 'Microsoft.WindowsStore' -and $removePlan.EdgePlanned -and -not $removePlan.NoDrivers) $true 'without choices the Store stays and the rest goes'
 $keptText = (Get-Content -LiteralPath (Join-Path $root 'app\src\apps.ts') -Raw) + '#' + (Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\lib.rs') -Raw)
 Assert-Equal ($keptText.Contains('KEPT_APPS = ["Microsoft.WindowsStore", "Microsoft.StorePurchaseApp"]') -and $keptText.Contains('= ["app|Microsoft.WindowsStore", "app|Microsoft.StorePurchaseApp"]')) $true 'app and tweaker keep the same apps by default'
-Assert-Equal ($isoText.Contains('/Windows/System32/Sysprep/unattend.xml') -and (Get-Content -LiteralPath (Join-Path $root 'Build.ps1') -Raw).Contains('/Windows/System32/Sysprep/unattend.xml')) $true 'the setup answers are also inside Windows, for a reinstall without a stick'
-Assert-Equal ($isoText -match 'IsoBuilder\\\.ps1\|UsbWriter\\\.ps1\|wimlib') $true 'a new ISO holds the ISO builder and the USB writer'
+Assert-Equal ($isoText.Contains('\$$\System32\Sysprep') -and (Get-Content -LiteralPath (Join-Path $root 'Build.ps1') -Raw).Contains('/Windows/System32/Sysprep/unattend.xml')) $true 'the setup answers are also inside Windows, for a reinstall without a stick'
+Assert-Equal ($isoText -match 'IsoBuilder\\\.ps1\|UsbWriter\\\.ps1\|COPYING') $true 'a new ISO holds the ISO builder and the USB writer'
+# Smart App Control blocks programs that are not signed, so the ISO and USB tools use only programs of Windows.
+Assert-Equal @(Get-ChildItem -LiteralPath (Join-Path $payloadDir 'Iso') -File | Where-Object { $_.Extension -in @('.exe', '.dll', '.sys') }).Count 0 'the ISO tools bring no programs of their own'
+$usbText = Get-Content -LiteralPath (Join-Path $payloadDir 'Iso\UsbWriter.ps1') -Raw
+Assert-Equal ($isoText.Contains("'System32\dism.exe'") -and $usbText.Contains("'System32\dism.exe'")) $true 'the ISO builder and the USB writer use DISM of Windows'
+Assert-Equal ($isoText -match 'Mount-Image|Mount-WindowsImage') $false 'the ISO builder never opens the Windows image, which is slow and leaves folders behind when it is stopped'
+Assert-Equal ($isoText.Contains('sources\$OEM$\$1\RaspberryX') -and $isoText.Contains('sources\$OEM$\$$\System32\Sysprep')) $true 'Windows Setup copies the app and the setup answers'
+Assert-Equal ((Get-Content -LiteralPath (Join-Path $payloadDir 'FirstLogonSetup.cmd') -Raw).Contains('attrib.exe -R "C:\RaspberryX\*" /S /D')) $true 'files from the ISO do not stay read-only'
+$longRoot = Join-Path $testRoot 'long'
+$longFolder = Join-Path $longRoot ('a' * 60)
+[void][System.IO.Directory]::CreateDirectory($longFolder)
+[System.IO.File]::WriteAllText('\\?\' + (Join-Path $longFolder ('b' * 70)), 'x')
+$refused = $false
+try { $null = Test-UserFiles $longFolder } catch { $refused = $_.Exception.Message -match 'too long' }
+Assert-Equal $refused $true 'own files with too long names are refused before the ISO is made'
+# The new ISO inside the folder with the own files: the folder was copied into itself without an end (seen on a real PC).
+$ownFolder = Join-Path $env:TEMP ('rx-own-' + [guid]::NewGuid().ToString('N'))
+$deep = '\\?\' + $ownFolder + '\new.iso.work'
+foreach ($i in 1..12) { $deep += '\' + ('d' * 40) }
+[void][System.IO.Directory]::CreateDirectory($deep)
+[System.IO.File]::WriteAllText($deep + '\x.txt', 'x')
+[System.IO.File]::WriteAllText((Join-Path $ownFolder 'source.iso'), 'x')
+$builder = Join-Path $payloadDir 'Iso\IsoBuilder.ps1'
+$ownChoice = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes((@{ files = $ownFolder } | ConvertTo-Json -Compress)))
+$ownAnswer = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $builder -SourceIso (Join-Path $ownFolder 'source.iso') -OutputIso (Join-Path $ownFolder 'new.iso') -Choices $ownChoice | Select-Object -Last 1) | ConvertFrom-Json
+Assert-Equal ($ownAnswer.ok -eq $false -and $ownAnswer.message -match 'cannot be inside the folder') $true 'the ISO is not saved inside the folder with the own files'
+$null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $builder -OutputIso (Join-Path $ownFolder 'new.iso') -Cleanup
+Assert-Equal ((Test-Path -LiteralPath (Join-Path $ownFolder 'new.iso.work')) -or -not (Test-Path -LiteralPath (Join-Path $ownFolder 'source.iso'))) $false 'the cleanup deletes work folders with very long paths and nothing else'
+[System.IO.Directory]::Delete('\\?\' + $ownFolder, $true)
 Assert-Equal ($isoText.Contains('/export-driver') -and (Get-Content -LiteralPath (Join-Path $payloadDir 'FirstLogonSetup.cmd') -Raw).Contains('/add-driver')) $true 'network drivers are copied and installed'
 Assert-Equal ($isoText -match 'fwlink|WebRequest') $false 'the ISO builder downloads nothing'
 . ([scriptblock]::Create($isoAst.Find({ param($a) $a -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $a.Name -eq 'Test-SupportedBuild' }, $true).Extent.Text))

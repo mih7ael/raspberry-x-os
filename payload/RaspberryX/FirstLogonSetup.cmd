@@ -7,6 +7,8 @@ rem 3. Behind the open app: network drivers and own files (only when the user ad
 set "LOG=C:\RaspberryX\firstlogon.log"
 set "WINLOGON=HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
 echo [%DATE% %TIME%] First logon setup > "%LOG%"
+rem Windows Setup copied the folder from the ISO, where every file is read-only.
+attrib.exe -R "C:\RaspberryX\*" /S /D >> "%LOG%" 2>&1
 rem Only administrators may change C:\RaspberryX. The app opens with administrator rights without a
 rem prompt, so no other program may be able to replace its files. Users can read and run them.
 icacls.exe "C:\RaspberryX" /setowner "*S-1-5-32-544" /T /C /Q >> "%LOG%" 2>&1

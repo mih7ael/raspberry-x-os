@@ -7,6 +7,7 @@
 //! Profile tweaks and Windows options are only written by Tweaker.ps1. The system
 //! pages (display, sound, apps, time, updates) use Windows APIs in system.rs and updates.rs.
 
+mod errorlog;
 mod gadgets;
 mod launch;
 mod live;
@@ -1546,7 +1547,7 @@ fn open_logs() -> Value {
     if preview_mode() {
         return json!({ "ok": true });
     }
-    let dir = app_root().join("Logs");
+    let dir = errorlog::folder();
     let _ = fs::create_dir_all(&dir);
     open_target(&dir.to_string_lossy())
 }
@@ -2032,6 +2033,7 @@ fn self_test_inner(root: &Path) -> Result<String, String> {
     updates::self_test()?;
     updatework::self_test()?;
     setuplock::self_test()?;
+    errorlog::self_test()?;
     system::self_test()?;
     net::self_test()?;
     parts::self_test()?;
@@ -2122,6 +2124,7 @@ fn builder() -> tauri::Builder<tauri::Wry> {
             restart_pc,
             restart_to_bios,
             open_logs,
+            errorlog::log_error,
             set_active_power_plan,
             install_power_plan,
             get_protection,
@@ -2304,8 +2307,14 @@ pub fn settings_app() {
     if setuplock::unfinished() && !launch::only_setup() {
         return;
     }
-    if setuplock::unfinished() {
-        std::panic::set_hook(Box::new(|info| setuplock::note(&info.to_string())));
+    let in_setup = setuplock::unfinished();
+    std::panic::set_hook(Box::new(move |info| {
+        errorlog::note("crash", &info.to_string());
+        if in_setup {
+            setuplock::note(&info.to_string());
+        }
+    }));
+    if in_setup {
         setuplock::prepare();
     }
 

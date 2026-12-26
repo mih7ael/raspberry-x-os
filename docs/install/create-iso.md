@@ -62,7 +62,7 @@ Every app with a check mark is removed. Take away the check mark of the apps you
 
 ### 6. Create
 
-Check your choices and click **Create ISO**. Choose where to save the file and click **Save**. This takes a few minutes. Keep the app open until it is finished.
+Check your choices and click **Create ISO**. Choose where to save the file and click **Save**. Do not save it inside the folder with your own files. This takes a few minutes. Keep the app open until it is finished.
 
 ### 7. Flash USB
 

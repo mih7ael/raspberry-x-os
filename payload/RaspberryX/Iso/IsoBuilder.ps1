@@ -4,9 +4,11 @@
     Makes a Raspberry X OS ISO from an original Windows 11 ISO of Microsoft.
 
 .DESCRIPTION
-    Used by Raspberry X Manager. The original ISO is only read. The new ISO has the app in the
-    Windows 11 Pro image and an answer file, so Windows installs without a Microsoft account and
-    opens the app at the first sign-in. Needs only wimlib (next to this file) and Windows itself.
+    Used by Raspberry X Manager. The original ISO is only read. The new ISO has the app
+    next to the unchanged Windows and an answer file, so Windows installs without a Microsoft account and
+    opens the app at the first sign-in. Windows Setup copies everything below sources\$OEM$\$1 to C:\ and
+    everything below sources\$OEM$\$$ to C:\Windows. Uses only tools of Windows (DISM, WIMGAPI, IMAPI), because Smart App Control
+    blocks programs that are not signed.
     Every line of the output is one JSON object: { stage, percent } while it works and
     { ok, message, ... } at the end.
 
@@ -40,7 +42,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $appRoot = Split-Path -Parent $PSScriptRoot
-$wimlib = Join-Path $PSScriptRoot 'wimlib-imagex.exe'
+$dism = Join-Path $env:SystemRoot 'System32\dism.exe'
 $workDir = if ($OutputIso) { $OutputIso + '.work' } else { '' }
 $partFile = if ($OutputIso) { $OutputIso + '.part.iso' } else { '' }
 
@@ -80,16 +82,32 @@ function Dismount-Iso {
     if ($Mounted -and $Mounted.Mine) { Dismount-DiskImage -ImagePath $Mounted.Path -ErrorAction SilentlyContinue | Out-Null }
 }
 
-function Invoke-Wimlib {
-    param([string[]]$Arguments, [string]$What, [switch]$Optional)
+function Invoke-Dism {
+    param([string[]]$Arguments, [string]$What)
     $old = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    $output = @(& $wimlib @Arguments 2>&1 | ForEach-Object { [string]$_ })
+    $output = @(& $dism /English @Arguments 2>&1 | ForEach-Object { [string]$_ })
     $code = $LASTEXITCODE
     $ErrorActionPreference = $old
-    if ($code -ne 0 -and $Optional) { return @() }
-    if ($code -ne 0) { throw ('{0} {1}' -f $What, (($output | Select-Object -Last 3) -join ' ')) }
+    if ($code -ne 0) { throw ('{0} {1}' -f $What, ((@($output | Where-Object { $_.Trim() -and $_ -notmatch '^\[|DISM log file' }) | Select-Object -Last 2) -join ' ')) }
     return $output
+}
+
+function Read-WimXml {
+    # The description of a Windows image. It is plain text (UTF-16) at the place that byte 72 of the file names.
+    param([string]$File)
+    $stream = [System.IO.File]::Open($File, 'Open', 'Read', 'Read')
+    try {
+        $reader = New-Object System.IO.BinaryReader($stream)
+        if ([System.Text.Encoding]::ASCII.GetString($reader.ReadBytes(5)) -ne 'MSWIM') { throw 'The Windows image could not be read.' }
+        $stream.Position = 72
+        $size = $reader.ReadInt64() -band 0xFFFFFFFFFFFFFF
+        $place = $reader.ReadInt64()
+        if ($size -lt 2 -or $size -gt 64MB -or $place -lt 208 -or $place + $size -gt $stream.Length) { throw 'The Windows image could not be read.' }
+        $stream.Position = $place
+        return [xml]([System.Text.Encoding]::Unicode.GetString($reader.ReadBytes([int]$size)).TrimStart([char]0xFEFF))
+    }
+    finally { $stream.Dispose() }
 }
 
 function Test-SupportedBuild {
@@ -106,17 +124,12 @@ function Get-IsoInfo {
     foreach ($boot in @('boot\etfsboot.com', 'efi\microsoft\boot\efisys.bin')) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root $boot))) { throw 'This ISO cannot start a PC.' }
     }
-    $xmlFile = [System.IO.Path]::GetTempFileName()
-    try {
-        Invoke-Wimlib -Arguments @('info', $file, ('--extract-xml=' + $xmlFile)) -What 'The Windows image could not be read.' | Out-Null
-        $xml = [xml][System.IO.File]::ReadAllText($xmlFile, [System.Text.Encoding]::Unicode)
-    }
-    finally { Remove-Item -LiteralPath $xmlFile -Force -ErrorAction SilentlyContinue }
+    $xml = Read-WimXml $file
     $pro = @($xml.WIM.IMAGE | Where-Object { $_.WINDOWS.EDITIONID -eq 'Professional' -and $_.WINDOWS.INSTALLATIONTYPE -eq 'Client' }) | Select-Object -First 1
     if (-not $pro) { throw 'Windows 11 Pro is not in this ISO. Download the normal Windows 11 ISO from Microsoft.' }
     if ([string]$pro.WINDOWS.ARCH -ne '9') { throw 'Only the x64 version of Windows 11 works.' }
     if (-not (Test-SupportedBuild ([int]$pro.WINDOWS.VERSION.BUILD))) { throw 'Microsoft makes no more security updates for this Windows version. Download the newest ISO from the Microsoft page.' }
-    if (@($xml.WIM.IMAGE | Where-Object { $_.NAME -match 'Raspberry' }).Count -or (Test-Path -LiteralPath (Join-Path $Root 'autounattend.xml'))) {
+    if (@($xml.WIM.IMAGE | Where-Object { $_.NAME -match 'Raspberry' }).Count -or (Test-Path -LiteralPath (Join-Path $Root 'autounattend.xml')) -or (Test-Path -LiteralPath (Join-Path $Root 'sources\$OEM$'))) {
         throw 'This ISO was already changed. Choose the original one from Microsoft.'
     }
     [pscustomobject]@{
@@ -190,7 +203,10 @@ function Test-UserFiles {
     param([string]$Path)
     if (-not (Test-Path -LiteralPath $Path -PathType Container) -or -not (Split-Path -Leaf $Path) -or [System.IO.Path]::GetPathRoot($Path) -eq $Path) { throw 'Your folder was not found. Choose it again.' }
     $size = 0L
+    $start = [System.IO.Path]::GetDirectoryName($Path.TrimEnd('\')).TrimEnd('\').Length
     foreach ($file in [System.IO.Directory]::EnumerateFiles($Path, '*', 'AllDirectories')) {
+        # The files go through a few more folders on their way to the desktop, and Windows stops at 260 letters.
+        if ($file.Length - $start -gt 120) { throw ('The name of this file and its folders is too long: ' + [System.IO.Path]::GetFileName($file)) }
         $size += (New-Object System.IO.FileInfo($file)).Length
         if ($size -gt 4GB) { throw 'Your folder is bigger than 4 GB. Choose a smaller one.' }
     }
@@ -209,10 +225,15 @@ function Get-IsoApps {
     # The apps that Microsoft put into this Windows. Names of folders look like Name_1.0_x64__publisher.
     param([string]$File, [int]$Index)
     $names = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
-    foreach ($line in (Invoke-Wimlib -Arguments @('dir', $File, [string]$Index, '--path=/Program Files/WindowsApps') -What 'The apps of this Windows could not be read.')) {
-        if ($line -match 'WindowsApps[\\/]([^\\/_]+)_') { [void]$names.Add($Matches[1]) }
+    $empty = Join-Path ([System.IO.Path]::GetTempPath().TrimEnd('\')) ([guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $empty | Out-Null
+    try { $found = [RxIso]::List($File, $Index, $empty, @('\Program Files\WindowsApps', '\Windows\System32')) }
+    finally { Remove-Item -LiteralPath $empty -Recurse -Force -ErrorAction SilentlyContinue }
+    foreach ($path in $found) {
+        if ($path -match '^\\Program Files\\WindowsApps\\([^\\_]+)_') { [void]$names.Add($Matches[1]) }
+        elseif ($path -eq '\Windows\System32\OneDriveSetup.exe') { [void]$names.Add('Microsoft.OneDriveSync') }
     }
-    if ((Invoke-Wimlib -Arguments @('dir', $File, [string]$Index, '--path=/Windows/System32/OneDriveSetup.exe') -What '' -Optional).Count) { [void]$names.Add('Microsoft.OneDriveSync') }
+    if (-not $names.Count) { throw 'The apps of this Windows could not be read.' }
     return @($names | Sort-Object)
 }
 
@@ -269,7 +290,7 @@ function Copy-AppFiles {
     Copy-Item -LiteralPath (Join-Path $appRoot 'Tweaks') -Destination $Target -Recurse
     foreach ($name in @('FirstLogonSetup.cmd', 'FirstLogonCleanup.ps1')) { Copy-Item -LiteralPath (Find-Part $name) -Destination $Target }
     Copy-Item -LiteralPath (Find-Part 'autounattend.xml') -Destination (Join-Path $Target 'Iso')
-    Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object { $_.Name -match '^(IsoBuilder\.ps1|UsbWriter\.ps1|wimlib-imagex\.exe|libwim-15\.dll|COPYING.*\.txt)$' } | Copy-Item -Destination (Join-Path $Target 'Iso')
+    Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object { $_.Name -match '^(IsoBuilder\.ps1|UsbWriter\.ps1|COPYING.*\.txt)$' } | Copy-Item -Destination (Join-Path $Target 'Iso')
 }
 
 Add-Type -TypeDefinition @'
@@ -288,17 +309,60 @@ public static class RxIso {
         Console.Out.Flush();
     }
     public static object OpenRead(string file) { IStream s; SHCreateStreamOnFileEx(file, 0x20, 0, false, null, out s); return s; }
+    delegate uint WimMessage(uint message, IntPtr path, IntPtr take, IntPtr user);
+    [DllImport("wimgapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr WIMCreateFile(string file, uint access, uint open, uint flags, uint pack, out uint made);
+    [DllImport("wimgapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool WIMSetTemporaryPath(IntPtr file, string folder);
+    [DllImport("wimgapi.dll", SetLastError = true)]
+    static extern IntPtr WIMLoadImage(IntPtr file, uint index);
+    [DllImport("wimgapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool WIMApplyImage(IntPtr image, string folder, uint flags);
+    [DllImport("wimgapi.dll", SetLastError = true)]
+    static extern uint WIMRegisterMessageCallback(IntPtr file, WimMessage callback, IntPtr user);
+    [DllImport("wimgapi.dll", SetLastError = true)]
+    static extern bool WIMCloseHandle(IntPtr handle);
+    // The names in some folders of a Windows image, without unpacking it. Windows asks for every file and folder whether
+    // it should be taken. Only the folders on the way are, so "empty" gets a few empty folders. DISM needs most of a minute
+    // for the same list, because it always prints every file.
+    public static string[] List(string wim, uint index, string empty, string[] folders) {
+        var found = new System.Collections.Generic.List<string>();
+        uint made; bool ok = false; int error = 0; IntPtr image = IntPtr.Zero;
+        IntPtr file = WIMCreateFile(wim, 0x80000000, 3, 0, 0, out made);
+        if (file == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+        WimMessage callback = (message, path, take, user) => {
+            if (message != 0x9479) return 0;
+            string name = Marshal.PtrToStringUni(path);
+            if (!name.StartsWith(empty, StringComparison.OrdinalIgnoreCase)) return 0;
+            name = name.Substring(empty.Length).TrimEnd('\\');
+            if (name.Length == 0) return 0;
+            bool needed = false;
+            foreach (string folder in folders) {
+                if ((folder + "\\").StartsWith(name + "\\", StringComparison.OrdinalIgnoreCase)) needed = true;
+                else if (name.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase)) found.Add(name);
+            }
+            if (!needed) Marshal.WriteInt32(take, 0);
+            return 0;
+        };
+        try {
+            WIMSetTemporaryPath(file, empty);
+            image = WIMLoadImage(file, index);
+            if (image == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+            WIMRegisterMessageCallback(file, callback, IntPtr.Zero);
+            // 0x30: the empty folders do not get the rights of Windows, so they can be deleted again.
+            ok = WIMApplyImage(image, empty, 0x30);
+            error = Marshal.GetLastWin32Error();
+        } finally {
+            if (image != IntPtr.Zero) WIMCloseHandle(image);
+            WIMCloseHandle(file);
+            GC.KeepAlive(callback);
+        }
+        if (!ok) throw new System.ComponentModel.Win32Exception(error);
+        return found.ToArray();
+    }
     // Old PCs start with the first entry, new ones (UEFI) with the second.
     public static void SetBoot(object image, object bios, object uefi) {
         image.GetType().InvokeMember("BootImageOptionsArray", System.Reflection.BindingFlags.SetProperty, null, image, new object[] { new object[] { bios, uefi } });
-    }
-    public static void Copy(string from, string to, string stage) {
-        int last = -1; long done = 0; byte[] buffer = new byte[4 << 20];
-        using (var a = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read))
-        using (var b = new FileStream(to, FileMode.CreateNew, FileAccess.Write)) {
-            int n;
-            while ((n = a.Read(buffer, 0, buffer.Length)) > 0) { b.Write(buffer, 0, n); done += n; Report(stage, done, a.Length, ref last); }
-        }
     }
     public static void Save(object image, string to, string stage) {
         var s = (IStream)image; System.Runtime.InteropServices.ComTypes.STATSTG stat; s.Stat(out stat, 1);
@@ -334,6 +398,8 @@ function Remove-Leftovers {
         for ($i = 0; $i -lt 20 -and $path -and (Test-Path -LiteralPath $path); $i++) {
             [GC]::Collect(); [GC]::WaitForPendingFinalizers()
             Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue
+            # PowerShell cannot delete paths over 260 letters.
+            if (Test-Path -LiteralPath $path -PathType Container) { try { [System.IO.Directory]::Delete('\\?\' + $path, $true) } catch { } }
             if (Test-Path -LiteralPath $path) { Start-Sleep -Milliseconds 500 }
         }
     }
@@ -360,6 +426,10 @@ try {
         exit 0
     }
     $chosen = Read-Choices $Choices
+    if ($chosen.Files -and $OutputIso -and ([System.IO.Path]::GetFullPath($OutputIso)).StartsWith([System.IO.Path]::GetFullPath($chosen.Files).TrimEnd('\') + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+        # The work folder is next to the new ISO, so the folder would be copied into itself without an end.
+        throw 'Save the ISO in another place. It cannot be inside the folder with your own files.'
+    }
     $filesSize = if ($chosen.Files) { Test-UserFiles $chosen.Files } else { 0 }
     if (-not $Inspect) { Send @{ stage = 'read'; percent = -1 } }
     $source = Mount-Iso $SourceIso
@@ -371,24 +441,24 @@ try {
 
     if (-not $OutputIso -or $OutputIso -eq $SourceIso) { throw 'Choose another name for the new ISO.' }
     $drive = New-Object System.IO.DriveInfo([System.IO.Path]::GetPathRoot($OutputIso))
-    $need = 2 * (Get-Item -LiteralPath $SourceIso).Length + 3 * $filesSize + 2GB
+    # A packed Windows (install.esd) is unpacked next to the new ISO first.
+    $packed = $info.File -like '*.esd'
+    $need = $(if ($packed) { 2 } else { 1 }) * (Get-Item -LiteralPath $SourceIso).Length + 3 * $filesSize + 2GB
     if ($drive.DriveFormat -like 'FAT*') { throw 'This drive cannot hold files over 4 GB. Choose a drive with NTFS.' }
     if ($drive.AvailableFreeSpace -lt $need) { throw ('Not enough free space. {0} GB are needed while the ISO is made.' -f [math]::Ceiling($need / 1GB)) }
     if (Test-Path -LiteralPath $workDir) { throw ('Remove this folder first: ' + $workDir) }
 
     New-Item -ItemType Directory -Path (Join-Path $workDir 'iso\sources') -Force | Out-Null
-    $app = Join-Path $workDir 'RaspberryX'
-    $wim = Join-Path $workDir 'iso\sources\install.wim'
+    # Single quotes: $OEM$, $1 and $$ are the names of the folders.
+    $app = Join-Path $workDir 'iso\sources\$OEM$\$1\RaspberryX'
+    $wim = $info.File
     $index = $info.Index
-    if ($info.File -like '*.esd') {
+    if ($packed) {
         # The packed form, for example from the Media Creation Tool. Only Windows 11 Pro is taken over.
         Send @{ stage = 'unpack'; percent = -1 }
-        Invoke-Wimlib -Arguments @('export', $info.File, [string]$info.Index, $wim, '--compress=LZX') -What 'Windows could not be unpacked.' | Out-Null
+        $wim = Join-Path $workDir 'iso\sources\install.wim'
+        Invoke-Dism -Arguments @('/Export-Image', ('/SourceImageFile:' + $info.File), ('/SourceIndex:' + $info.Index), ('/DestinationImageFile:' + $wim), '/Compress:max', '/CheckIntegrity') -What 'Windows could not be unpacked.' | Out-Null
         $index = 1
-    }
-    else {
-        [RxIso]::Copy($info.File, $wim, 'copy')
-        Set-ItemProperty -LiteralPath $wim -Name IsReadOnly -Value $false
     }
 
     if ($NetworkDrivers) {
@@ -400,36 +470,38 @@ try {
     Save-Choices -Target $app -Chosen $chosen
     if ($chosen.Files) { Copy-UserFiles $chosen.Files (Join-Path $app 'Files') }
     New-AnswerFile -Path (Join-Path $workDir 'iso\autounattend.xml') -Index $index -Language $info.Language -Chosen $chosen
-    $command = 'add "{0}" "/RaspberryX"' -f $app
-    Invoke-Wimlib -Arguments @('update', $wim, [string]$index, ('--command=' + $command.Replace('"', "'"))) -What 'The app could not be added to Windows.' | Out-Null
     # Setup from inside Windows ("Keep nothing") does not take the answer file along. Windows also looks here.
-    $command = 'add "{0}" "/Windows/System32/Sysprep/unattend.xml"' -f (Join-Path $workDir 'iso\autounattend.xml')
-    Invoke-Wimlib -Arguments @('update', $wim, [string]$index, ('--command=' + $command.Replace('"', "'"))) -What 'The answers for the setup could not be added to Windows.' | Out-Null
+    $sysprep = Join-Path $workDir 'iso\sources\$OEM$\$$\System32\Sysprep'
+    New-Item -ItemType Directory -Path $sysprep -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $workDir 'iso\autounattend.xml') -Destination (Join-Path $sysprep 'unattend.xml')
 
     $image = New-Object -ComObject IMAPI2FS.MsftFileSystemImage
     $image.FileSystemsToCreate = 4
     $image.FreeMediaBlocks = 0
     $image.VolumeName = 'RASPBERRYXOS'
     $image.Root.AddTree($source.Root, $false)
-    # Everything of the original, only with the changed Windows image and the answer file.
+    # Everything of the original, and the app and the answer file.
     $sources = $image.Root.Item('sources')
-    $sources.Remove((Split-Path -Leaf $info.File))
+    if ($packed) { $sources.Remove((Split-Path -Leaf $info.File)) }
     $sources.AddTree((Join-Path $workDir 'iso\sources'), $false)
     $image.Root.AddFile('autounattend.xml', [RxIso]::OpenRead((Join-Path $workDir 'iso\autounattend.xml')))
     [RxIso]::SetBoot($image, (New-BootOption (Join-Path $source.Root 'boot\etfsboot.com') 0), (New-BootOption (Join-Path $source.Root 'efi\microsoft\boot\efisys.bin') 0xEF))
     $result = $image.CreateResultImage()
     [RxIso]::Save($result.ImageStream, $partFile, 'write')
 
-    # wimlib does not print every letter of a folder name as it is, so only the folder around it is checked.
     # The new ISO is opened once more before the user gets it.
     Send @{ stage = 'check'; percent = -1 }
     $made = Mount-Iso $partFile
     $madeWim = Join-Path $made.Root 'sources\install.wim'
     if ((Get-Item -LiteralPath $madeWim).Length -ne (Get-Item -LiteralPath $wim).Length) { throw 'The new ISO is not complete.' }
     [void][xml](Get-Content -LiteralPath (Join-Path $made.Root 'autounattend.xml') -Raw)
-    $inside = (Invoke-Wimlib -Arguments @('dir', $madeWim, [string]$index, '--path=/RaspberryX') -What 'The new ISO could not be read.') -join "`n"
-    foreach ($name in @('RaspberryX.exe', 'Tweaker.ps1', 'FirstLogonSetup.cmd', 'Baseline.psd1', 'IsoBuilder.ps1') + @(if ($chosen.Files) { '\RaspberryX\Files\' })) {
-        if (-not $inside.Contains($name)) { throw ('The new ISO is not complete: ' + $name) }
+    foreach ($name in @('RaspberryX.exe', 'Tweaker.ps1', 'FirstLogonSetup.cmd', 'Iso\IsoBuilder.ps1')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $app $name))) { throw ('The new ISO is not complete: ' + $name) }
+    }
+    $base = Join-Path $workDir 'iso'
+    foreach ($file in Get-ChildItem -LiteralPath $base -Recurse -File -Force) {
+        $copy = Get-Item -LiteralPath (Join-Path $made.Root $file.FullName.Substring($base.Length + 1)) -Force -ErrorAction SilentlyContinue
+        if (-not $copy -or $copy.Length -ne $file.Length) { throw ('The new ISO is not complete: ' + $file.Name) }
     }
     Dismount-Iso $made
     $made = $null

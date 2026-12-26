@@ -8,6 +8,8 @@
 
 **The app does not accept my ISO.** It must be an original Windows 11 for x64 from Microsoft, version 25H2 or newer. ISOs that somebody else changed do not work.
 
+**"An Application Control policy has blocked this file."** Smart App Control of Windows blocked a part of an older version of the app. Download the [newest version](https://github.com/mih7ael/raspberry-x-os/releases/latest) again. If it still happens, create the ISO on another PC, or write to us on Discord.
+
 **My USB stick is not in the list.** It needs 16 GB or more and must not have Windows on it. Plug it in directly, not through a hub.
 
 ## Install Windows
@@ -43,4 +45,4 @@ Bugs are only reported on our [Discord](https://discord.gg/DSuF6XgXMG). Please w
 - Your profile and your hardware (**Home**)
 - A picture of the problem, if you have one
 
-The logs are in `C:\RaspberryX\Logs`. They contain details about your PC, so look at them before you share one, and never post a password or a license key.
+The logs are in `C:\RaspberryX\Logs`. Errors of the app are in `errors.log`. On a normal Windows this file is in `C:\ProgramData\Raspberry X Manager`. The app never sends it anywhere. The logs contain details about your PC, so look at them before you share one, and never post a password or a license key.

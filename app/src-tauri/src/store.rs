@@ -226,7 +226,10 @@ pub fn install(id: &str) -> Value {
     let mut jobs = JOBS.lock().unwrap_or_else(|e| e.into_inner());
     let cancelled = jobs.iter().any(|j| j.id == id && j.cancelled);
     jobs.retain(|j| j.id != id);
-    if cancelled { json!({ "ok": false, "cancelled": true }) } else { result }
+    if cancelled {
+        return json!({ "ok": false, "cancelled": true });
+    }
+    result
 }
 
 fn install_now(app: &App) -> Value {

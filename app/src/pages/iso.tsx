@@ -30,11 +30,11 @@ export function StopButton({ label = "Stop" }: { label?: string }) {
 type Part = [IsoStep["stage"], string, number];
 /** The steps of IsoBuilder.ps1 with their part of the time. The bar shows all of them together. */
 const BUILD: Part[] = [
-  ["read", "Reading the Windows ISO", 3],
-  ["copy", "Copying Windows files", 40],
+  ["read", "Reading the Windows ISO", 5],
+  ["copy", "Preparing Windows", 8],
   ["drivers", "Preparing network drivers", 2],
-  ["add", "Adding Raspberry X", 8],
-  ["write", "Writing the new ISO", 42],
+  ["add", "Adding Raspberry X", 5],
+  ["write", "Writing the new ISO", 75],
   ["check", "Checking the new ISO", 5],
 ];
 
@@ -47,7 +47,7 @@ const FLASH: Part[] = [
 
 /** A running job: one bar for everything and the list of steps. */
 function WorkCard({ step, rows, title, note }: { step: IsoStep | null; rows: Part[]; title: string; note: string }) {
-  // A packed Windows is unpacked instead of copied. Windows does not say how far that is.
+  // Only a packed Windows has to be prepared. Windows does not say how far that is.
   const unpack = step?.stage === "unpack";
   const at = step ? rows.findIndex(([id]) => id === (unpack ? "copy" : step.stage)) : -1;
   const all = rows.reduce((sum, [, , part]) => sum + part, 0);
