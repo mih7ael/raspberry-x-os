@@ -6,11 +6,11 @@ Raspberry X OS against Normal Windows 11 in Fortnite, on the same PC and on the 
 
 | Fortnite | RX OS | Normal Windows | Difference |
 | --- | --- | --- | --- |
-| **Average FPS** | 451.4 | 427.8 | 5.5% more |
 | **1% Low** | 246.1 | 225.9 | 8.9% more |
 | **0.2% Low** | 178.9 | 162.9 | 9.8% more |
+| **Average FPS** | 451.4 | 427.8 | 5.5% more |
 
-The Lows are the slowest moments of the game. Higher Lows mean fewer drops. CapFrameX calls them 1% and 0.2% percentile.
+The 1% Low is the most important number here. The Lows are the slowest moments of the game, and higher Lows mean fewer drops. You feel that more than a higher average. CapFrameX calls them 1% and 0.2% percentile.
 
 > [!NOTE]
 > This is one game on one PC. Your numbers will be different, and we do not promise more FPS.
@@ -21,17 +21,17 @@ Top: RX OS. Bottom: Normal Windows.
 
 ## Each game
 
-| Average FPS | RX OS | Normal Windows | Difference |
-| --- | --- | --- | --- |
-| **Game 1** | 445.4 | 448.9 | 0.8% less |
-| **Game 2** | 466.4 | 434.5 | 7.3% more |
-| **Game 3** | 442.3 | 400.1 | 10.5% more |
-
 | 1% Low | RX OS | Normal Windows | Difference |
 | --- | --- | --- | --- |
 | **Game 1** | 236.2 | 234.7 | 0.6% more |
 | **Game 2** | 261.9 | 236.5 | 10.7% more |
 | **Game 3** | 242.1 | 212.5 | 13.9% more |
+
+| Average FPS | RX OS | Normal Windows | Difference |
+| --- | --- | --- | --- |
+| **Game 1** | 445.4 | 448.9 | 0.8% less |
+| **Game 2** | 466.4 | 434.5 | 7.3% more |
+| **Game 3** | 442.3 | 400.1 | 10.5% more |
 
 In the first game both systems were almost the same. RX OS was faster in the other two.
 
@@ -95,7 +95,7 @@ Top: RX OS. Bottom: Normal Windows. This shows how even the frames are. On RX OS
 
 | Nothing open | RX OS | Normal Windows |
 | --- | --- | --- |
-| **Memory in use** | about 1.3 GB | 4.2 GB |
+| **Memory in use** | about 1.4 GB | 4.2 GB |
 | **Processor** | 0% | 1–4%, it changes all the time |
 
 The numbers come from Task Manager. On Normal Windows we waited 10 minutes after the start. The number of RX OS was read after the start too, but we did not write down the exact minute.
