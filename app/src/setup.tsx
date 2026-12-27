@@ -19,7 +19,7 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
   // After a restart the setup goes on where it was. An apply that was cut off waits for a click, so it can never restart in a loop.
   const [saved] = useState(afterUpdate ? null : state.setupStep);
   const cutOff = saved?.step === "applying";
-  const [step, setStep] = useState<Step>(state.setupResume > 0 ? "ready" : afterUpdate ? "update" : cutOff || (saved?.step === "security" && !state.elevated) ? "profile" : (saved?.step ?? "welcome"));
+  const [step, setStep] = useState<Step>(state.setupResume > 0 ? "ready" : afterUpdate ? "update" : cutOff || (saved?.step === "security" && !state.elevated) ? "profile" : (saved?.step ?? (state.ownPc ? "ready" : "welcome")));
   const [chosen, setChosen] = useState<ProfileKey | null>(saved?.profile ?? null);
   // The last two steps are only open after the terms were accepted.
   const [accepted, setAccepted] = useState(cutOff || saved?.step === "security");
@@ -33,10 +33,11 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
 
   // Only the setup itself covers the screen. The desktop comes back after Apply.
   useEffect(() => {
-    if (afterUpdate) return void windowReady();
+    // A PC that was in use before is not covered: the user can close the setup and go on later.
+    if (afterUpdate || state.ownPc) return void windowReady();
     void setFocusMode(true).catch(() => undefined).then(windowReady);
     return () => void setFocusMode(false).catch(() => undefined);
-  }, [afterUpdate]);
+  }, [afterUpdate, state.ownPc]);
 
   const updatesOff = state.config.windows["win|windowsUpdates"] === "off";
   const newTweaks = state.newTweaks;
@@ -100,16 +101,16 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
         <div className="welcome-art" aria-hidden="true">
           <img src={games} alt="" draggable={false} />
         </div>
-        <TitleBar setup />
+        <TitleBar setup={!state.ownPc} />
         <main className="welcome-body">
           <h1>
             <span className="welcome-to">Welcome to</span>
             <OsLogo className="welcome-word" />
           </h1>
           <p className="welcome-lead">
-            Your PC, tuned for gaming.
+            Set up Windows for gaming.
             <br />
-            All your Windows settings in one place.
+            You can change every setting later in the app.
           </p>
           <div className="welcome-actions">
             <button type="button" className="btn btn-primary btn-xl" autoFocus onClick={() => setStep("ready")}>
@@ -125,7 +126,7 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
   const hw = state.plan?.Hardware;
   return (
     <div className="window">
-      <TitleBar setup={!afterUpdate && step !== "done"} locked={step === "applying"}>
+      <TitleBar setup={!afterUpdate && !state.ownPc && step !== "done"} locked={step === "applying"}>
         <OsLogo className="setup-word" />
       </TitleBar>
       <div className="setup-body">
@@ -191,11 +192,11 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
             </div>
             {plan && (
               <p className="setup-note">
-                Applying changes Windows settings, turns printing off, clears the Start pins, sets the Raspberry X wallpaper and removes {plan.AppList.length} optional apps{state.config.removeEdge ? " and Microsoft Edge" : ""}, if they are still there. Settings and Paint stay. {state.setupApps?.length ? `${state.setupApps.map((a) => a.name).join(" and ")} ${state.setupApps.length > 1 ? "are" : "is"} installed for you.` : "You can install a browser under Apps."}
+                Applying changes Windows settings, clears the Start pins, sets the Raspberry X wallpaper{state.config.windows["win|printing"] === true ? "" : ", turns printing off"} and removes {state.ownPc ? "the apps you did not keep" : `${plan.AppList.length} optional apps`}{state.config.removeEdge ? " and Microsoft Edge" : ""}, if they are still there. Settings and Paint stay. {state.setupApps?.length ? `${state.setupApps.map((a) => a.name).join(" and ")} ${state.setupApps.length > 1 ? "are" : "is"} installed for you.` : "You can install a browser under Apps."}
               </p>
             )}
             {cutOff && <p className="setup-note">The PC restarted before the tweaks were finished. Your choices are still here, click Continue & apply.</p>}
-            {!state.elevated && <p className="setup-error">Administrator rights are missing. Restart the PC and accept the Windows prompt.</p>}
+            {!state.elevated && <p className="setup-error">Administrator rights are missing. {state.ownPc ? "Close the app, open it again" : "Restart the PC"} and accept the Windows prompt.</p>}
             <div className="accept">
               <input id="accept" type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
               <span>
@@ -226,7 +227,7 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
           <section className="setup-state" aria-live="polite">
             <span className="spinner spinner-lg" />
             <h1>{installing ? `Installing ${installing}` : afterUpdate ? "Finishing the update" : "Setting up your PC"}</h1>
-            <p className="setup-lead">This can take a few minutes. Keep the PC on.</p>
+            <p className="setup-lead">This can take a few minutes. Keep your PC on.</p>
             {installing && slow && (
               <div className="center-actions">
                 <button type="button" className="btn btn-secondary btn-lg" onClick={() => skipInstall.current()}>
@@ -243,7 +244,7 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
               <Icon name="check" size={26} />
             </span>
             <h1>{afterUpdate ? "The update is finished" : "Your PC is ready"}</h1>
-            <p className="setup-lead">{afterUpdate ? "Restart once, then all changes work." : "Restart once to finish the last tweaks."}</p>
+            <p className="setup-lead">{afterUpdate ? "Restart your PC to finish the update." : "Restart your PC to apply all tweaks."}</p>
             {failed.length > 0 && <p className="setup-error wrap">Could not be installed: {failed.join(", ")}. You can try again later under Apps &gt; Get apps.</p>}
             <ProtectionReminder />
             <div className="center-actions">

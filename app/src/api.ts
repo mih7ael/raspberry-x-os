@@ -22,6 +22,8 @@ import type {
   PartData,
   Plan,
   SystemData,
+  ThisPcChoices,
+  ThisPcInfo,
   UpdateInfo,
   UsbStick,
   WindowsOption,
@@ -136,6 +138,9 @@ export const pickIso = () => call<IsoInfo>("pick_iso");
 /** A new Windows ISO in the Downloads folder. Without one the path is empty. */
 export const findIso = (seen: string[]) => call<IsoInfo>("find_iso", { seen });
 export const makeIso = (source: string, drivers: boolean, choices: IsoChoices) => call<IsoMade>("make_iso", { source, drivers, choices });
+/** "Install on this PC": what is on this PC. Changes nothing. */
+export const checkThisPc = () => call<ThisPcInfo>("check_this_pc");
+export const tuneThisPc = (choices: ThisPcChoices) => call<ActionResult>("tune_this_pc", { choices });
 export const isoDefaults = () => call<IsoDefaults>("iso_defaults");
 export const pickFiles = () => call<PickedFiles>("pick_files");
 export const pickMadeIso = () => call<IsoMade>("pick_made_iso");
@@ -160,7 +165,7 @@ export const setActivePowerPlan = (guid: string) => call<ActionResult>("set_acti
 export const checkUpdate = (force = false) => call<UpdateInfo>("check_update", { force });
 /** Downloads and starts the new version. The app closes and opens again. */
 export const installUpdate = () => call<ActionResult>("install_update");
-export const openLink = (link: "website" | "discord" | "releases" | "windows" | "youtube" | "files" | "launcher") => call<ActionResult>("open_link", { link });
+export const openLink = (link: "website" | "discord" | "releases" | "windows" | "youtube" | "docs" | "files" | "launcher") => call<ActionResult>("open_link", { link });
 export const openDataFolder = () => call<ActionResult>("open_data_folder");
 export const openLogs = () => call<ActionResult>("open_logs");
 

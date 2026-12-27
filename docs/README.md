@@ -4,12 +4,12 @@ Everything about Raspberry X OS and Raspberry X Manager.
 
 ## Install
 
-**▶ [Watch the installation guide on YouTube](https://youtu.be/3MSkb7v6pfs)** (7 minutes), or read it step by step:
-
 1. [Before you start](install/before-you-start.md): what you need and what to back up
 2. [Create the ISO](install/create-iso.md): get Windows and make your USB stick
 3. [Install Windows](install/install-windows.md): start from the stick
 4. [First setup](install/first-setup.md): updates, profile and tweaks
+
+No USB stick? [Install on this PC](install/install-on-this-pc.md) uses the Windows you have now.
 
 ## Use the app
 

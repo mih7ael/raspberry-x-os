@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › Apps that can be removed
 
-You choose the apps to remove while you create the ISO, and later under **Apps > Microsoft apps**. Many of them are not part of Windows 11 any more. They are on the list in case an update brings them back.
+You choose the apps to keep while you create the ISO or install on this PC, and later under **Apps > Microsoft apps**. Many of them are not part of Windows 11 any more. They are on the list in case an update brings them back.
 
 **Settings**, **Paint**, **Windows Security**, **App Installer** (winget), the **Xbox sign-in** and **WebView2** always stay. **Microsoft Edge** has its own switch and is removed by default. The **Microsoft Store** stays by default.
 

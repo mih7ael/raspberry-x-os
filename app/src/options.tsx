@@ -44,7 +44,7 @@ function TamperStep({ onOff, onNo }: { onOff: () => void; onNo: () => void }) {
         void run(openWindowsSecurity);
       }}
     >
-      {opened ? "Turn off the switch Tamper Protection there. This goes on by itself when it is off." : "Windows does not let any app turn off Defender while Tamper Protection is on. Only you can turn it off, in Windows Security."}
+      {opened ? "Turn off the switch Tamper Protection there. The app continues when it is off." : "Windows does not let any app turn off Defender while Tamper Protection is on. Only you can turn it off, in Windows Security."}
     </Confirm>
   );
 }

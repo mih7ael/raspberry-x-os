@@ -19,9 +19,15 @@ pub fn is_locked() -> bool {
     LOCKED.load(Ordering::SeqCst)
 }
 
-/// Raspberry X OS without an applied profile.
+/// Raspberry X OS without an applied profile. On a PC that was in use before ("Install on this PC") the setup is a normal window.
 pub fn unfinished() -> bool {
-    !preview_mode() && rx_os() && saved_setup(&app_root()).profile.is_none()
+    !preview_mode() && rx_os() && saved_setup(&app_root()).profile.is_none() && !crate::own_pc()
+}
+
+/// "Install on this PC" while it waits for the Windows updates and their restart. It stays a normal window that can be
+/// closed, but it has to open again after the restart and after a crash.
+pub fn comes_back() -> bool {
+    !preview_mode() && crate::own_pc() && saved_setup(&app_root()).profile.is_none() && manager::resume_round(&app_root()) > 0
 }
 
 /// Does nothing when the setup is finished or this copy has no administrator rights: then it could not finish it.
@@ -126,10 +132,13 @@ pub fn tries() -> u32 {
 /// Prepares the way back before the window is made: at that point the app can still fail, for example right after a
 /// big Windows update (seen in a VM: it ended after 4 seconds and nothing opened it again).
 pub fn prepare() {
-    if !unfinished() || !is_admin() {
+    let locks = unfinished();
+    if !(locks || comes_back()) || !is_admin() {
         return;
     }
-    crate::shell::cover(15, || crate::PAGE_READY.load(Ordering::SeqCst));
+    if locks {
+        crate::shell::cover(15, || crate::PAGE_READY.load(Ordering::SeqCst));
+    }
     let _ = manager::open_after_restart();
     if !crate::shell::start_guard(tries()) || tries() >= PAGE_TRIES {
         return;
@@ -155,12 +164,13 @@ pub fn note(text: &str) {
 
 /// The guard process calls this after the setup has ended, whatever the reason was.
 pub fn reopen(code: u32, lived: Duration) {
-    if !unfinished() {
+    let locks = unfinished();
+    if !opens_again(locks, comes_back(), code) {
         return;
     }
     let Some(next) = next_try(code, lived.as_secs(), tries()) else { return };
     note(&format!("The setup ended with code {code} after {} s. Try {next}.", lived.as_secs()));
-    if next <= PAGE_TRIES {
+    if locks && next <= PAGE_TRIES {
         crate::shell::cover(15, || false);
     }
     // Longer every time, so Windows can finish what it is doing. When the PC shuts down, this process ends here.
@@ -175,6 +185,11 @@ pub fn reopen(code: u32, lived: Duration) {
     }
 }
 
+/// The normal window of "Install on this PC" was closed by the user when it ended without an error.
+fn opens_again(locks: bool, comes_back: bool, code: u32) -> bool {
+    locks || (comes_back && code != 0)
+}
+
 /// None: planned, or the app does not work at all and must not loop forever.
 fn next_try(code: u32, seconds: u64, tries: u32) -> Option<u32> {
     let next = if seconds >= 20 && code != NO_PAGE { 1 } else { tries + 1 };
@@ -186,7 +201,8 @@ pub fn self_test() -> Result<(), String> {
     let keys = opens_start(VK_LWIN, false, false) && opens_start(VK_RWIN, true, true) && opens_start(VK_ESCAPE, true, false);
     let free = opens_start(VK_ESCAPE, false, false) || opens_start(VK_ESCAPE, true, true) || opens_start(0x41, true, false);
     let again = next_try(1, 60, 7) == Some(1) && next_try(0, 4, 0) == Some(1) && next_try(101, 4, 3) == Some(4) && next_try(1, 4, 20).is_none() && next_try(PLANNED, 60, 0).is_none() && next_try(NO_PAGE, 60, 1) == Some(2);
-    if !keys || free || !again {
+    let closed = opens_again(false, true, 0) || opens_again(false, false, 101) || !opens_again(false, true, 101) || !opens_again(true, false, 0);
+    if !keys || free || !again || closed {
         return Err("The lock of the first setup is wrong".into());
     }
     Ok(())

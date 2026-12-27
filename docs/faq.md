@@ -4,7 +4,7 @@
 
 ### Can I use it on the Windows I have now?
 
-Only to create the ISO. The tweaks work on Raspberry X OS alone, because they are made for a fresh install. The app checks this and does not change a normal Windows. Please do not try to get around it, because Windows can break or some things will not work right. Install Raspberry X OS from the USB stick instead.
+Yes. Open the app and choose [Install on this PC](install/install-on-this-pc.md). It applies everything Raspberry X OS does, and you choose which apps to keep. Your files and programs stay, and you need no USB stick. A fresh install from the ISO is still better, because the tweaks are made and tested for it and nothing old is left.
 
 ### Can I download a finished ISO?
 
@@ -16,7 +16,7 @@ No, Raspberry X does not activate Windows.
 
 ### Does it work with Windows Home?
 
-The ISO always installs Windows 11 Pro.
+No. Raspberry X needs Windows 11 Pro. If you have a Pro license, you can change Home to Pro in **Settings > System > Activation**, and then use **Install on this PC**. The ISO always installs Pro. A Home license does not activate it.
 
 ### Do I get more FPS?
 

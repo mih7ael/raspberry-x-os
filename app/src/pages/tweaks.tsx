@@ -74,6 +74,9 @@ export function TweakList({ kind: tab, query, note }: { kind: TweakKind; query: 
   const flip = (key: string) => setDisabled((list) => (isOff(key) ? list.filter((k) => k.toLowerCase() !== key.toLowerCase()) : [...list, key]));
   const changes = [...offKeys].filter((k) => !savedKeys.has(k)).length + [...savedKeys].filter((k) => !offKeys.has(k)).length + Number(removeEdge !== config.removeEdge);
 
+  // A tweak that is on runs. An app that is on stays, like in the lists of the ISO and "Install on this PC" (user decision).
+  const isOn = (key: string) => (tab === "apps" ? isOff(key) : !isOff(key));
+
   const q = query.trim().toLowerCase();
   const shown = items[tab].filter((i) => !q || `${i.title} ${i.sub}`.toLowerCase().includes(q));
   const profile = state.appliedProfile ?? plan.SelectedProfile;
@@ -85,18 +88,18 @@ export function TweakList({ kind: tab, query, note }: { kind: TweakKind; query: 
 
       <div className="settings-card tweak-list" role="tabpanel">
         {tab === "apps" && (!q || "microsoft edge".includes(q)) && (
-          <div className={`tweak-row ${removeEdge ? "" : "is-off"}`}>
+          <div className="tweak-row">
             <div className="tweak-main">
               <div className="tweak-title">
                 Microsoft Edge <InfoButton label="Microsoft Edge" onClick={() => setDetail(edgeDetail())} /> <LevelChip level="feature" />
               </div>
               <div className="tweak-sub">Apps that use WebView2 keep working</div>
             </div>
-            <Toggle checked={removeEdge} onChange={setRemoveEdge} label="Remove Microsoft Edge" />
+            <Toggle checked={!removeEdge} onChange={(stays) => setRemoveEdge(!stays)} label="Keep Microsoft Edge" />
           </div>
         )}
         {shown.map((i) => (
-          <div key={i.key} className={`tweak-row ${isOff(i.key) ? "is-off" : ""}`}>
+          <div key={i.key} className={`tweak-row ${tab === "apps" || isOn(i.key) ? "" : "is-off"}`}>
             <div className="tweak-main">
               <div className="tweak-title">
                 {i.title} <InfoButton label={i.title} onClick={() => setDetail(withLevel(i.detail(isOff(i.key)), i.level))} /> <LevelChip level={i.level} />
@@ -105,7 +108,7 @@ export function TweakList({ kind: tab, query, note }: { kind: TweakKind; query: 
                 {i.sub}
               </div>
             </div>
-            <Toggle checked={!isOff(i.key)} onChange={() => flip(i.key)} label={i.title} />
+            <Toggle checked={isOn(i.key)} onChange={() => flip(i.key)} label={tab === "apps" ? `Keep ${i.title}` : i.title} />
           </div>
         ))}
         {shown.length === 0 && <p className="empty">No tweaks found</p>}

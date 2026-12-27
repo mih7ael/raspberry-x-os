@@ -3,9 +3,7 @@
 [Documentation](../README.md) › Before you start
 
 > [!IMPORTANT]
-> The tweaks work only on **Raspberry X OS**, not on a normal Windows 11. You need a **fresh install** from the USB stick that the app makes. On a normal Windows, the app only creates the ISO. Do not try to get around this check: Windows can break or some things will not work right, because the tweaks are made and tested only for a fresh install. We cannot help with other installs.
-
-**▶ Video:** [the whole installation on YouTube](https://youtu.be/3MSkb7v6pfs) (7 minutes)
+> This page is for the **fresh install** from a USB stick. It is the recommended way, because the tweaks are made and tested for it. To keep the Windows you have now, read [Install on this PC](install-on-this-pc.md) instead.
 
 ## What you need
 

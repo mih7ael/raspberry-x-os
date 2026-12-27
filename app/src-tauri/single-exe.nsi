@@ -1,6 +1,6 @@
 ; Makes RaspberryX-Manager.exe: one file that opens Raspberry X Manager without installing it (user decision).
 ; Normal Windows: unpacks the app into a folder of Program Files, opens it, waits and removes the folder again.
-; Raspberry X OS: updates the app in C:\RaspberryX and opens it. Settings and logs there stay.
+; Raspberry X OS, or a PC with "Install on this PC": updates the app in C:\RaspberryX and opens it. Settings and logs there stay.
 ; tools\Build-App.ps1 calls this with VERSION, SOURCE (folder with the built app), ICON and OUT.
 ; TEST_DIR makes a test copy without administrator rights that uses that folder instead of Program Files.
 Unicode true
@@ -116,6 +116,11 @@ Section
     Call UpdateRaspberryXOS
   ${EndIf}
   ReadRegDWORD $0 HKLM "SOFTWARE\Raspberry X OS" "InstalledFromIso"
+  ; "Install on this PC" (thispc.rs) sets the other one.
+  ReadRegDWORD $1 HKLM "SOFTWARE\Raspberry X OS" "InstalledOnThisPc"
+  ${If} $1 == 1
+    StrCpy $0 1
+  ${EndIf}
   ${If} $0 == 1
   ${AndIf} ${FileExists} "${OS_FOLDER}\RaspberryX.exe"
     Call UpdateRaspberryXOS

@@ -1,7 +1,7 @@
 RASPBERRY X OS
 ==============
 
-Raspberry X OS is a tuned Windows 11 Pro image for maximum performance.
+Raspberry X OS is Windows 11 Pro for gaming, with less in the background.
 
 First launch
 ------------
@@ -35,8 +35,8 @@ Defender, turn it off under Privacy > Security.
 
 Make your own ISO or USB stick
 ------------------------------
-On a normal Windows, Raspberry X Manager only does this and asks for administrator
-rights at every start. On Raspberry X OS, open "Install Raspberry X OS".
+On a normal Windows, choose "Create an ISO". On Raspberry X OS, open
+"Install Raspberry X OS".
 The app explains with pictures how to get the
 Windows 11 ISO from Microsoft. Choose the file in the app, and it adds
 Raspberry X. It can also write a USB stick (16 GB or more). Everything on it is deleted.
@@ -59,8 +59,13 @@ finish the update. Your profile, choices and apps stay.
 On a normal Windows
 -------------------
 RaspberryX-Manager.exe opens the same app on any Windows 11, without an
-installation. There it only builds Raspberry X OS and does not change that PC. The tweaks are for a clean install
-with the ISO.
+installation. It offers two ways:
+1. Create an ISO: a fresh install. Recommended, the tweaks are made for it.
+2. Install on this PC: keeps your Windows, files and programs, and applies
+   everything of Raspberry X OS except what you choose to keep. The app goes to
+   C:\RaspberryX and its setup applies the tweaks. Old programs and drivers stay, so
+   the result is not as clean. Back up your files first. Full removal: install
+   Windows again.
 
 Terms of Use
 ------------
@@ -161,8 +166,8 @@ Microsoft Edge
 --------------
 Microsoft Edge is removed by default after the profile is applied, using
 Microsoft's own uninstaller. WebView2 stays installed so apps and games keep
-working. To keep Edge, turn it off under Apps > Microsoft apps and apply again.
-If you install Edge again yourself, turn it off there too.
+working. To keep Edge, turn it on under Apps > Microsoft apps and apply again.
+If you install Edge again yourself, turn it on there too.
 Other browsers are under Apps > Get apps.
 Windows Update does not install Edge again after that. You still can.
 

@@ -172,7 +172,7 @@ function Shell() {
           <div className="modal modal-small applying" role="alertdialog" aria-modal="true" aria-label="Applying tweaks">
             <span className="spinner spinner-lg" />
             <h2 className="confirm-title">Applying tweaks</h2>
-            <p className="modal-text">This can take a few minutes. Keep the PC on.</p>
+            <p className="modal-text">This can take a few minutes. Keep your PC on.</p>
           </div>
         </div>
       )}

@@ -2,8 +2,6 @@
 
 [Documentation](../README.md) › First setup
 
-**▶ Video:** [watch this part on YouTube](https://youtu.be/3MSkb7v6pfs?t=274)
-
 Raspberry X Manager opens by itself after the first sign-in. It covers the screen until your PC is ready. Click **Set up this PC**.
 
 <img src="../images/first-setup.webp" alt="Welcome to Raspberry X OS, with the button Set up this PC" width="720">

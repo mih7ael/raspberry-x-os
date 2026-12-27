@@ -76,7 +76,7 @@ export function ApplyMainProfile({ profile, onClose }: { profile: ProfileKey; on
         </div>
       )}
       <div>
-        <Explain title={`Settings that change (${resets.length})`} sub="Look, taskbar, privacy, security and the rest">
+        <Explain title={`Settings that change (${resets.length})`} sub="Includes the look, taskbar, privacy and security">
           {resets.length === 0 && <p>Your settings are already the same.</p>}
           <ul className="change-list">
             {resets.map((o) => (

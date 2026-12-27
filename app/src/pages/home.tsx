@@ -23,11 +23,11 @@ export function HomePage({ go }: { go: Go }) {
       <section className="hero">
         <img src={games} alt="" draggable={false} />
         <div className="hero-copy">
-          <h1>{profile ? "Your PC is tuned" : "Tune this PC"}</h1>
+          <h1>{profile ? "Your PC is ready" : "Choose a profile"}</h1>
           <p>
             {profile
               ? `${profileShort(profile.Key)} profile${state.appliedAt ? `, applied ${new Date(state.appliedAt).toLocaleDateString()}` : ""}`
-              : "Choose a profile to apply the Raspberry X tweaks."}
+              : "No tweaks are applied yet."}
           </p>
           <div className="hero-actions">
             <button type="button" className="btn btn-primary btn-lg" onClick={() => go(profile ? "tweaks" : "profiles")}>

@@ -2,8 +2,6 @@
 
 [Documentation](../README.md) › Install Windows
 
-**▶ Video:** [watch this part on YouTube](https://youtu.be/3MSkb7v6pfs?t=197)
-
 ## With the USB stick
 
 1. Plug the stick into the PC and restart it.

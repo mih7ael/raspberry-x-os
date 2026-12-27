@@ -115,9 +115,9 @@ export function GetReady({ onDone, onLater, afterUpdate = false }: { onDone: () 
     setRestarting(true);
     void run(setupRestart).then((ok) => setRestarting(ok));
   };
-  // The first setup restarts by itself. On a PC that is in use, open files could get lost.
+  // The first setup restarts by itself. On a PC that is in use, open files could get lost, so there it waits for a click.
   const reboot = phase === "windows" && !!now?.reboot;
-  const auto = reboot && !afterUpdate && (state?.setupResume ?? 0) <= AUTO_RESTARTS;
+  const auto = reboot && !afterUpdate && !state?.ownPc && (state?.setupResume ?? 0) <= AUTO_RESTARTS;
   useEffect(() => {
     if (!auto) {
       setLeft(30);
@@ -165,7 +165,7 @@ export function GetReady({ onDone, onLater, afterUpdate = false }: { onDone: () 
     return (
       <section className="setup-state is-wide">
         <h1>Connect to the internet</h1>
-        <p className="setup-lead">Raspberry X needs it for updates and drivers before it applies the tweaks. Choose your Wi-Fi or plug in a network cable. It goes on by itself.</p>
+        <p className="setup-lead">The setup needs it for updates and drivers. Choose your Wi-Fi or plug in a network cable.</p>
         <div className="ready-list">
           <WifiTab />
         </div>
@@ -180,7 +180,7 @@ export function GetReady({ onDone, onLater, afterUpdate = false }: { onDone: () 
           )}
           {laterButton}
         </div>
-        {!afterUpdate && <p className="setup-lead">No network here? Get the network driver on another PC, put it on a USB stick and start it from your files.</p>}
+        {!afterUpdate && <p className="setup-lead">No Wi-Fi in the list? Download the network driver on another PC, copy it to a USB stick and open it here.</p>}
       </section>
     );
   }
@@ -217,7 +217,7 @@ export function GetReady({ onDone, onLater, afterUpdate = false }: { onDone: () 
         </span>
         <h1>Windows updates are paused</h1>
         <p className="setup-lead">
-          Turn them on again. {afterUpdate ? "Raspberry X Manager" : "The setup"} goes on by itself when the updates are in.
+          Turn them on again. {afterUpdate ? "Raspberry X Manager" : "The setup"} continues when the updates are installed.
         </p>
         <div className="center-actions">
           <button type="button" className="btn btn-primary btn-lg" onClick={() => void run(() => changePart("updates", "resume", {})).then((ok) => ok && tryAgain())}>

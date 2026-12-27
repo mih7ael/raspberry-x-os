@@ -199,6 +199,6 @@ export function AppsPage({ tab }: { tab: string }) {
   const { state } = useStore();
   if (tab === "installed") return <Installed />;
   if (tab === "startup") return <Startup />;
-  if (tab === "preinstalled") return <TweakList key={state.appliedAt} kind="apps" query="" note="Apps that are on are removed with your profile. Settings, Paint, WebView2 and App Installer (winget) always stay. The Microsoft Store stays unless you turn it on here. To keep Edge, turn it off here before you install it again." />;
+  if (tab === "preinstalled") return <TweakList key={state.appliedAt} kind="apps" query="" note="Turn on the apps you want to keep. The others are removed when you click Apply. Settings, Paint, WebView2 and App Installer (winget) always stay. An app that is already removed does not come back, install it again under Get apps or from the Store." />;
   return <GetApps />;
 }

@@ -86,7 +86,7 @@ export function SecurityStep({ onOff, onBack }: { onOff: () => void; onBack: () 
   return (
     <section className="setup-state is-wide" aria-live="polite">
       <h1>Turn off four switches</h1>
-      <p className="setup-lead">Defender can block the tweaks. Turn these off in Windows Security, the setup then goes on by itself. If you stop here, turn them back on.</p>
+      <p className="setup-lead">Defender can block the tweaks. Turn these off in Windows Security and the setup continues. If you stop here, turn them back on.</p>
       {now.ok ? (
         <SwitchList now={now} />
       ) : (

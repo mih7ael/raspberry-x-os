@@ -112,10 +112,10 @@ export function appDetail(name: string, disabled: boolean): TweakDetail {
       },
       {
         label: "How to change it",
-        text: "Use the switch to keep this app on the next apply. Settings, Paint, WebView2, App Installer and other kept system parts are never in this list.",
+        text: "Turn the switch on to keep this app. Settings, Paint, WebView2, App Installer and other kept system parts are never in this list.",
       },
     ],
-    footer: switchFooter(disabled),
+    footer: disabled ? "On: this app stays." : "Off: this app is removed when you click Apply.",
   };
 }
 
@@ -131,7 +131,7 @@ export function edgeDetail(): TweakDetail {
       { label: "Kept on purpose", text: "WebView2 runtime, so apps and games that embed web content keep working." },
       {
         label: "How to change it",
-        text: "Turn this option off to keep Edge on the next apply. If Edge was already removed, install it again from Microsoft or let Windows Update offer it.",
+        text: "Turn Microsoft Edge on in the list to keep it. If Edge was already removed, install it again from Microsoft or let Windows Update offer it.",
       },
     ],
     footer: "This option is saved in Config\\options.json when you press Apply.",

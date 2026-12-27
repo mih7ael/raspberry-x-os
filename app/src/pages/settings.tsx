@@ -155,6 +155,11 @@ export function AboutPage() {
             <Mark height={16} />
           </button>
         </Row>
+        <Row title="Documentation" text="Guides, FAQ and a list of every change">
+          <button type="button" className="btn btn-secondary btn-square" aria-label="Open the documentation" title="Open the documentation" onClick={() => void run(() => openLink("docs"))}>
+            <Icon name="file" size={18} />
+          </button>
+        </Row>
         <Row title="Help and bug reports" text="Our Discord server">
           <button type="button" className="btn btn-secondary btn-square" aria-label="Open Discord" title="Open Discord" onClick={() => void run(() => openLink("discord"))}>
             <Icon name="discord" size={18} />

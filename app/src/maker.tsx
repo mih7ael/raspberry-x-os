@@ -1,23 +1,23 @@
-// Makes the Raspberry X OS ISO and the USB stick. On a normal Windows this is the whole app (user decision), without a
-// sidebar and About. On Raspberry X OS the page "Install Raspberry X OS" shows the same (`embedded`). The steps are Windows, Setup, Your PC, Settings, Apps, Create.
+// Makes the Raspberry X OS ISO and the USB stick. A normal Windows gets this and "Install on this PC" (thispc.tsx) as the whole
+// app (user decision), without a sidebar and About. On Raspberry X OS the page "Install Raspberry X OS" shows the same (`embedded`). The steps are Windows, Setup, Your PC, Settings, Apps, Create.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { findIso, inTauri, isoDefaults, makeIso, onIsoCheck, openLink, pickFiles, pickIso, showIso, windowReady } from "./api";
+import { AppChoices, STORE, countApps } from "./appchoices";
 import { KEPT_APPS, appName } from "./apps";
 import { IsoGuide } from "./isoguide";
 import { BuildSteps, Checking, FlashCard, MadeIso, ReadyIso, StopButton, useFlash } from "./pages/iso";
+import { MEMORY, RISK, SettingsChoices } from "./settingschoices";
 import { errorText, useStore } from "./store";
 import { TermsLink } from "./terms";
+import { ThisPc } from "./thispc";
 import type { IsoChoices, IsoDefaults, IsoInfo } from "./types";
-import { Card, Icon, LauncherLogo, Logo, Mark, OsLogo, Radio, Row, Select, Steps, TitleBar, Toggle, type IconName } from "./ui";
+import { Card, Icon, Logo, Mark, OsLogo, Radio, Row, Select, Steps, TitleBar, Toggle, type IconName } from "./ui";
 import { UpdateNotice } from "./update";
 
-type View = "locked" | "welcome" | "windows" | "setup" | "pc" | "settings" | "apps" | "create" | "flash" | "stick";
+type View = "locked" | "welcome" | "here" | "windows" | "setup" | "pc" | "settings" | "apps" | "create" | "flash" | "stick";
 const ALL_STEPS: [View, string][] = [["windows", "Windows"], ["setup", "Setup"], ["pc", "Your PC"], ["settings", "Settings"], ["apps", "Apps"], ["create", "Create"], ["flash", "Flash USB"]];
 
-/** The Store is two packages. One switch turns both. */
-const STORE = "Microsoft.WindowsStore";
-const STORE_PART = "Microsoft.StorePurchaseApp";
 const NOT_ALLOWED = ["administrator", "guest", "defaultaccount", "wdagutilityaccount", "system", "local service", "network service", "none", "public", "default", "all users", "default user"];
 
 /** The rules of Windows. IsoBuilder.ps1 checks the same again. */
@@ -30,21 +30,12 @@ function nameProblems(user: string, pc: string) {
   };
 }
 
-/** What the user gives up. The step and the overview show the same words. */
-const RISK = {
-  defender: "The PC has no virus protection until you install another antivirus. In the first setup you also turn off Tamper Protection yourself.",
-  processor: "Old processors can get a little faster, but harmful programs can read passwords from memory more easily.",
-  memory: "Can give some FPS on older PCs. The PC is easier to attack, and games with anti-cheat, such as FACEIT, may not start.",
-  updates: "No security fixes and no drivers from Windows, and the Microsoft Store can stop working.",
-};
-const MEMORY: Record<string, string> = { true: "On", false: "Off" };
-
 const HAPPENS: [IconName, string, string][] = [
-  ["start", "Windows", "Choose an original Windows 11 from Microsoft."],
-  ["settings", "Setup", "Choose your name, the apps and how to install it."],
-  ["box", "Create", "The app makes the ISO and puts it on a USB stick."],
-  ["usb", "Start the stick", "Restart the PC and boot from the stick (BIOS or boot menu)."],
-  ["install", "Install", "Windows Setup opens from the stick and installs Raspberry X OS."],
+  ["start", "Windows", "Download Windows 11 from Microsoft."],
+  ["settings", "Setup", "Choose your name, settings and apps."],
+  ["box", "Create", "The app creates the ISO and the USB stick."],
+  ["usb", "Start the stick", "Restart and choose the stick in the boot menu."],
+  ["install", "Install", "Follow Windows Setup. The app opens after it."],
 ];
 
 /** Steps next to each other: an icon in a circle, a name and what to do. */
@@ -93,14 +84,6 @@ export function Maker({ embedded }: { embedded?: boolean }) {
   const [filesMb, setFilesMb] = useKept("filesMb", 0);
   const [filesProblem, setFilesProblem] = useState("");
   const change = (part: Partial<IsoChoices>) => setOwn((o) => ({ ...o, ...part }));
-  /** Only what is different from the default goes into the ISO. */
-  const setOption = (key: string, value?: boolean | string) =>
-    setOwn((o) => {
-      const windows = { ...o.windows };
-      if (value === undefined) delete windows[key];
-      else windows[key] = value;
-      return { ...o, windows };
-    });
   const isOff = (key: string) => own.windows[key] === false;
   const problems = nameProblems(own.userName, own.pcName);
   // The ISO that was made with the choices of now. A change needs a new one.
@@ -177,7 +160,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
 
   // The time zone and the keyboard of this PC are chosen from the start.
   useEffect(() => {
-    if (view === "welcome" || view === "locked" || view === "stick" || defaults) return;
+    if (view === "welcome" || view === "here" || view === "locked" || view === "stick" || defaults) return;
     isoDefaults()
       .then((d) => {
         setDefaults(d);
@@ -201,12 +184,8 @@ export function Maker({ embedded }: { embedded?: boolean }) {
   };
 
   const keeps = (id: string) => own.keep.includes(id);
-  const parts = (id: string) => (id === STORE ? [STORE, STORE_PART] : [id]);
-  const setApp = (id: string, remove: boolean) => change({ keep: remove ? own.keep.filter((k) => !parts(id).includes(k)) : [...own.keep, ...parts(id)] });
-  const inIso = (source?.apps ?? []).filter((a) => a.here && a.id !== STORE_PART);
   const gone = (source?.apps ?? []).filter((a) => !a.here);
-  const groups = [...new Set(inIso.map((a) => a.group))];
-  const removed = inIso.filter((a) => !keeps(a.id)).length + Number(own.removeEdge);
+  const counted = countApps(source?.apps ?? [], own);
   const browserName = defaults?.browsers.find((b) => b.id === own.browser)?.name;
 
   // Without a stick, the ISO is the last step.
@@ -238,8 +217,8 @@ export function Maker({ embedded }: { embedded?: boolean }) {
         <span className="maker-tile">
           <Icon name="lock" size={30} />
         </span>
-        <h1>This PC does not run Raspberry X OS</h1>
-        <p>The tweaks and settings are only made for Raspberry X OS. They can cause problems on other systems, so they stay locked here.</p>
+        <h1>Raspberry X is not set up on this PC</h1>
+        <p>This is a copied app folder, so the tweaks stay locked. Open RaspberryX-Manager.exe from our releases page to install Raspberry X on this PC. An ISO can be made here.</p>
         <button type="button" className="btn btn-primary btn-lg" onClick={() => setView("welcome")}>
           <Icon name="box" size={18} /> Create an ISO
         </button>
@@ -249,11 +228,23 @@ export function Maker({ embedded }: { embedded?: boolean }) {
     body = (
       <>
         {!embedded && (
-          <div className="maker-welcome">
-            <Logo />
-            <p>Make your own Raspberry X OS: a clean Windows 11 Pro, tuned for gaming.</p>
-            <span className="maker-version">Version {state.version}</span>
-          </div>
+          <header className="maker-welcome">
+            <div>
+              <Logo />
+              <p>Tweaks for gaming, and all Windows settings in one app.</p>
+              <div className="maker-versions">
+                <span className="maker-version">Version {state.version}</span>
+                {state.windowsName && (
+                  <span className="maker-version" title="The Windows on this PC">
+                    {state.windowsName}
+                  </span>
+                )}
+              </div>
+            </div>
+            <button type="button" className="btn btn-secondary btn-lg" title="Keeps your Windows, files and programs" disabled={!state.elevated} onClick={() => setView("here")}>
+              <Icon name="monitor" size={18} /> Install on this PC
+            </button>
+          </header>
         )}
         <UpdateNotice />
         {!state.elevated && (
@@ -264,19 +255,30 @@ export function Maker({ embedded }: { embedded?: boolean }) {
         <Card>
           <div className="maker-os">
             <OsLogo />
-            <Row title="Install Raspberry X OS" text="A fresh, optimized Windows 11 Pro. Nothing changes until you install.">
+            <Row
+              title="Reinstall Windows with Raspberry X OS"
+              badge={!embedded && <span className="chip chip-ok">Recommended</span>}
+              text="Raspberry X works best on a fresh Windows. You need a USB stick, and the drive you choose is erased."
+            >
               <button type="button" className="btn btn-primary btn-lg" disabled={!state.elevated} onClick={() => setView("windows")}>
                 <Icon name="box" size={18} /> Create an ISO
               </button>
             </Row>
           </div>
         </Card>
-        <Card title="How it works">
+        <Card
+          title="How a reinstall works"
+          actions={
+            <button type="button" className="btn btn-secondary btn-sm" title="raspberryx.net/docs" onClick={() => void run(() => openLink("docs"))}>
+              <Icon name="file" size={15} /> Read the docs
+            </button>
+          }
+        >
           <Flow rows={HAPPENS} />
           <p className="maker-warn">
             <Icon name="info" size={18} />
             <span>
-              <strong>Save your files first:</strong> installing deletes everything on the drive you choose.
+              <strong>Back up your files first.</strong> Windows Setup deletes everything on the drive you choose.
             </span>
           </p>
         </Card>
@@ -343,33 +345,33 @@ export function Maker({ embedded }: { embedded?: boolean }) {
               {problem && <p className="setup-error wrap card-end">{problem}</p>}
             </Card>
             <Card title="Raspberry X version">
-              <Row title={`Raspberry X ${state.version}`} text={update?.updateAvailable && update.latest ? `Version ${update.latest} is out. Go back to update first.` : update?.checked && update.ok ? "The newest version. It is built into this app and goes into your ISO." : "It is built into this app and goes into your ISO."} />
+              <Row title={`Raspberry X ${state.version}`} text={update?.updateAvailable && update.latest ? `Version ${update.latest} is out. Go back to update first.` : update?.checked && update.ok ? "This is the newest version. It is added to your ISO." : "This version is added to your ISO."} />
             </Card>
           </>
         )}
         {view === "setup" && (
           <>
-            <Card title="What do you want to make?">
+            <Card title="What do you want to create?">
               <Radio
-                name="What do you want to make?"
+                name="What do you want to create?"
                 value={way}
                 onChange={setWay}
                 options={[
-                  { value: "usb", label: "USB stick", badge: "Recommended", text: "The PC starts from the stick. Works on every PC. The stick needs 16 GB or more." },
-                  { value: "iso", label: "Only the ISO file", text: "For a virtual machine or your own USB tool. The app does not make a stick." },
+                  { value: "usb", label: "USB stick", badge: "Recommended", text: "Works on every PC. The stick needs 16 GB or more." },
+                  { value: "iso", label: "Only the ISO file", text: "For a virtual machine or your own USB tool." },
                 ]}
               />
             </Card>
             <Card>
-              <Row title="Network drivers of this PC" text="Wi-Fi and Ethernet work right after the install. Turn it off when the ISO is for another PC or a virtual machine.">
+              <Row title="Network drivers of this PC" text="Adds the Wi-Fi and Ethernet drivers. Turn this off if the ISO is for another PC or a virtual machine.">
                 <Toggle label="Network drivers of this PC" checked={drivers} onChange={setDrivers} />
               </Row>
             </Card>
             <Card title="Before you install">
-              <Row title="Your files" text="Copy photos, documents and game saves to another drive or a cloud." />
+              <Row title="Your files" text="Copy photos, documents and game saves to another drive or the cloud." />
               <Row title="BitLocker" text="If a drive is encrypted, save its recovery key. You find it in your Microsoft account." />
               <Row title="Windows 11 Pro" text="Raspberry X OS is always Pro. You need your own Pro license: a Home license does not activate it." />
-              <Row title="Do not share the ISO" text="Windows belongs to Microsoft. Everyone can make their own ISO here." />
+              <Row title="Do not share the ISO" text="Windows belongs to Microsoft. Everyone can create their own ISO." />
             </Card>
           </>
         )}
@@ -409,117 +411,13 @@ export function Maker({ embedded }: { embedded?: boolean }) {
         )}
         {view === "settings" && (
           <>
-            <p className="maker-hint maker-lead">The first setup of Raspberry X OS applies these choices together with the tweaks. You can change them later in the app.</p>
-            <Card title="Microsoft Defender">
-              <Radio
-                name="Microsoft Defender"
-                value={isOff("win|defender") ? "off" : "on"}
-                onChange={(v) => setOption("win|defender", v === "off" ? false : undefined)}
-                options={[
-                  { value: "on", label: "Keep it on", badge: "Recommended", text: "The antivirus of Windows checks your files and downloads." },
-                  { value: "off", label: "Turn it off", text: RISK.defender },
-                ]}
-              />
-            </Card>
-            <Card title="Processor protections">
-              <Radio
-                name="Processor protections"
-                value={isOff("win|processorProtection") ? "off" : "on"}
-                onChange={(v) => setOption("win|processorProtection", v === "off" ? false : undefined)}
-                options={[
-                  { value: "on", label: "Keep them on", badge: "Recommended", text: "Protects against processor flaws such as Spectre and Meltdown. New processors lose almost no speed." },
-                  { value: "off", label: "Turn them off", text: RISK.processor },
-                ]}
-              />
-            </Card>
-            <Card title="Memory integrity">
-              <Radio
-                name="Memory integrity"
-                value={MEMORY[String(own.windows["win|memoryIntegrity"] ?? "")] ? String(own.windows["win|memoryIntegrity"]) : ""}
-                onChange={(v) => setOption("win|memoryIntegrity", v === "" ? undefined : v === "true")}
-                options={[
-                  { value: "", label: "Windows decides", badge: "Recommended", text: "Windows turns it on when the PC is made for it." },
-                  { value: "true", label: "On", text: "Stops bad drivers. Some games with anti-cheat, such as FACEIT, can ask for it." },
-                  { value: "false", label: "Off", text: RISK.memory },
-                ]}
-              />
-            </Card>
-            <Card title="Windows updates">
-              <Radio
-                name="Windows updates"
-                value={String(own.windows["win|windowsUpdates"] ?? "auto")}
-                onChange={(v) => setOption("win|windowsUpdates", v === "auto" ? undefined : v)}
-                options={[
-                  { value: "auto", label: "Automatic", badge: "Recommended", text: "Windows looks for updates and installs them." },
-                  { value: "manual", label: "Only by me", text: "Look for updates in the app about once a month to get the security fixes." },
-                  { value: "off", label: "Off", text: RISK.updates },
-                ]}
-              />
-              <p className="maker-hint card-end">The first setup installs the newest updates once in every case. Your choice starts after that.</p>
-            </Card>
-            <Card title="Drivers">
-              <Radio
-                name="Drivers"
-                value={isOff("win|driverUpdates") ? "off" : "on"}
-                onChange={(v) => setOption("win|driverUpdates", v === "off" ? false : undefined)}
-                options={[
-                  { value: "on", label: "From Windows Update", badge: "Recommended", text: "Windows finds the drivers for your PC." },
-                  { value: "off", label: "I install them myself", text: "Windows Update brings no drivers. You get them from the maker of your PC or parts." },
-                ]}
-              />
-            </Card>
+            <p className="maker-hint maker-lead">These settings are applied in the first setup. You can change them later in the app.</p>
+            <SettingsChoices windows={own.windows} onChange={(windows) => setOwn((o) => ({ ...o, windows }))} />
           </>
         )}
         {view === "apps" && (
           <>
-            <section className={`store-app is-launcher maker-launcher${own.launcher ? "" : " is-off"}`} aria-label="RX Launcher">
-              <LauncherLogo />
-              <div>
-                <label>
-                  <input type="checkbox" checked={own.launcher} onChange={(e) => change({ launcher: e.target.checked })} />
-                  <strong>Install RX Launcher</strong>
-                </label>
-                <span>All your games in one library. The first setup installs the newest version.</span>
-              </div>
-              <button type="button" className="btn btn-secondary btn-square" aria-label="RX Launcher on GitHub" title="RX Launcher on GitHub" onClick={() => void run(() => openLink("launcher"))}>
-                <Icon name="github" size={18} />
-              </button>
-            </section>
-            <Card title="Your browser">
-              <Row title="Install a browser" text={own.removeEdge && !own.browser ? "Without Edge the new PC has no browser. Choose one here, or install one later in the app." : "The first setup installs it when the PC is online."}>
-                <Select label="Your browser" className="maker-select" value={own.browser} options={[{ value: "", label: "None" }, ...(defaults?.browsers ?? []).map((b) => ({ value: b.id, label: b.name }))]} onChange={(browser) => change({ browser })} />
-              </Row>
-            </Card>
-            <Card
-              title="Apps to remove"
-              actions={
-                <div className="card-actions">
-                  <span className="maker-count">{removed} of {inIso.length + 1} removed</span>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => change({ keep: [], removeEdge: true })}>
-                    Remove all
-                  </button>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => change({ keep: (source?.apps ?? []).map((a) => a.id), removeEdge: false })}>
-                    Keep all
-                  </button>
-                </div>
-              }
-            >
-              <p className="maker-hint">A tick means the app is removed while Windows installs. Settings, Paint and Windows Security always stay.</p>
-              <h3 className="maker-group">Browser</h3>
-              <div className="maker-apps">
-                <AppCheck name="Microsoft Edge" checked={own.removeEdge} onChange={(removeEdge) => change({ removeEdge })} />
-              </div>
-              {groups.map((g) => (
-                <div key={g}>
-                  <h3 className="maker-group">{g}</h3>
-                  <div className="maker-apps">
-                    {inIso.filter((a) => a.group === g).map((a) => (
-                      <AppCheck key={a.id} name={APP_LABELS[a.id] ?? appName(a.id)} checked={!keeps(a.id)} onChange={(on) => setApp(a.id, on)} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </Card>
+            <AppChoices apps={source?.apps ?? []} browsers={defaults?.browsers ?? []} own={own} change={change} hint="Tick an app to keep it. The others are removed while Windows installs." />
             {gone.length > 0 && (
               <Card title={`Already gone (${gone.length})`}>
                 <p className="maker-hint">These apps are not in this Windows. If Windows brings one back later, Raspberry X removes it when you apply a profile.</p>
@@ -549,7 +447,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
                 <span>{result.text}</span>
               </div>
             )}
-            <p className="maker-hint maker-lead">Check your choices. Creating the ISO does not change this PC or your original ISO. You choose where to save it, and it needs {need} GB of free space while it works.</p>
+            <p className="maker-hint maker-lead">Check your choices. This PC and your original ISO stay unchanged. You need {need} GB of free space.</p>
             <Summary
               title="Windows"
               onChange={() => setView("windows")}
@@ -565,7 +463,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
               rows={[
                 ["Make", way === "usb" ? "USB stick" : "Only the ISO file"],
                 ["Network drivers", drivers ? "Wi-Fi and Ethernet drivers of this PC" : "None"],
-                ["Windows Setup", "Skips all the useless Windows setup pages: Microsoft account, privacy, personal info, ads."],
+                ["Windows Setup", "Skips the pages for the Microsoft account, privacy and ads"],
               ]}
             />
             <Summary
@@ -594,7 +492,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
               title="Apps"
               onChange={() => setView("apps")}
               rows={[
-                ["Removed", `${removed} of ${inIso.length + 1} apps`],
+                ["Apps to keep", `${counted.stay} of ${counted.total}`],
                 ["Microsoft Edge", own.removeEdge ? "Removed" : "Stays"],
                 ["Microsoft Store", keeps(STORE) ? "Stays" : "Removed"],
                 ["Browser", browserName ? `${browserName} is installed` : "None"],
@@ -607,7 +505,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
     );
   }
 
-  const hint = view === "windows" && !source && !reading ? "Get a Windows ISO to continue" : view === "pc" && (problems.user || problems.pc) ? "Change the name to continue" : busy ? "Leave the app open until it is finished" : withStick && !flash.done && !flash.iso ? "Choose the ISO to continue" : withStick && !flash.done && !flash.stick ? (flash.sticks?.length ? "Choose a USB stick to continue" : "Plug in a USB stick to continue") : "";
+  const hint = view === "windows" && !source && !reading ? "Get a Windows ISO to continue" : view === "pc" && (problems.user || problems.pc) ? "Change the name to continue" : busy ? "Keep the app open until it is finished" : withStick && !flash.done && !flash.iso ? "Choose the ISO to continue" : withStick && !flash.done && !flash.stick ? (flash.sticks?.length ? "Choose a USB stick to continue" : "Plug in a USB stick to continue") : "";
   const foot = (at >= 0 || view === "stick") && (
     <footer className="maker-foot">
       <span role="status">{hint}</span>
@@ -661,6 +559,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
       </>
     );
   }
+  if (view === "here") return <ThisPc onBack={() => setView("welcome")} />;
   return (
     <div className="window maker">
       <TitleBar />
@@ -672,18 +571,6 @@ export function Maker({ embedded }: { embedded?: boolean }) {
       {foot}
       {tutorial}
     </div>
-  );
-}
-
-const APP_LABELS: Record<string, string> = { "Microsoft.OneDriveSync": "OneDrive" };
-
-function AppCheck({ name, checked, onChange }: { name: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className={checked ? "" : "is-kept"}>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>{name}</span>
-      <small>{checked ? "Removed" : "Stays"}</small>
-    </label>
   );
 }
 

@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/images/banner.webp" alt="Raspberry X OS: your PC, tuned for gaming" width="830">
+  <img src="docs/images/banner.webp" alt="Raspberry X OS: Windows 11 for gaming" width="830">
 </h1>
 
 <p align="center">
@@ -9,30 +9,39 @@
   <a href="https://github.com/mih7ael/raspberry-x-os/releases/latest"><img alt="Download the latest version" src="https://img.shields.io/github/v/release/mih7ael/raspberry-x-os?style=for-the-badge&label=Download&logo=github&logoColor=white&color=E3114B"></a>
 </p>
 
-<p align="center">A clean Windows 11, tuned for gaming, with your settings in one place.</p>
+<p align="center">A clean Windows 11 for gaming, with your settings in one place.</p>
 
 <p align="center">
-  <img src="docs/images/manager-tour.webp" alt="A tour of Raspberry X Manager: home, profiles, every tweak, customization, system, network, apps, privacy, updates, creating an ISO and about" width="830">
+  <img src="docs/images/manager-tour.webp" alt="A tour of Raspberry X Manager: the start page, installing on this PC, home, profiles, every tweak, customization, system, network, apps, privacy, updates, creating an ISO and about" width="830">
 </p>
+
+## Two ways to use it
+
+| | Fresh install (recommended) | Install on this PC |
+| --- | --- | --- |
+| How | The app makes an ISO or a USB stick, and you install Windows from it. | The app puts the tweaks on the Windows you have now. No USB stick. |
+| Your files and programs | Deleted from the drive you choose | Stay |
+| Result | The cleanest Windows. The tweaks are made and tested for it. | Old programs, drivers and settings stay and still use memory and time. |
+| Read more | [Create the ISO](docs/install/create-iso.md) | [Install on this PC](docs/install/install-on-this-pc.md) |
+
+Both ways use the same app with the same profiles, tweaks and settings.
 
 ## Install Raspberry X OS
 
-**▶ [Watch the installation guide on YouTube](https://youtu.be/3MSkb7v6pfs)** (7 minutes), or follow these steps:
-
 1. Download `RaspberryX-Manager.exe` from the [latest release](https://github.com/mih7ael/raspberry-x-os/releases/latest) and open it. It needs no installation.
 2. Choose **Create an ISO**. The app shows you how to get Windows 11 from Microsoft, asks a few questions and writes the USB stick.
-3. Back up your files, start the PC from the stick and install Windows. The first setup opens by itself, updates Windows and tunes your PC.
+3. Back up your files, start the PC from the stick and install Windows. The first setup opens by itself, updates Windows and applies the tweaks.
 
 > [!NOTE]
 > The app is not signed, so Windows may show **"Windows protected your PC"**. Click **More info**, then **Run anyway**. Only do this with the file from our releases page.
 
 > [!IMPORTANT]
-> The tweaks work only on **Raspberry X OS**, not on a normal Windows 11. You need a **fresh install** from the USB stick that the app makes. On a normal Windows, the app only creates the ISO. Do not try to get around this check: Windows can break or some things will not work right, because the tweaks are made and tested only for a fresh install. We cannot help with other installs.
+> The tweaks are made and tested for a **fresh install** of Raspberry X OS. **Install on this PC** also works on a Windows that you already use, but a program or setting can act differently there. Back up your files first. To get rid of every change, Windows has to be installed again.
 
 > [!WARNING]
-> Installing deletes everything on the drive you choose.
+> Installing from the USB stick deletes everything on the drive you choose.
 
-You need a 64-bit PC and a USB stick with 16 GB or more. Read [Before you start](docs/install/before-you-start.md) first, then follow the [install guide](docs/install/create-iso.md).
+For the fresh install you need a 64-bit PC and a USB stick with 16 GB or more. Read [Before you start](docs/install/before-you-start.md) first, then follow the [install guide](docs/install/create-iso.md).
 
 ## What it changes
 

@@ -1055,3 +1055,15 @@ export function Radio<T extends string>({ name, value, options, disabled, onChan
     </div>
   );
 }
+
+/** One app of the list of apps to remove. */
+/** An app of the list. A tick means that it stays (user decision, the same everywhere). */
+export function AppCheck({ name, checked, onChange }: { name: string; checked: boolean; onChange: (stays: boolean) => void }) {
+  return (
+    <label className={checked ? "is-kept" : ""}>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>{name}</span>
+      <small>{checked ? "Stays" : "Removed"}</small>
+    </label>
+  );
+}

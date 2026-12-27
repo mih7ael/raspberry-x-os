@@ -28,7 +28,7 @@ use winreg::{enums::HKEY_LOCAL_MACHINE, RegKey};
 
 /// The task starts the app with this argument, so a task without administrator rights cannot start itself again.
 pub const FROM_TASK: &str = "--from-task";
-const OS_FOLDER: &str = r"C:\RaspberryX";
+pub const OS_FOLDER: &str = r"C:\RaspberryX";
 const ANY_PROCESS: u32 = u32::MAX;
 
 fn user_sid() -> Option<String> {
@@ -80,8 +80,20 @@ pub fn in_iso_folder() -> bool {
     root.join("FirstLogonSetup.cmd").is_file() && inside(&root.join("x"), OS_FOLDER)
 }
 
-const OS_KEY: &str = r"SOFTWARE\Raspberry X OS";
+pub const OS_KEY: &str = r"SOFTWARE\Raspberry X OS";
 const OS_MARK: &str = "InstalledFromIso";
+/// "Install on this PC" sets this one instead (thispc.rs). FirstLogonSetup.cmd must never see such a PC as a fresh install.
+pub const OWN_PC_MARK: &str = "InstalledOnThisPc";
+
+pub fn own_folder_mark() -> bool {
+    RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey(OS_KEY).and_then(|k| k.get_value::<u32, _>(OWN_PC_MARK)).is_ok_and(|v| v == 1)
+}
+
+/// A normal Windows where the user chose "Install on this PC". Tweaker.ps1 looks for the same mark.
+pub fn is_own_pc() -> bool {
+    static FOUND: OnceLock<bool> = OnceLock::new();
+    *FOUND.get_or_init(|| inside(&app_root().join("x"), OS_FOLDER) && own_folder_mark() && !is_marked_os())
+}
 
 /// Windows Setup sets the mark while it installs from our ISO (autounattend.xml). An older ISO did not have it yet, but
 /// Windows keeps the answer file. A copy of the app folder on another PC has neither. Tweaker.ps1 checks the same.
@@ -106,7 +118,7 @@ fn is_our_answer(text: &str) -> bool {
 
 /// A big Windows update can remove the answer file, so a PC from an older ISO gets the mark too.
 pub fn keep_mark() {
-    if !preview_mode() && crate::is_admin() && crate::rx_os() && !has_mark() {
+    if !preview_mode() && crate::is_admin() && crate::rx_os() && !is_own_pc() && !has_mark() {
         let _ = RegKey::predef(HKEY_LOCAL_MACHINE).create_subkey(OS_KEY).and_then(|(k, _)| k.set_value(OS_MARK, &1u32));
     }
 }
@@ -117,7 +129,7 @@ fn safe_place(exe: &Path) -> bool {
         .open_subkey(r"SOFTWARE\Microsoft\Windows\CurrentVersion")
         .and_then(|k| k.get_value("ProgramFilesDir"))
         .unwrap_or_default();
-    inside(exe, &files) || (in_iso_folder() && inside(exe, OS_FOLDER))
+    inside(exe, &files) || ((in_iso_folder() || is_own_pc()) && inside(exe, OS_FOLDER))
 }
 
 /// RaspberryX-Manager.exe unpacks the app into this folder of Program Files and removes it at the end (single-exe.nsi).
@@ -133,9 +145,13 @@ pub fn in_safe_place() -> bool {
 /// A folder directly on C: can be changed by every user until its rights are set.
 /// Users keep the right to read and run, so the shortcuts work.
 fn protect_os_folder() -> bool {
-    if !in_iso_folder() {
+    if !in_iso_folder() && !is_own_pc() {
         return true;
     }
+    set_folder_rights()
+}
+
+pub fn set_folder_rights() -> bool {
     let run = |args: &[&str]| {
         let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         hidden_command(&system_tool("icacls.exe"), &args).status().is_ok_and(|s| s.success())
@@ -203,7 +219,7 @@ pub fn register() -> Result<(), String> {
         return Err("The rights of the app folder could not be set".into());
     }
     let exe = exe.to_string_lossy();
-    make_task(&task_name(&sid), &task_xml(&exe, &sid, crate::setuplock::unfinished()))
+    make_task(&task_name(&sid), &task_xml(&exe, &sid, opens_at_sign_in()))
 }
 
 fn make_task(name: &str, xml: &str) -> Result<(), String> {
@@ -216,6 +232,10 @@ fn make_task(name: &str, xml: &str) -> Result<(), String> {
     made.map(|_| ()).ok_or_else(|| "Windows did not save the task".into())
 }
 
+fn opens_at_sign_in() -> bool {
+    crate::setuplock::unfinished() || crate::setuplock::comes_back()
+}
+
 fn starts_at_sign_in(xml: &str) -> bool {
     xml.contains("<LogonTrigger")
 }
@@ -226,7 +246,7 @@ pub fn keep_ready() {
         return;
     }
     let (Some(exe), Some(sid)) = (own_exe(), user_sid()) else { return };
-    let ready = schtasks(&["/query", "/tn", &task_name(&sid), "/xml"]).is_some_and(|xml| is_for(&xml, &exe.to_string_lossy()) && starts_at_sign_in(&xml) == crate::setuplock::unfinished());
+    let ready = schtasks(&["/query", "/tn", &task_name(&sid), "/xml"]).is_some_and(|xml| is_for(&xml, &exe.to_string_lossy()) && starts_at_sign_in(&xml) == opens_at_sign_in());
     if ready != crate::rx_os() {
         let _ = register();
     }

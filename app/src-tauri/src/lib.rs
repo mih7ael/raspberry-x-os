@@ -22,6 +22,7 @@ mod setuplock;
 mod shell;
 mod store;
 mod system;
+mod thispc;
 mod tweakcheck;
 mod updates;
 mod updatework;
@@ -60,12 +61,15 @@ const PLAN_GUIDS: [(&str, &str); 3] = [
 // GitHub repository for app update checks. Users can change it in Config\updates.json.
 const DEFAULT_UPDATE_REPO: &str = "mih7ael/raspberry-x-os";
 const WEBSITE_URL: &str = "https://raspberryx.net";
+const DOCS_URL: &str = "https://raspberryx.net/docs/";
 const DISCORD_URL: &str = "https://discord.gg/DSuF6XgXMG";
 
 // Safe preview mode (`--preview`): simulated hardware, dry runs and in-memory state only.
 // Buttons work in the UI, but no Windows setting, app, power plan, wallpaper or file is changed.
 static PREVIEW_MODE: AtomicBool = AtomicBool::new(false);
 static PREVIEW_PC: AtomicBool = AtomicBool::new(false);
+/// "Install on this PC" was used in the preview.
+static PREVIEW_OWN: AtomicBool = AtomicBool::new(false);
 static PREVIEW_APPLIED: Mutex<Option<String>> = Mutex::new(None);
 static PREVIEW_APPLIED_AT: Mutex<Option<String>> = Mutex::new(None);
 static PREVIEW_OPTIONS: Mutex<Option<Value>> = Mutex::new(None);
@@ -103,17 +107,29 @@ fn preview_mode() -> bool {
     PREVIEW_MODE.load(Ordering::Relaxed)
 }
 
-/// Windows that was installed with the Raspberry X ISO. Everywhere else the app only builds the ISO.
+/// Windows that was installed with the Raspberry X ISO, or where the user chose "Install on this PC". Everywhere else no tweak runs.
 fn rx_os() -> bool {
-    if preview_mode() { !PREVIEW_PC.load(Ordering::Relaxed) } else { launch::in_iso_folder() && launch::is_marked_os() }
+    if preview_mode() { !PREVIEW_PC.load(Ordering::Relaxed) } else { (launch::in_iso_folder() && launch::is_marked_os()) || launch::is_own_pc() }
+}
+/// Raspberry X is on a Windows that was in use before, without a new installation.
+fn own_pc() -> bool {
+    if preview_mode() { PREVIEW_OWN.load(Ordering::Relaxed) } else { launch::is_own_pc() }
+}
+/// The preview goes on as if the app was on this PC now.
+fn preview_own_pc(app: &tauri::AppHandle, options: &Value) {
+    if let Ok(mut slot) = PREVIEW_OPTIONS.lock() { *slot = Some(normalize_options(options)); }
+    PREVIEW_OWN.store(true, Ordering::Relaxed);
+    PREVIEW_PC.store(false, Ordering::Relaxed);
+    reload_page(app);
 }
 /// The app folder of the ISO was copied to a Windows that was not installed with it.
 fn copied_os() -> bool {
-    !preview_mode() && launch::in_iso_folder() && !launch::is_marked_os()
+    !preview_mode() && launch::in_iso_folder() && !launch::is_marked_os() && !launch::is_own_pc()
 }
-const NOT_RX_OS: &str = "This works only on Raspberry X OS. Build the ISO and install it first.";
+const NOT_RX_OS: &str = "Raspberry X is not set up on this PC. Choose Install on this PC, or install Raspberry X OS.";
 
 fn reset_preview_state() {
+    PREVIEW_OWN.store(false, Ordering::Relaxed);
     PREVIEW_MODE.store(false, Ordering::Relaxed);
     if let Ok(mut slot) = PREVIEW_APPLIED.lock() { *slot = None; }
     if let Ok(mut slot) = PREVIEW_APPLIED_AT.lock() { *slot = None; }
@@ -519,7 +535,7 @@ fn build_boot(root: &Path) -> Value {
     let saved = saved_setup(root);
     let plan = if preview_mode() { None } else { read_json(&root.join("Config").join("state-cache.json")).filter(|c| c["version"] == json!(VERSION)) };
     json!({
-        "rxOs": rx_os(),
+        "rxOs": rx_os(), "ownPc": own_pc(), "windowsName": windows_name(),
         "copiedOs": copied_os(),
         "setupApps": store::setup_apps(root),
         "setupDone": saved.profile.is_some(),
@@ -539,6 +555,18 @@ fn build_boot(root: &Path) -> Value {
     })
 }
 
+/// "Windows 11 Pro 26H2" for the start page. The registry of Windows 11 still says "Windows 10", so the build decides.
+fn windows_name() -> String {
+    let Ok(key) = winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE).open_subkey(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion") else { return String::new() };
+    let text = |name: &str| key.get_value::<String, _>(name).unwrap_or_default();
+    windows_label(&text("ProductName"), text("CurrentBuildNumber").parse().unwrap_or(0), &text("DisplayVersion"))
+}
+
+fn windows_label(product: &str, build: u32, version: &str) -> String {
+    let name = if build >= 22000 { product.replacen("Windows 10", "Windows 11", 1) } else { product.to_string() };
+    format!("{name} {version}").trim().to_string()
+}
+
 fn build_state(root: &Path) -> Result<Value, String> {
     if preview_mode() {
         let options = saved_setup(root).options;
@@ -546,7 +574,7 @@ fn build_state(root: &Path) -> Result<Value, String> {
         let applied_at = PREVIEW_APPLIED_AT.lock().ok().and_then(|a| a.clone());
         let plan = preview_plan_for(root, applied.as_deref().unwrap_or("Auto"), &options)?;
         return Ok(json!({
-            "rxOs": rx_os(),
+            "rxOs": rx_os(), "ownPc": own_pc(), "windowsName": windows_name(),
             "copiedOs": copied_os(),
         "setupApps": store::setup_apps(root),
             "setupDone": applied.is_some(),
@@ -572,7 +600,7 @@ fn build_state(root: &Path) -> Result<Value, String> {
         let _ = write_json(&root.join("Config").join("state-cache.json"), &json!({ "version": VERSION, "plan": plan }));
     }
     Ok(json!({
-        "rxOs": rx_os(),
+        "rxOs": rx_os(), "ownPc": own_pc(), "windowsName": windows_name(),
         "copiedOs": copied_os(),
         "setupApps": store::setup_apps(root),
         "setupDone": saved.profile.is_some(),
@@ -917,7 +945,7 @@ fn apply_profile_blocking(
         "windows": options.get("windows").cloned().unwrap_or_else(|| json!({}))
     });
     write_json(&config_dir.join("setup.json"), &setup)?;
-    if setuplock::is_locked() {
+    if own_pc() || setuplock::is_locked() {
         setuplock::unlock();
         manager::forget_resume(root);
         manager::forget_setup_step(root);
@@ -1087,6 +1115,18 @@ async fn make_iso(window: WebviewWindow, source: String, drivers: bool, choices:
         }
     })
     .await
+}
+
+/// "Install on this PC": what is on this PC. Read only.
+#[tauri::command]
+async fn check_this_pc() -> Result<Value, String> {
+    background(|_| thispc::check()).await
+}
+
+/// Puts the app on this PC. Its setup applies the tweaks later.
+#[tauri::command]
+async fn tune_this_pc(app: tauri::AppHandle, choices: Value) -> Result<Value, String> {
+    background(move |_| thispc::install(&app, &choices)).await
 }
 
 /// Time zone, keyboard and browsers for the ISO steps. Read only.
@@ -1740,6 +1780,7 @@ fn open_link(link: String) -> Value {
         "releases" => release_url(&repo),
         "windows" => WINDOWS_URL.to_string(),
         "youtube" => YOUTUBE_URL.to_string(),
+        "docs" => DOCS_URL.to_string(),
         "launcher" => format!("https://github.com/{}", store::LAUNCHER_REPO),
         // Setup without internet: the user opens a network driver from a USB stick.
         "files" => "shell:MyComputerFolder".to_string(),
@@ -2040,6 +2081,10 @@ fn self_test_inner(root: &Path) -> Result<String, String> {
     store::self_test()?;
     bar::self_test()?;
     launch::self_test()?;
+    thispc::self_test(root)?;
+    if windows_label("Windows 10 Pro", 26300, "26H2") != "Windows 11 Pro 26H2" || windows_label("Windows 10 Home", 19045, "22H2") != "Windows 10 Home 22H2" {
+        return Err("The name of Windows is wrong".into());
+    }
     // Only planned, never written: the helper runs with -DryRun in preview mode.
     PREVIEW_MODE.store(true, Ordering::Relaxed);
     let helper = optionhost::self_test(&root).and_then(|_| live::self_test(&read_report(&root, &default_options())?));
@@ -2092,13 +2137,15 @@ fn builder() -> tauri::Builder<tauri::Wry> {
         .on_window_event(|_, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 // The ISO builder needs the files of the app until it is finished. "Stop" ends it.
-                if setuplock::is_locked() || (manager::busy() && !preview_mode()) {
+                if setuplock::is_locked() || (manager::busy() && !preview_mode()) || (thispc::running() && !preview_mode()) {
                     api.prevent_close();
                 }
             }
         })
         .invoke_handler(tauri::generate_handler![
             get_boot,
+            check_this_pc,
+            tune_this_pc,
             get_state,
             get_options,
             set_options,
@@ -2304,10 +2351,10 @@ pub fn settings_app() {
         }
     }
 
-    if setuplock::unfinished() && !launch::only_setup() {
+    let in_setup = setuplock::unfinished() || setuplock::comes_back();
+    if in_setup && !launch::only_setup() {
         return;
     }
-    let in_setup = setuplock::unfinished();
     std::panic::set_hook(Box::new(move |info| {
         errorlog::note("crash", &info.to_string());
         if in_setup {
@@ -2322,7 +2369,7 @@ pub fn settings_app() {
         .setup(|app| {
             // The window is made here and not from the config, because the taskbar must not open it.
             // The first setup covers the whole screen. Its window is there at once, before the page is loaded.
-            let first_setup = rx_os() && saved_setup(&app_root()).profile.is_none();
+            let first_setup = rx_os() && !own_pc() && saved_setup(&app_root()).profile.is_none();
             if let Some(mut config) = app.config().app.windows.first().cloned() {
                 config.visible = first_setup;
                 config.fullscreen = first_setup;

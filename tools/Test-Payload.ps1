@@ -985,11 +985,18 @@ if (Test-Path -LiteralPath $appExe) {
             @('Finish the update', 'new tweaks are applied after an update'),
             @('<OsLogo className="welcome-word" />', 'setup says Welcome to RX OS'),
             @('useState(state.rxOs && !state.setupDone', 'the welcome page opens only on Raspberry X OS'),
-            @('!state.rxOs ? <Maker />', 'a normal Windows has only the ISO maker, without a sidebar'),
+            @('!state.rxOs ? <Maker />', 'a normal Windows has only the start page with the two ways, without a sidebar'),
             @('<Maker embedded />', 'the build page of the full app is the same as the ISO maker'),
             @('state.copiedOs ? "locked" : "welcome"', 'a copied app folder opens a locked page, the ISO maker has no warning'),
             @('Raspberry X OS is always Pro', 'the ISO maker says that it is Windows 11 Pro'),
-            @('How it works', 'the ISO maker opens with its own welcome page'),
+            @('How a reinstall works', 'the ISO maker opens with its own welcome page'),
+            @('badge={!embedded && <span className="chip chip-ok">Recommended</span>}', 'the start page recommends the fresh install'),
+            @('onClick={() => setView("here")}', 'the start page offers Install on this PC'),
+            @('To undo everything, reinstall Windows.', 'Install on this PC says what cannot be undone'),
+            @('Apps and settings you already have may stop working.', 'Install on this PC warns before it starts'),
+            @('<AppCheck name="Microsoft Edge" checked={!own.removeEdge}', 'a tick keeps Edge, for the ISO and for this PC'),
+            @('(tab === "apps" ? isOff(key) : !isOff(key))', 'a switch that is on keeps an app under Microsoft apps'),
+            @('openLink("docs")', 'the documentation is on the start page'),
             @('games.webp', 'game artwork on the welcome screen'),
             @('setFocusMode(true)', 'setup covers the screen'),
             @('setFocusMode(false)', 'setup gives the desktop back'),
@@ -1023,6 +1030,22 @@ if (Test-Path -LiteralPath $appExe) {
     }
     Assert-Equal ($uiText.Contains('Skip for now') -or $mainRsText.Contains('skip_setup')) $false 'the setup cannot be skipped'
     Assert-Equal ($uiText.Contains('restorePoint') -or $mainRsText.Contains('Checkpoint-Computer')) $false 'the setup of a fresh install makes no restore point'
+    # "Install on this PC": the app on a Windows that was in use before (user decision).
+    $ownText = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\thispc.rs') -Raw
+    $ownLaunch = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\launch.rs') -Raw
+    $ownTweaker = Get-Content -LiteralPath $tweaker -Raw
+    Assert-Equal ($ownText -match 'UnattendedApply|ApplyOptions|RemoveApps') $false 'Install on this PC runs no tweak itself, the setup does it after the click of the user'
+    Assert-Equal ($ownText -match 'InstalledFromIso') $false 'Install on this PC never uses the mark of a fresh install'
+    Assert-Equal ($ownText.Contains('std::fs::create_dir(target)') -and $ownText -match '(?s)fn fill\(.*?set_folder_rights\(\).*?read_dir\(target\).*?copy_app.*?set_mark\(true\)') $true 'Install on this PC copies the app only into a new, protected and empty folder'
+    Assert-Equal ($ownText.Contains('Checkpoint-Computer') -and $ownText.IndexOf('restore_point()?;') -lt $ownText.IndexOf('std::fs::create_dir(target)')) $true 'the restore point comes before the first change'
+    Assert-Equal ($ownText -match '(?s)fn fill\(.*?set_mark\(true\).*?stop_drivers\(options\)' -and $ownText.Contains('"ExcludeWUDriversInQualityUpdate", &1u32')) $true 'Install on this PC turns drivers from Windows Update off before the setup looks for updates'
+    Assert-Equal ($ownText.Contains('else if !crate::launch::in_safe_place()')) $true 'Install on this PC copies only from a protected folder'
+    Assert-Equal ($ownLaunch.Contains('"InstalledOnThisPc"') -and $ownTweaker.Contains('InstalledOnThisPc -eq 1 -and $mark.InstalledFromIso -ne 1')) $true 'app and tweaker look for the same mark of a tuned PC'
+    Assert-Equal ($ownLaunch.Contains('crate::rx_os() && !is_own_pc() && !has_mark()')) $true 'a tuned PC never gets the mark of a fresh install'
+    Assert-Equal ($lockRs.Contains('.profile.is_none() && !crate::own_pc()') -and $mainRsText.Contains('let first_setup = rx_os() && !own_pc()')) $true 'the setup never locks or covers a PC that was in use before'
+    Assert-Equal ($uiText.Contains('if (afterUpdate || state.ownPc) return void windowReady();') -and $uiText.Contains('!afterUpdate && !state?.ownPc')) $true 'a tuned PC keeps its taskbar and restarts only after a click'
+    Assert-Equal ($uiText.Contains('restore: true, launcher: true, browser: "", removeEdge: true, keep: KEPT_APPS, windows: {} }')) $true 'Install on this PC does everything the OS does unless the user keeps something'
+    Assert-Equal ([regex]::Matches($uiText, '<SettingsChoices windows=').Count) 2 'the ISO steps and Install on this PC ask the same questions'
     Assert-Equal ([regex]::Matches($mainRsText, 'if !rx_os\(\) \{\s+return (Ok\(fail\(NOT_RX_OS\)\)|Err\(NOT_RX_OS)').Count) 3 'a normal Windows is never tuned: options, profiles and power plans'
     Assert-Equal ($tauriConfText -like '*"productName": "Raspberry X Manager"*') $true 'the program is called Raspberry X Manager'
     Assert-Equal ($uiText.Contains('export function TaskbarEditor')) $false 'custom taskbar editor removed from the app'
@@ -1047,7 +1070,7 @@ if (Test-Path -LiteralPath $appExe) {
     Assert-Equal ($launchText.Contains('*S-1-5-32-545:(OI)(CI)RX') -and $launchText.Contains('/inheritance:r')) $true 'users can only read and run files in C:\RaspberryX'
     Assert-Equal ($launchText -match '(?s)pub fn register\(\).*?!safe_place\(&exe\).*?!protect_os_folder\(\).*?"/create"') $true 'the start task is only made for a protected folder'
     Assert-Equal ($launchText -match 'if at_sign_in \{.+\} else \{ "<Triggers />"') $true 'the start task starts by itself only when asked'
-    Assert-Equal ($launchText.Contains('&sid, crate::setuplock::unfinished())')) $true 'only an unfinished setup starts at the sign-in'
+    Assert-Equal ($launchText.Contains('&sid, opens_at_sign_in())') -and $launchText -match 'fn opens_at_sign_in\(\) -> bool \{\s+crate::setuplock::unfinished\(\) \|\| crate::setuplock::comes_back\(\)\s+\}') $true 'only an unfinished setup starts at the sign-in'
     Assert-Equal ($launchText.Contains('<Priority>4</Priority>')) $true 'the start task runs with normal priority'
     Assert-Equal ($mainRsText -match 'launch::open_elevated\(&args\)\) \|\| relaunch_elevated\(&args\)') $true 'the app asks Windows for rights when the start task is missing'
     Assert-Equal ($mainRsText -match 'if \(rx_os\(\) && !from_task && launch::open_elevated' -and $launchText -match 'if !crate::rx_os\(\) \{\s+unregister\(\);') $true 'a normal Windows asks for administrator rights at every start'
@@ -1067,6 +1090,7 @@ if (Test-Path -LiteralPath $appExe) {
     Assert-Equal ($singleText.Contains('StrCpy $INSTDIR "$PROGRAMFILES64\RaspberryX-Manager-Temp"') -and $launchText.Contains('name == "RaspberryX-Manager-Temp"')) $true 'the single exe unpacks only into the protected folder that the app knows'
     Assert-Equal ($singleText -match '(?s)ExecWait ''"\$INSTDIR\\RaspberryX.exe" \$Params''.*Call CleanUp') $true 'the unpacked files are removed when the app closes'
     Assert-Equal ($singleText -match '(?s)Function UpdateRaspberryXOS.*?OS_FOLDER.*?--quit.*?RMDir /r "\$INSTDIR\\Tweaks".*?UNPACK.*?--register-launch-task') $true 'on Raspberry X OS the single exe updates C:\RaspberryX'
+    Assert-Equal ($singleText.Contains('"InstalledOnThisPc"')) $true 'the single exe updates the app on a tuned PC too'
     Assert-Equal ($singleText -match '\$Replace == ""\s+\$\{AndIf\} \$\{FileExists\} "\$INSTDIR\\Update\\Ready.exe"') $true 'an update never starts itself again'
     Assert-Equal ($singleText -match 'File [^\r\n]*(Config|Logs|FirstLogon)') $false 'the single exe holds no settings and no first sign-in file next to the app'
     Assert-Equal ($singleText.IndexOf('\RaspberryX.exe"') -gt $singleText.IndexOf('File /r "${SOURCE}\Iso"')) $true 'an update writes the program last'

@@ -74,7 +74,7 @@ $names = @{}
 foreach ($m in [regex]::Matches([IO.File]::ReadAllText((Join-Path $root 'app\src\apps.ts')), '(?m)^\s+"?([\w.]+)"?: "([^"]+)",')) { $names[$m.Groups[1].Value] = $m.Groups[2].Value }
 $names['Microsoft.OneDriveSync'] = 'OneDrive'
 $page = @('# Apps that can be removed', '', '[Documentation](../README.md) › Apps that can be removed', '',
-    'You choose the apps to remove while you create the ISO, and later under **Apps > Microsoft apps**. Many of them are not part of Windows 11 any more. They are on the list in case an update brings them back.', '',
+    'You choose the apps to keep while you create the ISO or install on this PC, and later under **Apps > Microsoft apps**. Many of them are not part of Windows 11 any more. They are on the list in case an update brings them back.', '',
     '**Settings**, **Paint**, **Windows Security**, **App Installer** (winget), the **Xbox sign-in** and **WebView2** always stay. **Microsoft Edge** has its own switch and is removed by default. The **Microsoft Store** stays by default.')
 foreach ($line in Get-Content (Join-Path $tweaks 'Overall\remove-apps.txt') | Select-Object -Skip 8) {
     if ($line -match '^# (.+)$') {

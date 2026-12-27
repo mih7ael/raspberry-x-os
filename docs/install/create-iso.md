@@ -2,8 +2,6 @@
 
 [Documentation](../README.md) › Create the ISO
 
-**▶ Video:** [watch this part on YouTube](https://youtu.be/3MSkb7v6pfs?t=22)
-
 Do this on the Windows you have now. It changes nothing on this PC, and you can keep using it.
 
 <img src="../images/create-iso.webp" alt="The start page of Raspberry X Manager with the button Create an ISO" width="720">
@@ -58,7 +56,7 @@ Choices about Microsoft Defender, processor protections, memory integrity, Windo
 
 Edge is removed by default, so choose another browser here. The first setup installs it.
 
-Every app with a check mark is removed. Take away the check mark of the apps you want to keep.
+Tick the apps you want to keep. The others are removed. At the start only the Microsoft Store is ticked.
 
 ### 6. Create
 

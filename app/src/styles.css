@@ -3231,10 +3231,17 @@ button.menu-row:hover {
   max-width: 980px;
 }
 .maker-welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin: 10px 0 24px;
+}
+.maker-welcome > div {
   display: grid;
   justify-items: start;
   gap: 12px;
-  margin: 10px 0 24px;
 }
 .maker-welcome img {
   width: 300px;
@@ -3244,6 +3251,11 @@ button.menu-row:hover {
   margin: 4px 0 0;
   color: var(--text-2);
   font-size: var(--fs-lg);
+}
+.maker-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .maker-version {
   padding: 3px 12px;

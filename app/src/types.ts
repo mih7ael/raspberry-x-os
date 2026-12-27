@@ -230,9 +230,32 @@ export interface PowerPlanEntry {
   active: boolean;
 }
 
+/** "Install on this PC". An empty `blocked` means that this PC can be tuned. */
+export interface ThisPcInfo extends ActionResult {
+  blocked?: string;
+  antivirus?: string;
+  apps?: { id: string; group: string; here: boolean }[];
+}
+
+export interface ThisPcChoices {
+  restore: boolean;
+  launcher: boolean;
+  /** Id of the browser that the setup installs, or empty. */
+  browser: string;
+  removeEdge: boolean;
+  /** Apps that stay. */
+  keep: string[];
+  /** Protection and updates, only what is different from the default. */
+  windows: Record<string, boolean | string>;
+}
+
 export interface AppState {
-  /** Installed with the Raspberry X ISO. A normal Windows only gets the page that builds the ISO. */
+  /** Installed with the Raspberry X ISO, or set up with "Install on this PC". A normal Windows only gets the start page and the ISO maker. */
   rxOs: boolean;
+  /** Set up with "Install on this PC": a Windows that was in use before. */
+  ownPc?: boolean;
+  /** The Windows on this PC, for example "Windows 11 Pro 26H2". */
+  windowsName?: string;
   /** The app of the ISO was copied to another Windows. The tweaks stay locked there. */
   copiedOs?: boolean;
   /** Chosen while the ISO was made. The first setup installs it. */

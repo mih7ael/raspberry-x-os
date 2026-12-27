@@ -119,7 +119,7 @@ const CHANGED = [
 ].map(([Kind, Title, Name, Warning]) => ({ Key: Name, Kind, Title, Name, Warning }));
 
 const state = (withPlan: boolean): AppState => ({
-  rxOs: !new URLSearchParams(location.search).has("pc"), copiedOs: new URLSearchParams(location.search).has("copied"), setupDone: applied !== null, setupResume: 0, setupStep: new URLSearchParams(location.search).has("step") ? { step: new URLSearchParams(location.search).get("step") as "profile", profile: "Low" } : null, newTweaks: updated === "tweaks", appUpdated: updated !== null, appliedProfile: applied, appliedAt: applied && "2026-12-21T12:00:00Z", config,
+  windowsName: "Windows 11 Pro 26H2", rxOs: !new URLSearchParams(location.search).has("pc"), ownPc: new URLSearchParams(location.search).has("own"), copiedOs: new URLSearchParams(location.search).has("copied"), setupDone: applied !== null, setupResume: 0, setupStep: new URLSearchParams(location.search).has("step") ? { step: new URLSearchParams(location.search).get("step") as "profile", profile: "Low" } : null, newTweaks: updated === "tweaks", appUpdated: updated !== null, appliedProfile: applied, appliedAt: applied && "2026-12-21T12:00:00Z", config,
   plan: withPlan ? plan(applied ?? "High", config.removeEdge, config.disabled) : null,
   powerPlans: [["381b4222-f694-41f0-9685-ff5bb260df2e", "Balanced"], ...Object.values(POWER).filter(([id]) => plans.has(id))].map(([id, name]) => ({ id, name, active: id === power })),
   baseDir: "C:\\RaspberryX", logDir: "C:\\RaspberryX\\Logs", version: "1.0.0", elevated: true,
@@ -193,6 +193,9 @@ export async function handle(command: string, a: any): Promise<unknown> {
       if (a.seen.length > 0 || !location.search.includes("found") || (looks += 1) < 3) return { ok: true, path: "" };
       return { ...(await handle("pick_iso", {}) as object), id: "a" };
     case "pick_iso": window.dispatchEvent(new CustomEvent("mock-check", { detail: "Win11_English_x64.iso" })); await wait(1500); return { ok: true, path: "C:\\Win11.iso", name: "Windows 11 Pro", build: "26300.9457", language: "en-US", sizeGb: 8.4, apps: ISO_APPS };
+    // "?pc" is a normal Windows, "?pc&blocked" one that cannot be tuned.
+    case "check_this_pc": await wait(900); return { ok: true, blocked: location.search.includes("home") ? "You have Windows 11 Home. Raspberry X needs Windows 11 Pro. With a Pro license you can change to Pro in Windows Settings, or go back and create an ISO." : location.search.includes("blocked") ? "This PC belongs to a company or school network. The tweaks turn off things that such a network needs." : "", antivirus: location.search.includes("antivirus") ? "Avast Antivirus" : "", apps: ISO_APPS };
+    case "tune_this_pc": await wait(1500); location.search = "?own"; return ok;
     case "iso_defaults": return { timeZone: "b", zones: system.time.zones, keyboard: "0409:00000407", keyboards: [{ id: "0407:00000407", name: "German" }, { id: "0409:00000409", name: "US" }], browsers: [["Google.Chrome.EXE", "Google Chrome", "Browser from Google"], ["Mozilla.Firefox", "Mozilla Firefox", "Open source browser from Mozilla"]].map(([id, name, about]) => ({ id, name, about })) };
     case "pick_files": return { ok: true, path: "C:\\Users\\me\\Documents\\My installers", sizeMb: 740 };
     case "pick_made_iso": return { ok: true, path: "C:\\Users\\me\\Desktop\\RaspberryX-OS.iso" };

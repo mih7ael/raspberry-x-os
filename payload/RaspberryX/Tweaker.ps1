@@ -798,7 +798,14 @@ function Test-IsAdministrator {
     return $principal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+function Test-OwnPc {
+    # The user chose "Install on this PC" in the app (thispc.rs): a Windows that was in use before, without our ISO.
+    $mark = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Raspberry X OS' -ErrorAction SilentlyContinue
+    return [bool]($mark -and $mark.InstalledOnThisPc -eq 1 -and $mark.InstalledFromIso -ne 1)
+}
+
 function Test-RaspberryXOS {
+    if (Test-OwnPc) { return $true }
     # The same check as is_marked_os in launch.rs: the mark of Windows Setup, or the answer file of our ISO that it keeps.
     $mark = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Raspberry X OS' -Name 'InstalledFromIso' -ErrorAction SilentlyContinue
     if ($mark -and $mark.InstalledFromIso -eq 1) { return $true }
@@ -809,9 +816,9 @@ function Test-RaspberryXOS {
     return $false
 }
 
-# Only for Windows from our ISO. A dry run and the reports change nothing, so they work everywhere.
+# Only for Windows from our ISO or a PC that was set up with "Install on this PC". A dry run and the reports change nothing, so they work everywhere.
 if (-not $script:IsDryRun -and -not $OptionsReport -and -not $OptionsServer -and -not $CheckTweaks -and -not (Test-RaspberryXOS)) {
-    Write-Host 'This PC does not run Raspberry X OS, so nothing was changed. The tweaks are only made for Raspberry X OS.' -ForegroundColor Red
+    Write-Host 'Raspberry X is not set up on this PC, so nothing was changed. Open Raspberry X Manager first.' -ForegroundColor Red
     if (-not $script:IsNonInteractive) { [void](Read-Host 'Press Enter to close') }
     exit 1
 }

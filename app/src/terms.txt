@@ -1,5 +1,5 @@
 RASPBERRY X MANAGER TERMS OF USE
-Last updated: 24 December 2026
+Last updated: 27 December 2026
 
 1. Acceptance of These Terms
 By downloading, installing, running or using Raspberry X Manager ("Raspberry X"), or by allowing another person to use it on your PC, you confirm that you have read and understood these Terms of Use ("Terms") and agree to be bound by them. If you do not agree to these Terms, do not install or use Raspberry X. If you use Raspberry X for an organisation, you accept these Terms on behalf of that organisation and confirm that you have authority to do so.
@@ -14,7 +14,7 @@ Raspberry X is free software. Its source code is licensed under the GNU General 
 You are solely responsible for your decision to use Raspberry X and for the settings, applications and files on your PC. Before applying changes, you must: read the descriptions shown in the app; create a backup of important files and a Windows restore point or disk image; make sure you have another web browser if you choose to remove Microsoft Edge; and check that disabling printing, cameras, notifications, services or other settings does not break a task, device, school or work requirement, or application that you need. You must not use Raspberry X on a PC managed by an employer, school or other organisation unless you are authorised to do so.
 
 5. Backups
-Raspberry X does not make a backup or a Windows restore point. You agree that you are responsible for keeping your own backups. The developers are not responsible for any loss of data, files, settings, applications, accounts, game progress or operating system functionality.
+Raspberry X does not make a backup. Only when you set it up on a Windows that was in use before can it ask Windows for a restore point. A restore point is not a backup, does not bring back removed applications and can fail. You agree that you are responsible for keeping your own backups. The developers are not responsible for any loss of data, files, settings, applications, accounts, game progress or operating system functionality.
 
 6. Assumption of Risk
 You understand and accept that modifying Windows settings, services, registry values, power plans, installed applications and system components carries risk. These risks include, without limitation: a PC that fails to start or needs recovery; lost or corrupted files; broken drivers, applications, games or hardware features; loss of internet, audio, Bluetooth, printing, camera or other functionality; Windows Update reinstalling removed applications; and problems with third-party software. You use Raspberry X entirely at your own risk.

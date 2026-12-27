@@ -143,7 +143,7 @@ pub fn setup_step(root: &Path) -> Value {
 }
 
 pub fn save_setup_step(root: &Path, step: &str, profile: Option<&str>) -> Value {
-    if !crate::setuplock::unfinished() {
+    if !crate::setuplock::unfinished() && !(crate::own_pc() && !preview_mode() && crate::saved_setup(root).profile.is_none()) {
         return ok();
     }
     match clean_step(step, profile) {
@@ -170,6 +170,10 @@ pub fn forget_resume(root: &Path) {
     if let Ok(key) = RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey_with_flags(RUN_ONCE, winreg::enums::KEY_SET_VALUE) {
         let _ = key.delete_value(RUN_ONCE_NAME);
     }
+    if crate::own_pc() {
+        // The task no longer starts at the sign-in.
+        std::thread::spawn(crate::launch::keep_ready);
+    }
 }
 
 /// Opens the app once after the next sign-in. It gets its administrator rights from its own task, like from the desktop shortcut.
@@ -185,6 +189,10 @@ pub fn resume_later(root: &Path) -> Value {
         return ok();
     }
     let saved = write_json(&resume_file(root), &json!({ "round": resume_round(root).max(1) })).and_then(|_| open_after_restart());
+    if crate::own_pc() {
+        // RunOnce alone did not always open the setup after Windows updates.
+        std::thread::spawn(crate::launch::keep_ready);
+    }
     saved.map_or_else(|message| fail(&message), |_| ok())
 }
 
@@ -336,7 +344,7 @@ pub fn find_iso(downloads: Option<PathBuf>, seen: &[String], checking: impl Fn(&
 }
 
 /// The apps that can be removed, in the groups of remove-apps.txt, and whether this Windows has them.
-fn add_apps(info: &mut Value) {
+pub fn add_apps(info: &mut Value) {
     let text = std::fs::read_to_string(app_root().join(r"Tweaks\Overall\remove-apps.txt")).unwrap_or_default();
     let packages: Vec<String> = info["packages"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_lowercase).collect();
     let mut group = "";
@@ -379,10 +387,11 @@ pub fn check_files(path: &Path) -> Value {
     json!({ "ok": true, "path": path.to_string_lossy(), "sizeMb": size.div_ceil(1 << 20) })
 }
 
+pub const PREVIEW_PACKAGES: &[&str] = &["Clipchamp.Clipchamp", "MSTeams", "Microsoft.BingNews", "Microsoft.BingSearch", "Microsoft.BingWeather", "Microsoft.GamingApp", "Microsoft.GetHelp", "Microsoft.MicrosoftOfficeHub", "Microsoft.MicrosoftSolitaireCollection", "Microsoft.MicrosoftStickyNotes", "Microsoft.OneDriveSync", "Microsoft.OutlookForWindows", "Microsoft.PowerAutomateDesktop", "Microsoft.ScreenSketch", "Microsoft.StorePurchaseApp", "Microsoft.Todos", "Microsoft.Windows.DevHome", "Microsoft.Windows.Photos", "Microsoft.WindowsAlarms", "Microsoft.WindowsCalculator", "Microsoft.WindowsCamera", "Microsoft.WindowsFeedbackHub", "Microsoft.WindowsNotepad", "Microsoft.WindowsSoundRecorder", "Microsoft.WindowsStore", "Microsoft.WindowsTerminal", "Microsoft.XboxGamingOverlay", "Microsoft.XboxSpeechToTextOverlay", "Microsoft.YourPhone", "Microsoft.ZuneMusic", "MicrosoftCorporationII.QuickAssist", "MicrosoftWindows.Client.WebExperience", "MicrosoftWindows.CrossDevice"];
+
 pub fn preview_iso() -> Value {
     std::thread::sleep(Duration::from_millis(700));
-    let packages = ["Clipchamp.Clipchamp", "MSTeams", "Microsoft.BingNews", "Microsoft.BingSearch", "Microsoft.BingWeather", "Microsoft.GamingApp", "Microsoft.GetHelp", "Microsoft.MicrosoftOfficeHub", "Microsoft.MicrosoftSolitaireCollection", "Microsoft.MicrosoftStickyNotes", "Microsoft.OneDriveSync", "Microsoft.OutlookForWindows", "Microsoft.PowerAutomateDesktop", "Microsoft.ScreenSketch", "Microsoft.StorePurchaseApp", "Microsoft.Todos", "Microsoft.Windows.DevHome", "Microsoft.Windows.Photos", "Microsoft.WindowsAlarms", "Microsoft.WindowsCalculator", "Microsoft.WindowsCamera", "Microsoft.WindowsFeedbackHub", "Microsoft.WindowsNotepad", "Microsoft.WindowsSoundRecorder", "Microsoft.WindowsStore", "Microsoft.WindowsTerminal", "Microsoft.XboxGamingOverlay", "Microsoft.XboxSpeechToTextOverlay", "Microsoft.YourPhone", "Microsoft.ZuneMusic", "MicrosoftCorporationII.QuickAssist", "MicrosoftWindows.Client.WebExperience", "MicrosoftWindows.CrossDevice"];
-    let mut info = json!({ "ok": true, "path": r"C:\Users\Preview\Downloads\Win11_English_x64.iso", "name": "Windows 11 Pro", "build": "26300.9457", "language": "en-US", "sizeGb": 8.4, "packages": packages[..] });
+    let mut info = json!({ "ok": true, "path": r"C:\Users\Preview\Downloads\Win11_English_x64.iso", "name": "Windows 11 Pro", "build": "26300.9457", "language": "en-US", "sizeGb": 8.4, "packages": PREVIEW_PACKAGES });
     add_apps(&mut info);
     info
 }

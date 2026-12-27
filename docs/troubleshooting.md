@@ -28,6 +28,12 @@
 
 **Applying stopped halfway.** Restart the PC. The setup opens again with your choices, and you click **Continue & apply**.
 
+## Install on this PC
+
+**The app says that it cannot be installed on this PC.** The page shows the reason. [Install on this PC](install/install-on-this-pc.md#what-you-need) lists what the PC needs.
+
+**The restore point could not be made.** System Restore can be blocked or the drive can be full. Free some space and try again, or turn the restore point off and make your own backup.
+
 ## After the setup
 
 **A game or program has a problem.** Turn a setting you changed back to its default. The defaults are in [Windows settings in the app](catalog/settings.md). Then restart the PC.
