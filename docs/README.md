@@ -33,6 +33,6 @@ No USB stick? [Install on this PC](install/install-on-this-pc.md) uses the Windo
 
 - [FAQ](faq.md)
 - [Fix a problem](troubleshooting.md)
-- [Benchmark](benchmark.md): RX OS against Normal Windows in Fortnite
+- [Benchmark](benchmark.md): RX OS against Normal Windows in Fortnite and Valorant
 - [Discord](https://discord.gg/DSuF6XgXMG): questions, ideas and bugs
 - [Website](https://raspberryx.net): raspberryx.net
