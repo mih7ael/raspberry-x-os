@@ -1686,7 +1686,7 @@ fn check_update_blocking(root: &Path, force: bool) -> Result<Value, String> {
     }
     let api = format!("https://api.github.com/repos/{}/releases/latest", repo);
     let script = format!(
-        "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; try {{ $r = Invoke-RestMethod -Uri {} -Headers @{{ 'User-Agent' = 'RaspberryX'; 'Accept' = 'application/vnd.github+json' }} -TimeoutSec 10; [pscustomobject]@{{ tag_name = [string]$r.tag_name; draft = [bool]$r.draft; prerelease = [bool]$r.prerelease }} | ConvertTo-Json -Compress }} catch {{ Write-Output ('ERR:' + $_.Exception.Message); exit 1 }}",
+        "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; try {{ $r = Invoke-RestMethod -Uri {} -Headers @{{ 'User-Agent' = 'RaspberryX'; 'Accept' = 'application/vnd.github+json' }} -TimeoutSec 10; [pscustomobject]@{{ tag_name = [string]$r.tag_name; draft = [bool]$r.draft; prerelease = [bool]$r.prerelease }} | ConvertTo-Json -Compress }} catch {{ Write-Output ('ERR:' + $_.Exception.Message); if ($_.Exception.Response) {{ exit 2 }}; exit 1 }}",
         ps_quote(&api)
     );
     let args: Vec<String> = vec![
@@ -1741,23 +1741,44 @@ fn check_update_blocking(root: &Path, force: bool) -> Result<Value, String> {
             "url": url,
             "repo": repo,
             "checked": true,
-            "message": tail(&format!("Could not reach GitHub. {} {}", out, err), 200)
+            "message": tail(&format!("Could not reach GitHub. {} {}", out, err), 200),
+            // Exit code 2: GitHub answered with an error, for example too many questions. Asking again at once does not help.
+            "retry": code != 2
         })
     };
     if let Some(obj) = result.as_object_mut() {
         obj.insert("force".to_string(), json!(force));
     }
-    if let Ok(mut cached) = UPDATE_RESULT.lock() {
-        *cached = Some(result.clone());
+    // Only a real answer is kept. After a failed try the next question goes to GitHub again.
+    if result["ok"] == json!(true) {
+        if let Ok(mut cached) = UPDATE_RESULT.lock() {
+            *cached = Some(result.clone());
+        }
     }
     Ok(result)
 }
 
+/// Right after a start the internet can need a moment, so the app asks again for `wait` seconds. Only the last error is saved.
+fn check_update_patient(root: &Path, force: bool, wait: u64) -> Result<Value, String> {
+    let started = std::time::Instant::now();
+    let mut pause = 3;
+    loop {
+        let mut result = check_update_blocking(root, force)?;
+        let again = result.as_object_mut().and_then(|r| r.remove("retry")) == Some(json!(true));
+        if !again || started.elapsed().as_secs() + pause > wait {
+            return Ok(result);
+        }
+        std::thread::sleep(Duration::from_secs(pause));
+        pause = (pause * 2).min(30);
+    }
+}
+
 #[tauri::command]
-async fn check_update(force: Option<bool>) -> Result<Value, String> {
+async fn check_update(force: Option<bool>, wait: Option<u32>) -> Result<Value, String> {
     let root = app_root();
     let force = force.unwrap_or(false);
-    tauri::async_runtime::spawn_blocking(move || check_update_blocking(&root, force))
+    let wait = u64::from(wait.unwrap_or(0).min(900));
+    tauri::async_runtime::spawn_blocking(move || check_update_patient(&root, force, wait))
         .await
         .map_err(|e| e.to_string())?
 }

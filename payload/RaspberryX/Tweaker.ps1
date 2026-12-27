@@ -2001,11 +2001,26 @@ function Set-EdgeDelivery {
 function Invoke-EdgeUninstallers {
     # The uninstaller of Edge refuses (exit code 93) in most countries unless it finds the file of the old Edge.
     # WinUtil uses the same empty file. It is there only while the uninstaller runs.
+    # In the EU it refuses (exit code 532) unless Windows Settings starts it. AllowUninstall is the switch of the
+    # uninstaller itself for this ("Uninstall allowed: Dev Env." in its log). It is there only while it runs, too.
     $folder = Join-Path $env:SystemRoot 'SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe'
     $marker = Join-Path $folder 'MicrosoftEdge.exe'
     $madeFolder = -not (Test-Path -LiteralPath $folder)
     $madeMarker = -not (Test-Path -LiteralPath $marker)
+    $allowKeys = @('HKLM:\SOFTWARE\Microsoft\EdgeUpdateDev', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdateDev')
+    $madeKeys = @()
+    $madeValues = @()
     try {
+        foreach ($key in $allowKeys) {
+            try {
+                if (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; $madeKeys += $key }
+                if ($null -eq (Get-ItemProperty -LiteralPath $key -ErrorAction Stop).AllowUninstall) {
+                    New-ItemProperty -LiteralPath $key -Name 'AllowUninstall' -Value '' -PropertyType String -Force -ErrorAction Stop | Out-Null
+                    $madeValues += $key
+                }
+            }
+            catch { Write-Log ('Could not allow the removal of Edge: ' + $_.Exception.Message) 'WARN' }
+        }
         if ($madeFolder) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
         if ($madeMarker) { New-Item -ItemType File -Path $marker -Force | Out-Null }
         foreach ($setup in @(Get-EdgeInstallerPaths)) {
@@ -2028,6 +2043,8 @@ function Invoke-EdgeUninstallers {
     finally {
         if ($madeMarker) { Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue }
         if ($madeFolder) { Remove-Item -LiteralPath $folder -Force -ErrorAction SilentlyContinue }
+        foreach ($key in $madeValues) { Remove-ItemProperty -LiteralPath $key -Name 'AllowUninstall' -ErrorAction SilentlyContinue }
+        foreach ($key in $madeKeys) { Remove-Item -LiteralPath $key -Force -ErrorAction SilentlyContinue }
     }
 }
 
@@ -2256,6 +2273,29 @@ function Set-RaspberryXUserPicture {
         Write-Log 'Account picture applied.' 'OK'
     }
     catch { Write-Log ('Account picture failed: ' + $_.Exception.Message) 'WARN' }
+}
+
+function Set-RaspberryXAccountName {
+    # The name on the sign-in screen and in Start, only with "Install on this PC" (the ISO asks for the name).
+    # It is only the shown name: the sign-in name and the user folder stay. It is set once, so a name that the user chooses later stays.
+    if ($script:IsDryRun) {
+        Write-Log '[DRY-RUN] ACCOUNT NAME show Raspberry X (only with Install on this PC)' 'INFO'
+        return
+    }
+    if (-not (Test-OwnPc)) { return }
+    $mark = 'HKLM:\SOFTWARE\Raspberry X OS'
+    try {
+        if ((Get-ItemProperty -LiteralPath $mark -ErrorAction Stop).AccountNameSet -eq 1) { return }
+        $account = Get-LocalUser -SID ([System.Security.Principal.WindowsIdentity]::GetCurrent().User) -ErrorAction Stop
+        if ([string]$account.PrincipalSource -ne 'Local') {
+            Write-Log 'The account name comes from the Microsoft account and stays.' 'INFO'
+            return
+        }
+        Set-LocalUser -SID $account.SID -FullName 'Raspberry X' -ErrorAction Stop
+        New-ItemProperty -LiteralPath $mark -Name 'AccountNameSet' -Value 1 -PropertyType DWord -Force -ErrorAction Stop | Out-Null
+        Write-Log 'Account name set to Raspberry X.' 'OK'
+    }
+    catch { Write-Log ('Account name failed: ' + $_.Exception.Message) 'WARN' }
 }
 
 function Set-RaspberryXWallpaper {
@@ -2686,6 +2726,7 @@ try {
         Set-RaspberryXLockScreen
         Set-RaspberryXAccent
         Set-RaspberryXUserPicture
+        Set-RaspberryXAccountName
         Invoke-AppRemovalCheck
     }
 

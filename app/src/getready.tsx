@@ -52,10 +52,11 @@ export function GetReady({ onDone, onLater, afterUpdate = false }: { onDone: () 
     running.current = true;
     setPhase("check");
     const net = await online();
-    // The newest Manager first: its setup and tweaks can be better. Without an answer the setup goes on.
+    // The newest Manager first: its setup and tweaks can be better. The network can be there before the internet works,
+    // so it asks for 45 seconds. Without an answer the setup goes on, and the app asks again when the setup is done.
     const ask = net && !appAsked.current;
-    if (ask) appAsked.current = true;
-    const newer = ask ? await lookForUpdate(true).catch(() => null) : null;
+    const newer = ask ? await lookForUpdate(true, 45).catch(() => null) : null;
+    if (newer?.ok) appAsked.current = true;
     running.current = false;
     if (!alive.current) return;
     setPhase(!net ? "offline" : newer?.updateAvailable && newer.latest ? "app" : "windows");

@@ -22,7 +22,7 @@ It does not work on a PC that belongs to a company or school network, or when th
 
 1. Download `RaspberryX-Manager.exe` from the [latest release](https://github.com/mih7ael/raspberry-x-os/releases/latest) and open it.
 2. Click **Install on this PC**.
-3. **Before you install:** read what happens. Everything Raspberry X OS changes is applied to your PC. It replaces your wallpaper, taskbar and Start pins, and turns off printing, the camera and location. You can change this later in the app. The app creates a restore point first, unless you turn that off.
+3. **Before you install:** read what happens. Everything Raspberry X OS changes is applied to your PC. It replaces your wallpaper, account name, taskbar and Start pins, and turns off printing, the camera and location. You can change this later in the app. A local account is shown as Raspberry X; its sign-in name and folder stay, and the name of a Microsoft account does not change. The app creates a restore point first, unless you turn that off.
 4. **Settings:** choose if Microsoft Defender, the processor protections, memory integrity, Windows updates and drivers from Windows Update stay on. These are the same questions as for the ISO. [Settings in Create the ISO](create-iso.md#4-settings) explains them.
 5. **Apps:** tick an app to keep it. The others are removed. At the start only the Microsoft Store is ticked. You can also choose a browser to install. Edge is removed unless you keep it.
 6. Click **Continue**, read the warning and click **Install anyway**.

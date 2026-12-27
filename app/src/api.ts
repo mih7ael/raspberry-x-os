@@ -162,7 +162,8 @@ export const restartToBios = () => call<ActionResult>("restart_to_bios");
 export const restartPc = (reopen = false) => call<ActionResult>("restart_pc", { reopen });
 export const installPowerPlan = (key: ProfileKey) => call<ActionResult & { powerPlans?: PowerPlanEntry[] }>("install_power_plan", { key });
 export const setActivePowerPlan = (guid: string) => call<ActionResult>("set_active_power_plan", { guid });
-export const checkUpdate = (force = false) => call<UpdateInfo>("check_update", { force });
+/** `wait`: so many seconds the app asks again when the internet is not ready. */
+export const checkUpdate = (force = false, wait = 0) => call<UpdateInfo>("check_update", { force, wait });
 /** Downloads and starts the new version. The app closes and opens again. */
 export const installUpdate = () => call<ActionResult>("install_update");
 export const openLink = (link: "website" | "discord" | "releases" | "windows" | "youtube" | "docs" | "files" | "launcher") => call<ActionResult>("open_link", { link });

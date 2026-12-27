@@ -47,7 +47,7 @@ interface Store {
   setMedia: (change: Partial<MediaState>) => void;
   /** A new version of the app, not of Windows. */
   update: UpdateInfo | null;
-  lookForUpdate: (force?: boolean) => Promise<UpdateInfo>;
+  lookForUpdate: (force?: boolean, wait?: number) => Promise<UpdateInfo>;
   updating: boolean;
   installUpdate: () => Promise<void>;
 }
@@ -225,8 +225,9 @@ export function StoreProvider({ children, onFatal }: { children: ReactNode; onFa
     setUpdates(await windowsUpdateStatus().catch((e: unknown): WinUpdateStatus => ({ ok: false, message: errorText(e) })));
   }, []);
 
-  const lookForUpdate = useCallback(async (force = false) => {
-    const info = await checkUpdate(force);
+  // In the background the app keeps asking for 10 minutes. A click on "Check for updates" gets its answer soon.
+  const lookForUpdate = useCallback(async (force = false, wait = force ? 8 : 600) => {
+    const info = await checkUpdate(force, wait);
     setUpdate(info);
     return info;
   }, []);

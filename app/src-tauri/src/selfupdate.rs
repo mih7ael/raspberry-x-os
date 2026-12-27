@@ -63,7 +63,7 @@ fn start(app: &tauri::AppHandle, root: &Path) -> Value {
     if !crate::launch::in_safe_place() || !(crate::rx_os() || crate::launch::is_unpacked()) {
         return fail("This copy cannot update itself. Download the new version from GitHub.");
     }
-    let info = match crate::check_update_blocking(root, true) {
+    let info = match crate::check_update_patient(root, true, 15) {
         Ok(info) => info,
         Err(message) => return fail(&message),
     };

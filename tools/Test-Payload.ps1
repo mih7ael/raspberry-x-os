@@ -809,6 +809,8 @@ if (Test-Path -LiteralPath $tweaker) {
     Assert-Equal ($tweakerText -match '(?s)foreach \(\$setup in @\(Get-EdgeInstallerPaths\)\).*?finally \{\s+if \(\$madeMarker\) \{ Remove-Item') $true 'every Edge version folder is uninstalled and the marker file is removed again'
     Assert-Equal ($tweakerText -match '(?s)\$signature\.Status -ne ''Valid''.*?Start-Process -FilePath \$file') $true 'only signed Microsoft uninstallers of Copilot and OneDrive are started'
     Assert-Equal ($tweakerText -match 'if \(\$script:AppList -contains ''Microsoft\.OneDriveSync''\) \{\s+if \(\$BeforeFirstSignIn\) \{ Remove-OneDriveFromNewAccounts \}\s+Remove-OneDriveLeftovers\s+\}') $true 'OneDrive stays when the user keeps it'
+    Assert-Equal ($tweakerText -match '(?s)-Name ''AllowUninstall'' -Value.*?finally \{.*?foreach \(\$key in \$madeValues\) \{ Remove-ItemProperty[^\r\n]*\s+foreach \(\$key in \$madeKeys\) \{ Remove-Item ') $true 'Edge may be removed in the EU too, and the switch for it is taken away again'
+    Assert-Equal ($tweakerText -match '(?s)function Set-RaspberryXAccountName.*?if \(-not \(Test-OwnPc\)\) \{ return \}.*?AccountNameSet -eq 1\) \{ return \}.*?PrincipalSource -ne ''Local''') $true 'the account name changes once, only with Install on this PC and only for a local account'
     Assert-Equal ($tweakerText -match '-Name ''msedgewebview2|msedge\*') $false 'WebView2 is never closed'
     Assert-Equal ($tweakerText -like '*function Clear-StartPinnedApps*') $true 'tweaker clears Start pinned apps after apply'
     Assert-Equal ($tweakerText -like '*start2.bin*') $true 'tweaker deletes the Start pin database'
@@ -894,7 +896,8 @@ if (Test-Path -LiteralPath $appExe) {
         Assert-Equal ($mainRsText -like '*"DryRun".to_string(), json!(false)*') $true 'preview apply looks like a real apply result'
         Assert-Equal ($mainRsText -like '*"windows": Value::Object(windows)*') $true 'app passes Windows option values to the tweaker'
         Assert-Equal ($mainRsText -like '*fn set_active_power_plan(guid: String)*') $true 'app can switch the active power plan'
-        Assert-Equal ($mainRsText -like '*fn check_update(force: Option<bool>)*') $true 'app checks GitHub releases for updates'
+        Assert-Equal ($mainRsText -like '*fn check_update(force: Option<bool>, wait: Option<u32>)*') $true 'app checks GitHub releases for updates'
+        Assert-Equal ($mainRsText.Contains('if result["ok"] == json!(true) {') -and $mainRsText.Contains('check_update_patient(&root, force, wait)')) $true 'a failed update check is asked again and never kept'
         Assert-Equal ($mainRsText -like '*api.github.com/repos*') $true 'update check reads the GitHub releases API'
         Assert-Equal ($mainRsText -like '*fn open_link(link: String)*') $true 'app opens Discord and GitHub release links'
         Assert-Equal ($mainRsText.Contains('const WEBSITE_URL: &str = "https://raspberryx.net";')) $true 'the RX logo opens the website'
@@ -1438,7 +1441,7 @@ Assert-Equal ($updateText.Contains('root.join("Update")') -and $updateText.Conta
 Assert-Equal ($updateText.IndexOf('join("Ready.exe")') -gt $updateText.IndexOf('match download_release(')) $true 'only a checked update gets the name that is started'
 $tweakerText = Get-Content -LiteralPath (Join-Path $payloadDir 'Tweaker.ps1') -Raw
 Assert-Equal ($tweakerText -match 'if \(-not \$AfterUpdate\) \{\s+Invoke-AppRemoval\s+Invoke-EdgeRemoval\s+Clear-StartPinnedApps\s+\}') $true 'an update removes no apps and no Start pins'
-Assert-Equal ($tweakerText -match 'if \(-not \$AfterUpdate\) \{\s+Invoke-PowerPlan [^\r\n]+\s+Set-RaspberryXWallpaper\s+Set-RaspberryXLockScreen\s+Set-RaspberryXAccent\s+Set-RaspberryXUserPicture\s+Invoke-AppRemovalCheck\s+\}') $true 'an update keeps the power plan, the pictures, the accent color and the apps'
+Assert-Equal ($tweakerText -match 'if \(-not \$AfterUpdate\) \{\s+Invoke-PowerPlan [^\r\n]+\s+Set-RaspberryXWallpaper\s+Set-RaspberryXLockScreen\s+Set-RaspberryXAccent\s+Set-RaspberryXUserPicture\s+Set-RaspberryXAccountName\s+Invoke-AppRemovalCheck\s+\}') $true 'an update keeps the power plan, the pictures, the accent color and the apps'
 Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\lib.rs') -Raw).Contains('args.push("-AfterUpdate".into())')) $true 'the app applies new tweaks with -AfterUpdate'
 
 $allOptionPaths = @($allWindowsOptions | Where-Object { $_.Group -ne 'Protection' -and $_.Key -notin @('win|securityIcon', 'win|ipSix') -and $_.Kind -eq 'Toggle' } | ForEach-Object { $_.On; $_.Off } | ForEach-Object { [string]$_.Path })

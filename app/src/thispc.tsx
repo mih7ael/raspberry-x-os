@@ -87,7 +87,7 @@ export function ThisPc({ onBack }: { onBack: () => void }) {
               {at === 0 && (
                 <>
                   <Card title="Before you install">
-                    <Row title="Same as Raspberry X OS" text="Every tweak and setting of Raspberry X OS is applied to this PC. It replaces your wallpaper, taskbar and Start pins, and turns off printing, the camera and location. You can change this later in the app." />
+                    <Row title="Same as Raspberry X OS" text="Every tweak and setting of Raspberry X OS is applied to this PC. It replaces your wallpaper, account name, taskbar and Start pins, and turns off printing, the camera and location. You can change this later in the app." />
                     <Row title="Back up your files" text="Your files and programs stay, but some programs may stop working." />
                     <Row title="It can't be removed completely" text="Most tweaks have a switch in the app. To undo everything, reinstall Windows." />
                     {info.antivirus && <Row title={`${info.antivirus} is on this PC`} text="It can block the tweaks. Uninstall it first, or turn it off until the setup is finished." />}
