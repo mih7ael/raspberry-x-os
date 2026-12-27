@@ -12,7 +12,7 @@
 <p align="center">A clean Windows 11 for gaming, with your settings in one place.</p>
 
 <p align="center">
-  <img src="docs/images/manager-tour.webp" alt="A tour of Raspberry X Manager: the start page, installing on this PC, home, profiles, every tweak, customization, system, network, apps, privacy, updates, creating an ISO and about" width="830">
+  <img src="docs/images/manager-start.webp" alt="The start page of Raspberry X Manager with Install on this PC and Create an ISO" width="830">
 </p>
 
 ## Two ways to use it
