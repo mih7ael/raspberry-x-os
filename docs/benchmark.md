@@ -206,7 +206,7 @@ Both systems were installed next to each other on the same SSD.
 | Nothing open | RX OS | Normal Windows |
 | --- | --- | --- |
 | **Memory in use** | about 1.4 GB | 4.2 GB |
-| **Processor** | 0% | 1–4%, it changes all the time |
+| **Processor** | 0–2% | 4–8% |
 
 The numbers come from Task Manager. On Normal Windows we waited 10 minutes after the start. The number of RX OS was read after the start too, but we did not write down the exact minute.
 
