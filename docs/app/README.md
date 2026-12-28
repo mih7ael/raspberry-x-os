@@ -13,7 +13,7 @@ Raspberry X Manager is the settings app of your PC. Open it from the desktop, th
 | **Tweaks** | A switch for every tweak, service, background task and command |
 | **Customization** | Taskbar, Start, wallpaper, colors, File Explorer and the right-click menu |
 | **System** | Display, sound, power, mouse, keyboard, gaming, performance, notifications, accessibility, time and region, storage, this PC and BIOS help |
-| **Network** | Wi-Fi, Bluetooth, DNS, VPN and hotspot |
+| **Network** | Wi-Fi, Bluetooth, DNS, VPN, hotspot and power saving of the network card |
 | **Apps** | Install and remove apps, startup apps and Microsoft apps |
 | **Privacy** | App permissions, security and data |
 | **Updates** | Windows updates and how they are installed |

@@ -220,13 +220,13 @@ function Invoke-PlanTest {
     Assert-Equal $plan.RemoveEdgeOption $true ($Name + ' removeEdge default option')
     Assert-Equal $plan.WallpaperApplied 'planned' ($Name + ' wallpaper applied after profile confirm')
     Assert-Equal $plan.WallpaperMode 'raspberry' ($Name + ' default background mode')
-    Assert-Equal @($plan.WindowsOptions).Count 220 ($Name + ' Windows option count')
+    Assert-Equal @($plan.WindowsOptions).Count 222 ($Name + ' Windows option count')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Key -notmatch '^win\|' -or -not $_.Short -or -not $_.Description -or -not $_.Group -or -not $_.Name }).Count 0 ($Name + ' Windows options have short and full explanations')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Toggle' -and ($_.Value -isnot [bool]) }).Count 0 ($Name + ' toggle option values are booleans')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Choice' -and -not (@($_.Choices | ForEach-Object { $_.Value }) -contains [string]$_.Value) }).Count 0 ($Name + ' choice option values are valid')
-    Assert-Equal @($plan.OptionRegistry).Count 70 ($Name + ' option registry entry count')
+    Assert-Equal @($plan.OptionRegistry).Count 72 ($Name + ' option registry entry count')
     Assert-Equal @($plan.OptionRegistry | Where-Object { $_.Key -notmatch '^opt\|' -or $_.Note -notlike 'Windows option:*' }).Count 0 ($Name + ' option registry keys and notes')
-    Assert-Equal $plan.Counts.OptionRegistryPlanned 70 ($Name + ' option registry planned count')
+    Assert-Equal $plan.Counts.OptionRegistryPlanned 72 ($Name + ' option registry planned count')
     Assert-Equal @($plan.AppCatalog).Count 66 ($Name + ' app catalog count')
     Assert-Equal @($plan.Registry | Where-Object { -not $_.Key }).Count 0 ($Name + ' registry entries have keys')
     Assert-Equal @($plan.Services | Where-Object { -not $_.Key }).Count 0 ($Name + ' services have keys')
@@ -480,7 +480,7 @@ function Invoke-WindowsOptionsTest {
         $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json
         Assert-Equal $plan.WallpaperMode 'black' 'Windows options: black background mode'
         Assert-Equal $plan.Counts.RegistryPlanned 241 'Windows options: overlay does not remove baseline registry entries'
-        Assert-Equal @($plan.WindowsOptions).Count 220 'Windows options: count unchanged by overrides'
+        Assert-Equal @($plan.WindowsOptions).Count 222 'Windows options: count unchanged by overrides'
         $byKey = @{}
         foreach ($option in @($plan.WindowsOptions)) { $byKey[[string]$option.Key] = $option }
         Assert-Equal $byKey['win|background'].Value 'black' 'Windows options: background value saved'
@@ -523,7 +523,7 @@ function Invoke-WindowsOptionsTest {
         Assert-Equal ($logText.Contains('[DRY-RUN] WALLPAPER set a plain black background')) $true 'Windows options: black background logged'
         Assert-Equal ($logText.Contains('[DRY-RUN] OPTION REG HKCU:\Software\Microsoft\GameBar :: AutoGameModeEnabled = 0')) $true 'Windows options: Game Mode registry log line'
         Assert-Equal ($logText.Contains('[DRY-RUN] VISUAL EFFECTS on')) $true 'Windows options: all visual effects follow the animations option'
-        Assert-Equal ($logText.Contains('Windows options planned: 70; failed: 0')) $true 'Windows options: planned count logged'
+        Assert-Equal ($logText.Contains('Windows options planned: 72; failed: 0')) $true 'Windows options: planned count logged'
     }
 
     $badPath = Join-Path $caseRoot 'options-bad.json'
@@ -614,7 +614,7 @@ function Invoke-WindowsOptionsTest {
     if (Test-Path -LiteralPath $reportPath) {
         $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
         $reportOptions = if ($report.PSObject.Properties['WindowsOptions']) { @($report.WindowsOptions) } else { @($report) }
-        Assert-Equal $reportOptions.Count 220 'options report lists every option'
+        Assert-Equal $reportOptions.Count 222 'options report lists every option'
         Assert-Equal @($reportOptions | Where-Object { $_.Kind -eq 'Toggle' -and $_.Current -isnot [bool] }).Count 0 'options report: toggles have a live value'
         Assert-Equal @($reportOptions | Where-Object { $null -eq $_.Default -or ($_.Kind -eq 'Toggle' -and $_.Default -isnot [bool]) }).Count 0 'options report: every option has a Raspberry X value for Apply'
     }
@@ -1075,6 +1075,7 @@ if (Test-Path -LiteralPath $appExe) {
     Assert-Equal ($launchText -match 'if at_sign_in \{.+\} else \{ "<Triggers />"') $true 'the start task starts by itself only when asked'
     Assert-Equal ($launchText.Contains('&sid, opens_at_sign_in())') -and $launchText -match 'fn opens_at_sign_in\(\) -> bool \{\s+crate::setuplock::unfinished\(\) \|\| crate::setuplock::comes_back\(\)\s+\}') $true 'only an unfinished setup starts at the sign-in'
     Assert-Equal ($launchText.Contains('<Priority>4</Priority>')) $true 'the start task runs with normal priority'
+    Assert-Equal ($mainRsText -match 'let only = launch::only_window\(\);\s+if !in_setup && !only \{\s+return;' -and $mainRsText.IndexOf('launch::only_window()') -gt $mainRsText.IndexOf('relaunch_elevated(&args)) {')) $true 'the app opens only one window'
     Assert-Equal ($mainRsText -match 'launch::open_elevated\(&args\)\) \|\| relaunch_elevated\(&args\)') $true 'the app asks Windows for rights when the start task is missing'
     Assert-Equal ($mainRsText -match 'if \(rx_os\(\) && !from_task && launch::open_elevated' -and $launchText -match 'if !crate::rx_os\(\) \{\s+unregister\(\);') $true 'a normal Windows asks for administrator rights at every start'
     Assert-Equal ($barText -match 'ms-actioncenter|VK_LWIN') $false 'taskbar opens no Windows panels'
@@ -1197,10 +1198,10 @@ foreach ($item in @($baseline.Registry)) {
 $windowsOptionsDef = Import-PowerShellDataFile -LiteralPath (Join-Path $overallDir 'WindowsOptions.psd1')
 Assert-Equal $windowsOptionsDef.Name 'Raspberry X Windows options' 'Windows options definition name'
 Assert-Equal @($windowsOptionsDef.Groups).Count 23 'Windows options group count'
-Assert-Equal @($windowsOptionsDef.Options).Count 50 'main Windows options count'
+Assert-Equal @($windowsOptionsDef.Options).Count 52 'main Windows options count'
 # The other files add options to the same groups. Import-PowerShellDataFile cannot read one file of this size.
 $allWindowsOptions = @($windowsOptionsDef.Options)
-$looksOff = @('snap', 'snapFlyout', 'snapBar', 'snapSuggest', 'snapGroups', 'taskbarBadges', 'navGallery', 'touchFeedback', 'dynamicLighting', 'signInBlur', 'frequentFolders', 'autocorrect', 'spellcheck', 'stickyKeysShortcut', 'trayBell', 'menuShare', 'menuVersions', 'menuCast', 'menuCompat', 'edgeSwipe', 'startupSound', 'diagnostics', 'dataUsage', 'searchIndex')
+$looksOff = @('snap', 'snapFlyout', 'snapBar', 'snapSuggest', 'snapGroups', 'taskbarBadges', 'navGallery', 'touchFeedback', 'dynamicLighting', 'signInBlur', 'frequentFolders', 'autocorrect', 'spellcheck', 'stickyKeysShortcut', 'filterKeysShortcut', 'toggleKeysShortcut', 'trayBell', 'menuShare', 'menuVersions', 'menuCast', 'menuCompat', 'edgeSwipe', 'startupSound', 'diagnostics', 'dataUsage', 'searchIndex')
 $alwaysWritten = @(@('nvidiaReports', 'securityIcon', 'altTabTabs', 'classicMenu', 'explorerOpenTo', 'storageSense') + $looksOff | ForEach-Object { "win|$_" })
 foreach ($optionFile in @(Get-ChildItem -LiteralPath $overallDir -Filter 'WindowsOptions-*.psd1')) {
     $moreOptions = @((Import-PowerShellDataFile -LiteralPath $optionFile.FullName).Options)
@@ -1208,7 +1209,7 @@ foreach ($optionFile in @(Get-ChildItem -LiteralPath $overallDir -Filter 'Window
     Assert-Equal @($moreOptions | Where-Object { -not $_.OnlyWhenSet -and $_.Key -notin $alwaysWritten }).Count 0 ('added options are written only when the user sets them: ' + $optionFile.Name)
     $allWindowsOptions += $moreOptions
 }
-Assert-Equal $allWindowsOptions.Count 220 'Windows options count'
+Assert-Equal $allWindowsOptions.Count 222 'Windows options count'
 Assert-Equal @($allWindowsOptions | Where-Object { $_.Key -eq 'win|windowedGames' -and $_.Default -and -not $_.OnlyWhenSet }).Count 1 'optimizations for windowed games are on by default (less input lag)'
 # Apply on the Profiles page writes the default of every option. A default that is not the value of the tweak
 # would turn the tweak off again: this turned all app permissions on.
@@ -1297,6 +1298,33 @@ Assert-Equal @($allWindowsOptions | ForEach-Object { @($_['On']) + @($_['Off']) 
 Assert-Equal @($allWindowsOptions | Where-Object { $_.Key -eq 'win|trayBell' -and -not $_.Windows }).Count 1 'without a value Windows hides the bell'
 $fits = [scriptblock]::Create('$script:OpenKeys = @{}' + "`n" + [regex]::Match($tweakerText, '(?s)function Get-RegistryNow \{.*?\n\}\s+function Close-RegistryNow.*?function Test-EntryFits \{.*?\n\}').Value + "`nTest-EntryFits -Path `$args[0] -Needs `$args[1]")
 Assert-Equal $tweakerText.Contains('if ($wanted -contains $entry.Name)') $true 'a service that the user turned on, such as printing, stays on after an apply'
+# Filter Keys and Toggle Keys: the switch and its shortcut share one number, so each may change only its own bit.
+$setBit = [scriptblock]::Create([regex]::Match($tweakerText, '(?s)function Set-NumberBit \{.*?\n\}').Value + "`nSet-NumberBit -Text `$args[0] -Bit `$args[1] -On `$args[2] -Base `$args[3]")
+Assert-Equal (& $setBit '126' 4 $false '126') '122' 'Filter Keys shortcut off: 126 becomes 122'
+Assert-Equal (& $setBit '62' 4 $false '62') '58' 'Toggle Keys shortcut off: 62 becomes 58'
+Assert-Equal (& $setBit '127' 4 $false '126') '123' 'the shortcut off keeps Filter Keys on'
+Assert-Equal (& $setBit '63' 4 $false '62') '59' 'the shortcut off keeps Toggle Keys on'
+Assert-Equal (& $setBit '122' 1 $true '126') '123' 'Filter Keys on does not turn its shortcut back on'
+Assert-Equal (& $setBit '59' 1 $false '62') '58' 'Toggle Keys off does not turn its shortcut back on'
+Assert-Equal (& $setBit '122' 4 $true '126') '126' 'the shortcut can be turned on again'
+Assert-Equal (& $setBit '' 4 $false '126') '122' 'a missing value starts with the one of Windows'
+Assert-Equal (& $setBit 'abc' 4 $false '62') '58' 'a value that is no number starts with the one of Windows'
+foreach ($pair in @(@('win|filterKeys', 1, '126', 'Keyboard Response'), @('win|filterKeysShortcut', 4, '126', 'Keyboard Response'), @('win|toggleKeys', 1, '62', 'ToggleKeys'), @('win|toggleKeysShortcut', 4, '62', 'ToggleKeys'))) {
+    $option = @($allWindowsOptions | Where-Object { $_.Key -eq $pair[0] })[0]
+    foreach ($entry in @($option.On[0], $option.Off[0])) { Assert-Equal ('{0}|{1}|{2}|{3}' -f $entry.Bit, $entry.Base, $entry.Type, $entry.Path) ('{0}|{1}|String|Control Panel\Accessibility\{2}' -f $pair[1], $pair[2], $pair[3]) ('changes only its own bit: ' + $pair[0]) }
+    Assert-Equal ($option.On[0].Value + $option.Off[0].Value) '10' ('on sets the bit and off clears it: ' + $pair[0])
+}
+$readBit = [scriptblock]::Create("function Get-RegistryNow { return `$script:sample }`n" + [regex]::Match($tweakerText, '(?s)function Test-OptionEntries \{.*?\n\}').Value + "`n`$script:sample = `$args[0]; Test-OptionEntries -Entries @(@{ Scope = 'HKCU'; Path = 'x'; Name = 'Flags'; Bit = `$args[1]; Value = `$args[2] })")
+Assert-Equal ((& $readBit '123' 4 '0') -and (& $readBit '123' 1 '1') -and -not (& $readBit '123' 4 '1') -and -not (& $readBit $null 4 '0')) $true 'the switch and its shortcut are read on their own'
+
+# Network card power saving: never changed by itself, only the exact driver setting, and the old value is kept.
+$partsRust = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\parts.rs') -Raw
+$partsScript = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\parts.ps1') -Raw
+Assert-Equal $partsScript.Contains("Where-Object { `$_.RegistryKeyword -eq '*EEE' }") $true 'only the exact setting *EEE is changed'
+Assert-Equal ($partsRust.IndexOf('crate::write_json(&file, &before)') -gt 0 -and $partsRust.IndexOf('crate::write_json(&file, &before)') -lt $partsRust.IndexOf('script("eee/set"')) $true 'the old value of the network card is saved before the change'
+Assert-Equal (@(Get-ChildItem -LiteralPath $tweaksDir -Recurse -File -Include '*.psd1' | Select-String -SimpleMatch '*EEE').Count + [int]$tweakerText.Contains('*EEE')) 0 'no profile changes the power saving of the network card'
+Assert-Equal (Get-Content -LiteralPath (Join-Path $root 'app\src\pages\parts.tsx') -Raw).Contains('The internet drops for a few seconds') $true 'the app warns before the network card restarts'
+
 Assert-Equal (& $fits 'SYSTEM\CurrentControlSet\Services\EventLog' '') $true 'an entry of a service that exists is used'
 Assert-Equal (& $fits 'SYSTEM\CurrentControlSet\Services\RxNoSuchService' '') $false 'no key is made for a service that does not exist'
 Assert-Equal (& $fits 'SOFTWARE\Anything' 'SOFTWARE\RxNoSuchMaker') $false 'no key is made for a driver that does not exist'
@@ -1436,6 +1464,16 @@ foreach ($build in @(@(22631, $false), @(26100, $false), @(26200, $true), @(2630
     Assert-Equal (Test-SupportedBuild $build[0]) $build[1] ('ISO builder checks for a Windows with updates: ' + $build[0])
 }
 $updateText = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\selfupdate.rs') -Raw
+# An update is also found when the version stays the same: the text of the release names its build.
+$news = Get-Content -LiteralPath (Join-Path $root 'app\src\news.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+Assert-Equal ($news.build -ge 2 -and $news.date -match '^20\d\d-\d\d-\d\d$') $true 'the news name a build number and a date'
+Assert-Equal (@($news.news).Count -le 20 -and @($news.news | Where-Object { $_.Length -gt 160 -or -not $_.EndsWith('.') }).Count -eq 0) $true 'the list of news has at most 20 short sentences'
+$updateLib = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\lib.rs') -Raw
+Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src\styles.css') -Raw) -match '\.news-scroll \{\s+max-height: [^;]+;\s+overflow-y: auto;') $true 'a long list of news scrolls and keeps the buttons in the window'
+Assert-Equal ($updateLib.Contains('l > c || (l == c && build > build_number())') -and $updateLib.Contains('&& !prerelease')) $true 'a higher build is an update, a pre-release never is'
+$buildPattern = [regex]::Match($updateLib, "\`$r\.body -match '([^']+)'").Groups[1].Value.Replace('\\', '\').Replace('{{', '{').Replace('}}', '}')
+Assert-Equal $(if ("Text`r`n<!-- rx-build: 12 -->" -match $buildPattern) { $Matches[1] }) '12' 'the build is read from the text of the release'
+Assert-Equal ('A release without it' -match $buildPattern) $false 'a release without a build is no update'
 Assert-Equal ($updateText.Contains('-ne $a.digest.Substring(7)') -and $updateText.Contains("'^sha256:[0-9a-f]")) $true 'a downloaded update is checked before it runs'
 Assert-Equal ($updateText.Contains('root.join("Update")') -and $updateText.Contains('in_safe_place()') -and $updateText -notmatch 'temp_dir') $true 'an update is saved only in the protected app folder'
 Assert-Equal ($updateText.IndexOf('join("Ready.exe")') -gt $updateText.IndexOf('match download_release(')) $true 'only a checked update gets the name that is started'

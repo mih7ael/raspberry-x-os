@@ -328,6 +328,8 @@ interface PartList<T> {
 export interface PartData {
   removable: PartList<{ id: string; name: string; date: number }>;
   ip: PartList<{ id: string; connected: boolean; dhcp: boolean; servers: string[]; ip: string; mask: string; gateway: string }>;
+  /** Wired network cards whose driver can save power (*EEE). */
+  eee: PartList<{ id: string; on: boolean }>;
   proxy: { on: boolean; address: string; bypass: string };
   vpn: PartList<{ id: string; server: string; connected: boolean }>;
   hotspot: { available: boolean; on: boolean; name: string; password: string };

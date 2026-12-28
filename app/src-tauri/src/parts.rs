@@ -91,6 +91,7 @@ fn fixture() -> Value {
             { "id": "Ethernet", "connected": true, "dhcp": true, "servers": [], "ip": "192.168.0.20", "mask": "255.255.255.0", "gateway": "192.168.0.1" },
             { "id": "Wi-Fi", "connected": true, "dhcp": true, "servers": ["1.1.1.1", "1.0.0.1"], "ip": "192.168.0.21", "mask": "255.255.255.0", "gateway": "192.168.0.1" }
         ] },
+        "eee": { "list": [{ "id": "Ethernet", "on": true }] },
         "proxy": { "on": false, "address": "", "bypass": "" },
         "vpn": { "list": [{ "id": "Home", "server": "vpn.example.com", "connected": false }] },
         "hotspot": { "available": true, "on": false, "name": "RASPBERRY-X", "password": "raspberry" },
@@ -166,6 +167,7 @@ pub fn read(part: &str) -> Result<Value, String> {
     Ok(match part {
         "removable" => list(removable()),
         "ip" => list(addresses()),
+        "eee" => list(energy_saving()),
         "proxy" => proxy(),
         "vpn" => from_script("vpn/read", json!({}))?,
         "hotspot" => hotspot().unwrap_or_else(|_| json!({ "available": false, "on": false, "name": "", "password": "" })),
@@ -225,6 +227,7 @@ pub fn act(window: &WebviewWindow, part: &str, action: &str, data: &Value) -> Va
         ("updates", "pause") => saved(updates::set_pause(true)),
         ("updates", "resume") => saved(updates::set_pause(false)),
         ("ip", "dns" | "static" | "dhcp") => change_address(action, id, data),
+        ("eee", "set") => long(&|| set_energy_saving(id, data["on"].as_bool())),
         ("proxy", "set") => set_proxy(data),
         ("vpn", "add") => add_vpn(data),
         ("vpn", "remove" | "disconnect") if valid_vpn_name(id) => script(&format!("vpn/{action}"), data),
@@ -397,6 +400,72 @@ fn change_address(action: &str, id: &str, data: &Value) -> Value {
         }
         _ => script("ip/dhcp", &json!({ "id": id })),
     }
+}
+
+const NETWORK_CARDS: &str = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
+/// Energy Efficient Ethernet. The star is part of the name that Windows gives this driver setting.
+const EEE: &str = "*EEE";
+
+/// The driver settings of a network card, only when its driver has *EEE.
+fn eee_key(guid: &str) -> Option<RegKey> {
+    let cards = machine().open_subkey(NETWORK_CARDS).ok()?;
+    let key = cards.enum_keys().flatten().filter_map(|name| cards.open_subkey(name).ok()).find(|k| {
+        !guid.is_empty() && k.get_value::<String, _>("NetCfgInstanceId").is_ok_and(|id| id.eq_ignore_ascii_case(guid))
+    })?;
+    key.open_subkey(format!(r"Ndi\Params\{EEE}")).ok()?;
+    Some(key)
+}
+
+/// The value of *EEE now. A driver that has not written it uses its default.
+fn eee_value(key: &RegKey) -> String {
+    key.get_value::<String, _>(EEE).unwrap_or_else(|_| eee_default(key))
+}
+
+fn eee_default(key: &RegKey) -> String {
+    key.open_subkey(format!(r"Ndi\Params\{EEE}")).and_then(|k| k.get_value::<String, _>("default")).unwrap_or_default()
+}
+
+/// The value that "on" writes: the one from before, else the default of the driver, else 1.
+fn eee_on_value(before: &str, default: &str) -> String {
+    let good = |v: &&str| v.len() <= 3 && v.parse::<u32>().is_ok_and(|n| n != 0);
+    [before, default].into_iter().find(good).unwrap_or("1").to_string()
+}
+
+/// Wired network cards that can save power. Read only, starts no program.
+fn energy_saving() -> Vec<Value> {
+    crate::net::adapters()
+        .into_iter()
+        .filter(|a| a["kind"] == json!("Ethernet"))
+        .filter_map(|a| eee_key(str_of(&a, "guid")).map(|key| json!({ "id": a["name"], "guid": a["guid"], "on": eee_value(&key) != "0" })))
+        .collect()
+}
+
+/// Turns *EEE off or puts the old value back. Windows restarts the card, so the internet is gone for a few seconds.
+fn set_energy_saving(id: &str, on: Option<bool>) -> Value {
+    let Some(on) = on else { return fail("Unknown setting.") };
+    let cards = energy_saving();
+    let Some(card) = cards.iter().find(|a| a["id"] == json!(id)) else { return fail("This network adapter was not found.") };
+    let guid = str_of(card, "guid");
+    let Some(key) = eee_key(guid) else { return fail("This network adapter was not found.") };
+    if card["on"] == json!(on) {
+        return ok();
+    }
+    let file = crate::app_root().join("Config").join("network-cards.json");
+    let mut before = crate::read_json(&file).filter(Value::is_object).unwrap_or_else(|| json!({}));
+    let value = if on {
+        eee_on_value(str_of(&before, guid), &eee_default(&key))
+    } else {
+        before[guid] = json!(eee_value(&key));
+        if let Err(e) = crate::write_json(&file, &before) {
+            return fail(&format!("The old value could not be saved, so nothing was changed. {e}"));
+        }
+        "0".into()
+    };
+    let answer = script("eee/set", &json!({ "guid": guid, "value": value }));
+    if answer["ok"] == json!(true) && eee_value(&key) != value {
+        return fail("The driver of the network card did not take this change.");
+    }
+    answer
 }
 
 const INTERNET: &str = r"Software\Microsoft\Windows\CurrentVersion\Internet Settings";
@@ -989,6 +1058,7 @@ pub fn self_test() -> Result<(), String> {
             && update_name("Package_for_KB1~31bf~amd64~~1.1", r#"<package permanence="permanent""#).is_none()),
         ("network values", valid_mask(Ipv4Addr::new(255, 255, 255, 0)) && !valid_mask(Ipv4Addr::new(255, 0, 255, 0)) && !valid_mask(Ipv4Addr::UNSPECIFIED) && valid_proxy("10.0.0.1:8080") && !valid_proxy("10.0.0.1") && !valid_proxy("a b:80")),
         ("names", valid_vpn_name("Home (1)") && !valid_vpn_name("a\" b") && valid_language("de-DE") && !valid_language("-Force") && valid_keyboard("0407:00000407") && !valid_keyboard("0407-00000407") && valid_key("ABCDE-12345-ABCDE-12345-ABCDE") && !valid_key("ABCDE")),
+        ("network card values", eee_on_value("2", "1") == "2" && eee_on_value("", "3") == "3" && eee_on_value("0", "0") == "1" && eee_on_value("x'; y", "") == "1" && eee_key("").is_none()),
         ("accent colors", palette([0, 0x78, 0xd4])[12..15] == [0, 0x78, 0xd4]),
         ("pause", updates::parse_utc(&format_utc(1_798_077_600)) == Some(1_798_077_600) && format_utc(1_709_209_805) == "2024-02-29T12:30:05Z" && updates::parse_utc(&format_utc(unix_now())).is_some()),
         ("clean up folders", trash_folders("temp").iter().all(|f| f.ends_with("Temp")) && trash_folders("..").is_empty()),
@@ -1007,7 +1077,7 @@ pub fn self_test() -> Result<(), String> {
     if result != (0, 10, 10, false) {
         return Err(format!("Clean up is wrong: {result:?}"));
     }
-    for part in ["removable", "ip", "proxy", "languages", "accent", "lock", "fonts", "mixer", "pointer", "touchpad", "tools", "scale", "keyboards", "vpn"] {
+    for part in ["removable", "ip", "eee", "proxy", "languages", "accent", "lock", "fonts", "mixer", "pointer", "touchpad", "tools", "scale", "keyboards", "vpn"] {
         read(part).map_err(|e| format!("Windows setting {part} could not be read: {e}"))?;
     }
     if read("ip")?["list"].as_array().is_some_and(|l| l.iter().any(|a| a["id"] == json!(""))) || script("nothing", &json!({}))["ok"] != json!(false) {

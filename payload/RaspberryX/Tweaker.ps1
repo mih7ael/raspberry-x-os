@@ -337,6 +337,8 @@ function Build-WindowsOptionsPlan {
                         Value = $(if ($entry.ContainsKey('Value')) { $entry.Value } else { '(Windows default)' })
                         Note  = ('Windows option: ' + [string]$opt.Name)
                         Part  = [string]$entry['Part']
+                        Bit   = [int]$entry['Bit']
+                        Base  = [string]$entry['Base']
                         Needs = [string]$entry['Needs']
                         Optional = [bool]$entry['Optional']
                         Action = $(if ($entry['RemoveKey']) { 'RemoveKey' } elseif ($entry['Remove']) { 'Remove' } else { 'Set' })
@@ -398,6 +400,16 @@ function Get-TextPart {
         if ($name -eq $Part) { return [string]$value }
     }
     return ''
+}
+
+function Set-NumberBit {
+    # Changes one bit of a number that is saved as text, such as the Flags of Filter Keys. The other bits stay.
+    # Base is the stock value of Windows. It is used when the value is missing or is not a number.
+    param([string]$Text, [int]$Bit, [bool]$On, [string]$Base)
+    $number = 0
+    if (-not [int]::TryParse($Text, [ref]$number)) { $number = [int]$Base }
+    if ($On) { return [string]($number -bor $Bit) }
+    return [string]($number -band (-bnot $Bit))
 }
 
 function Set-AppPermission {
@@ -489,6 +501,12 @@ function Set-OptionRegistryEntry {
         if ($item) { $pieces = @([string]$item.($Entry.Name) -split ';' | Where-Object { $_ -and ($_ -split '=', 2)[0] -ne $Entry.Part }) }
         $value = (@($pieces) + ('{0}={1}' -f $Entry.Part, $Entry.Value) -join ';') + ';'
     }
+    if ($Entry.Bit) {
+        $item = Get-ItemProperty -LiteralPath $target -Name $Entry.Name -ErrorAction SilentlyContinue
+        $text = ''
+        if ($item) { $text = [string]$item.($Entry.Name) }
+        $value = Set-NumberBit -Text $text -Bit $Entry.Bit -On ([string]$Entry.Value -eq '1') -Base $Entry.Base
+    }
     try { New-ItemProperty -LiteralPath $target -Name $Entry.Name -Value $value -PropertyType $Entry.Type -Force -ErrorAction Stop | Out-Null }
     catch {
         # Windows protects the keys of a few services. Its own program for services may change them.
@@ -523,6 +541,12 @@ function Test-OptionEntries {
         if ($null -eq $item) { return $false }
         if ($entry['Part']) {
             if ((Get-TextPart -Text ([string]$item) -Part $entry.Part) -ne [string]$entry.Value) { return $false }
+            continue
+        }
+        if ($entry['Bit']) {
+            $number = 0
+            if (-not [int]::TryParse([string]$item, [ref]$number)) { return $false }
+            if ((($number -band $entry.Bit) -ne 0) -ne ([string]$entry.Value -eq '1')) { return $false }
             continue
         }
         if ([string]$item -ne [string]$entry.Value) { return $false }
@@ -1305,7 +1329,7 @@ function Get-ChangedTweaks {
     foreach ($entry in @($script:RegPlan) + @($script:OptionRegPlan)) {
         if ($null -eq $entry) { continue }
         $part = ''
-        if ($entry.PSObject.Properties['Part']) { $part = [string]$entry.Part }
+        if ($entry.PSObject.Properties['Part']) { $part = '{0}|{1}' -f $entry.Part, $entry.Bit }
         $wanted[('{0}|{1}|{2}|{3}' -f $entry.Scope, $entry.Path, $entry.Name, $part).ToLowerInvariant()] = $entry
     }
     $options = @{}
@@ -1315,6 +1339,7 @@ function Get-ChangedTweaks {
         if ($entry.PSObject.Properties['Action']) {
             if ($entry.Action -ne 'Set') { $test[$entry.Action] = $true }
             if ($entry.Part) { $test['Part'] = $entry.Part }
+            if ($entry.Bit) { $test['Bit'] = $entry.Bit }
             if ($entry.Needs) { $test['Needs'] = $entry.Needs }
             if ($entry.Optional) { $test['Optional'] = $true }
         }

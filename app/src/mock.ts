@@ -73,6 +73,7 @@ const parts: Record<string, any> = {
     { id: "Ethernet", connected: true, dhcp: true, servers: [], ip: "192.168.0.20", mask: "255.255.255.0", gateway: "192.168.0.1" },
     { id: "Wi-Fi", connected: true, dhcp: false, servers: ["1.1.1.1", "1.0.0.1"], ip: "192.168.0.21", mask: "255.255.255.0", gateway: "192.168.0.1" },
   ] },
+  eee: { list: [{ id: "Ethernet", on: true }] },
   proxy: { on: false, address: "", bypass: "" },
   vpn: { list: [{ id: "Home", server: "vpn.example.com", connected: false }] },
   hotspot: { available: true, on: false, name: "RASPBERRY-X", password: "raspberry" },

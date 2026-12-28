@@ -9,10 +9,10 @@ import { Terms } from "../terms";
 import type { } from "../types";
 import { Card, Icon, Loading, PageHead, PictureTiles, Row, Logo, Mark } from "../ui";
 import { DefenderBack, ProtectionReminder } from "../security";
-import { UpdateButton } from "../update";
+import { buildDate, HAS_NEWS, NewsModal, UpdateButton, updateTitle } from "../update";
 import { BiosTab } from "./bios";
 import { BluetoothTab, ConnectionTab, WifiTab } from "./network";
-import { AccentCard, AddressCard, CleanCard, FontsCard, HotspotCard, LanguageCards, LicenseCard, LockScreenCard, MixerCard, PointerCard, ProxyCard, RepairCard, ScaleCard, ScanCard, ToolsCard, TouchpadCard, VpnCard } from "./parts";
+import { AccentCard, AddressCard, CardPowerCard, CleanCard, FontsCard, HotspotCard, LanguageCards, LicenseCard, LockScreenCard, MixerCard, PointerCard, ProxyCard, RepairCard, ScaleCard, ScanCard, ToolsCard, TouchpadCard, VpnCard } from "./parts";
 import { DisplayCard, DrivesCard, PcCards, PowerCards, SoundCard, TimeZoneCard } from "./system";
 import { WindowsLinks } from "./windows";
 
@@ -96,6 +96,7 @@ export function NetworkPage({ tab, go }: { tab: string; go: Go }) {
     <>
       <ConnectionTab />
       <AddressCard />
+      <CardPowerCard />
       <VpnCard />
       <HotspotCard />
       <ProxyCard />
@@ -119,6 +120,7 @@ export function AboutPage() {
   const { state, run, notify, update, lookForUpdate } = useStore();
   const [checking, setChecking] = useState(false);
   const [terms, setTerms] = useState(false);
+  const [news, setNews] = useState(false);
   const latest = update?.updateAvailable ? update.latest : null;
 
   const check = async () => {
@@ -136,18 +138,25 @@ export function AboutPage() {
       <PageHead title="About" />
       <section className="settings-card about">
         <Logo className="about-word" />
-        <Row title={latest ? `Version ${latest} is out` : `Version ${state.version}`} text={latest ? `You have version ${state.version}. The app closes for a moment and opens again. Your choices stay.` : undefined}>
+        <Row title={latest ? updateTitle(update, state.version) : `Version ${state.version}`} text={latest ? `You have version ${state.version} of ${buildDate()}. The app closes for a moment and opens again. Your choices stay.` : buildDate()}>
           {latest ? (
             <>
               <button type="button" className="btn btn-secondary" onClick={() => void run(() => openLink("releases"))}>
-                What is new <Icon name="link" size={14} />
+                What is new
               </button>
               <UpdateButton />
             </>
           ) : (
-            <button type="button" className="btn btn-secondary" disabled={checking} onClick={() => void check()}>
-              {checking ? "Checking…" : "Check for updates"}
-            </button>
+            <>
+              {HAS_NEWS && (
+                <button type="button" className="btn btn-secondary" onClick={() => setNews(true)}>
+                  What is new
+                </button>
+              )}
+              <button type="button" className="btn btn-secondary" disabled={checking} onClick={() => void check()}>
+                {checking ? "Checking…" : "Check for updates"}
+              </button>
+            </>
           )}
         </Row>
         <Row title="Website" text="raspberryx.net">
@@ -184,6 +193,7 @@ export function AboutPage() {
           </button>
         </Row>
       </section>
+      {news && <NewsModal onClose={() => setNews(false)} />}
       {terms && <Terms onClose={() => setTerms(false)} />}
     </>
   );

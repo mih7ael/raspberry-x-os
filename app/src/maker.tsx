@@ -13,7 +13,7 @@ import { TermsLink } from "./terms";
 import { ThisPc } from "./thispc";
 import type { IsoChoices, IsoDefaults, IsoInfo } from "./types";
 import { Card, Icon, Logo, Mark, OsLogo, Radio, Row, Select, Steps, TitleBar, Toggle, type IconName } from "./ui";
-import { UpdateNotice } from "./update";
+import { UpdateNotice, updateTitle } from "./update";
 
 type View = "locked" | "welcome" | "here" | "windows" | "setup" | "pc" | "settings" | "apps" | "create" | "flash" | "stick";
 const ALL_STEPS: [View, string][] = [["windows", "Windows"], ["setup", "Setup"], ["pc", "Your PC"], ["settings", "Settings"], ["apps", "Apps"], ["create", "Create"], ["flash", "Flash USB"]];
@@ -345,7 +345,7 @@ export function Maker({ embedded }: { embedded?: boolean }) {
               {problem && <p className="setup-error wrap card-end">{problem}</p>}
             </Card>
             <Card title="Raspberry X version">
-              <Row title={`Raspberry X ${state.version}`} text={update?.updateAvailable && update.latest ? `Version ${update.latest} is out. Go back to update first.` : update?.checked && update.ok ? "This is the newest version. It is added to your ISO." : "This version is added to your ISO."} />
+              <Row title={`Raspberry X ${state.version}`} text={update?.updateAvailable && update.latest ? `${updateTitle(update, state.version)}. Go back to update first.` : update?.checked && update.ok ? "This is the newest version. It is added to your ISO." : "This version is added to your ISO."} />
             </Card>
           </>
         )}

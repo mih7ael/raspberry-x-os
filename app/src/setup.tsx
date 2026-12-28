@@ -8,6 +8,7 @@ import { ProtectionReminder, SecurityStep } from "./security";
 import { errorText, useStore } from "./store";
 import { TermsLink } from "./terms";
 import type { ProfileKey } from "./types";
+import { HAS_NEWS, NewsList } from "./update";
 import { Icon, Loading, OsLogo, ProfileIcon, Steps, TitleBar } from "./ui";
 
 type Step = "update" | "welcome" | "ready" | "profile" | "security" | "applying" | "done" | "error";
@@ -140,6 +141,14 @@ export function Setup({ onEnter, afterUpdate = false }: { onEnter: () => void; a
               <Icon name="check" size={26} />
             </span>
             <h1>Raspberry X Manager is updated</h1>
+            {HAS_NEWS && (
+              <div className="news-card">
+                <h2>What&apos;s new</h2>
+                <div className="news-scroll" tabIndex={0} role="region" aria-label="What's new">
+                  <NewsList />
+                </div>
+              </div>
+            )}
             <p className="setup-lead">
               Version {state.version} is installed. {updatesOff ? "One step is left" : "Windows updates come next, and the PC may restart for them"}
               {newTweaks ? `${updatesOff ? ":" : ". Then"} the new tweaks are applied. Your ${profile && profileShort(profile)} profile, your choices, apps, power plan and wallpaper stay.` : "."}

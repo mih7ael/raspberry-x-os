@@ -36,6 +36,8 @@
 
 ## After the setup
 
+**Wired internet drops for a moment.** Turn off **Network > Connection > Network card power saving**. The internet is gone for a few seconds while Windows restarts the network card. You only see this switch when your network card has this setting.
+
 **A game or program has a problem.** Turn a setting you changed back to its default. The defaults are in [Windows settings in the app](catalog/settings.md). Then restart the PC.
 
 **Voice chat works, but the camera does not.** Turn on the camera under **Privacy > App permissions**.

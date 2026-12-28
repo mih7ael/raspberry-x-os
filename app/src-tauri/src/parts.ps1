@@ -54,6 +54,15 @@ try {
             }
         }
 
+        'eee/set' {
+            $card = @(Get-NetAdapter -IncludeHidden | Where-Object { $_.InterfaceGuid -eq $data.guid })
+            if ($card.Count -ne 1) { throw 'This network adapter was not found.' }
+            # The star of *EEE is a wildcard for these commands, so the exact setting is picked first.
+            $setting = @(Get-NetAdapterAdvancedProperty -AllProperties -Name ([WildcardPattern]::Escape($card[0].Name)) | Where-Object { $_.RegistryKeyword -eq '*EEE' })
+            if ($setting.Count -ne 1) { throw 'The driver of this network card does not have this setting.' }
+            $setting[0] | Set-NetAdapterAdvancedProperty -RegistryValue $data.value
+        }
+
         'features/read' {
             $names = @($data.names)
             $answer.list = @(Get-CimInstance -ClassName Win32_OptionalFeature | Where-Object { $names -contains $_.Name } | ForEach-Object { @{ id = $_.Name; on = $_.InstallState -eq 1 } })

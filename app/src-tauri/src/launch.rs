@@ -21,9 +21,11 @@ use windows_sys::Win32::Foundation::{CloseHandle, LocalFree, WAIT_TIMEOUT};
 use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
 use windows_sys::Win32::Security::{GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER};
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
-use windows_sys::Win32::System::Threading::{CreateMutexW, GetCurrentProcess, OpenProcessToken, WaitForSingleObject};
+use windows_sys::Win32::System::Threading::{CreateMutexW, GetCurrentProcess, OpenProcess, OpenProcessToken, QueryFullProcessImageNameW, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
-use windows_sys::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    AllowSetForegroundWindow, EnumWindows, GetLastActivePopup, GetWindow, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SetForegroundWindow, ShowWindow, GW_OWNER, SW_RESTORE,
+};
 use winreg::{enums::HKEY_LOCAL_MACHINE, RegKey};
 
 /// The task starts the app with this argument, so a task without administrator rights cannot start itself again.
@@ -372,6 +374,87 @@ pub fn open_elevated(args: &[String]) -> bool {
     false
 }
 
+/// Takes the lock with this name until this process ends. False when another copy keeps it.
+fn take_lock(name: &str, wait: u32) -> bool {
+    unsafe {
+        let lock = CreateMutexW(std::ptr::null(), 0, wide(name).as_ptr());
+        // Null: a copy with more rights made it, so it runs.
+        if lock.is_null() {
+            return false;
+        }
+        let free = WaitForSingleObject(lock, wait) != WAIT_TIMEOUT;
+        if !free {
+            CloseHandle(lock);
+        }
+        free
+    }
+}
+
+fn program_of(pid: u32) -> Option<String> {
+    unsafe {
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if process.is_null() {
+            return None;
+        }
+        let mut path = [0u16; 1024];
+        let mut len = path.len() as u32;
+        let read = QueryFullProcessImageNameW(process, 0, path.as_mut_ptr(), &mut len) != 0;
+        CloseHandle(process);
+        read.then(|| String::from_utf16_lossy(&path[..len as usize]))
+    }
+}
+
+unsafe extern "system" fn find_main(hwnd: windows_sys::Win32::Foundation::HWND, found: isize) -> i32 {
+    let (pids, window) = &mut *(found as *mut (HashSet<u32>, windows_sys::Win32::Foundation::HWND));
+    let mut pid = 0;
+    GetWindowThreadProcessId(hwnd, &mut pid);
+    if pids.contains(&pid) && IsWindowVisible(hwnd) != 0 && GetWindow(hwnd, GW_OWNER).is_null() && GetWindowTextLengthW(hwnd) > 0 {
+        *window = hwnd;
+        return 0;
+    }
+    1
+}
+
+/// Brings the window of another copy of this program to the front. False when it has none (yet).
+fn show_other(exe: &Path) -> bool {
+    let own = std::process::id();
+    let pids: HashSet<u32> = copies(exe).into_iter().filter(|pid| *pid != own && program_of(*pid).is_some_and(|p| p.eq_ignore_ascii_case(&exe.to_string_lossy()))).collect();
+    let mut found: (HashSet<u32>, windows_sys::Win32::Foundation::HWND) = (pids, null_mut());
+    unsafe {
+        EnumWindows(Some(find_main), &mut found as *mut _ as isize);
+        let window = found.1;
+        if window.is_null() {
+            return false;
+        }
+        if IsIconic(window) != 0 {
+            ShowWindow(window, SW_RESTORE);
+        }
+        // A question of the app, for example "Choose a file", is in front of its window.
+        SetForegroundWindow(GetLastActivePopup(window));
+    }
+    true
+}
+
+/// Only one window of the app (user decision): two could change settings at the same time. A second start shows the first one.
+/// The lock belongs to the folder, because "Install on this PC" opens the new copy while the old one closes.
+/// A copy that closes gets a moment. When there is no window after it, the app opens anyway, so nobody is locked out.
+pub fn only_window() -> bool {
+    let Some(exe) = own_exe() else { return true };
+    let name = format!("Local\\RaspberryXManager{}-{}", if preview_mode() { "Preview" } else { "" }, exe.to_string_lossy().to_lowercase().replace('\\', "/"));
+    let start = Instant::now();
+    while start.elapsed() < Duration::from_secs(15) {
+        if take_lock(&name, 200) {
+            return true;
+        }
+        if show_other(&exe) {
+            // `open_elevated` looks for this new process. When it misses it, Windows would ask for the rights.
+            std::thread::sleep(Duration::from_millis(1000));
+            return false;
+        }
+    }
+    true
+}
+
 /// Read-only checks for --self-test. Makes no task.
 pub fn self_test() -> Result<(), String> {
     if !is_our_answer(r"<CommandLine>cmd.exe /c C:\RaspberryX\FirstLogonSetup.cmd</CommandLine>") || is_our_answer("<unattend></unattend>") {
@@ -396,6 +479,14 @@ pub fn self_test() -> Result<(), String> {
     let own = own_exe().ok_or("The program path could not be read")?;
     if !copies(&own).contains(&std::process::id()) {
         return Err("The running copies of the app are not found".into());
+    }
+    let lock = format!("Local\\RaspberryXSelfTest{}", std::process::id());
+    let second = lock.clone();
+    if !take_lock(&lock, 0) || std::thread::spawn(move || take_lock(&second, 0)).join().unwrap_or(true) {
+        return Err("The app could open twice".into());
+    }
+    if !program_of(std::process::id()).is_some_and(|p| p.eq_ignore_ascii_case(&own.to_string_lossy())) {
+        return Err("The path of a running copy is not read".into());
     }
     let start = ["app", "--whats-this"].map(String::from);
     if open_elevated(&start) {

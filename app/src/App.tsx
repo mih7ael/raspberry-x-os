@@ -11,11 +11,11 @@ import { PAGES, pageOf, searchSettings, type Go, type PageId, type Place } from 
 import { Setup } from "./setup";
 import { errorText, StoreProvider, useStore } from "./store";
 import { TweakCheck } from "./tweakcheck";
-import { UpdateButton } from "./update";
+import { BUILD, HAS_NEWS, NewsModal, UpdateButton, updateTitle } from "./update";
 import { Icon, Logo, PageHead, Tabs, TitleBar } from "./ui";
 
 function Sidebar({ page, go }: { page: PageId; go: Go }) {
-  const { updates, update, options } = useStore();
+  const { state, run, updates, update, options } = useStore();
   const pages = PAGES.filter((p) => p.id !== "about");
   const off = options?.find((o) => o.Key === "win|windowsUpdates")?.Current === "off";
   const waiting = off ? 0 : (updates?.waiting?.length ?? 0);
@@ -38,8 +38,11 @@ function Sidebar({ page, go }: { page: PageId; go: Go }) {
       <div className="sidebar-fill" data-tauri-drag-region />
       {update?.updateAvailable && update.latest && (
         <div className="sidebar-update">
-          <span>Version {update.latest} is out</span>
+          <span>{updateTitle(update, state.version)}</span>
           <UpdateButton small />
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => void run(() => openLink("releases"))}>
+            What is new
+          </button>
         </div>
       )}
       <div className="nav nav-end">{item("about")}</div>
@@ -200,7 +203,8 @@ function ToastView() {
 }
 
 function Root() {
-  const { state, setState, notify, run } = useStore();
+  const { state, setState } = useStore();
+  const [news, setNews] = useState(false);
   const [setup, setSetup] = useState(state.rxOs && !state.setupDone);
   const [updateLater, setUpdateLater] = useState(false);
   // Kept from the start on, so the last page of the update stays open after the apply.
@@ -210,8 +214,11 @@ function Root() {
   // Every update tells that it is done, also when only the app itself changed.
   useEffect(() => {
     const before = localStorage.getItem("version");
+    const same = before === state.version && localStorage.getItem("build") === BUILD;
     localStorage.setItem("version", state.version);
-    if (before && before !== state.version && !afterUpdate) notify({ kind: "ok", text: `Raspberry X Manager is updated to version ${state.version}.`, action: { label: "What is new", run: () => void run(() => openLink("releases")) } });
+    localStorage.setItem("build", BUILD);
+    // The page after an update shows the list itself. The first setup shows nothing.
+    if (HAS_NEWS && before && !same && !afterUpdate && !setup) setNews(true);
     if (state.appUpdated && !afterUpdate) void finishAppUpdate().then(() => setState({ appUpdated: false }), () => undefined);
     // Only once, when the app opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -219,6 +226,7 @@ function Root() {
   return (
     <>
       {!state.rxOs ? <Maker /> : setup ? <Setup onEnter={() => setSetup(false)} /> : afterUpdate && !updateLater ? <Setup afterUpdate onEnter={() => setUpdateLater(true)} /> : <Shell />}
+      {news && <NewsModal onClose={() => setNews(false)} />}
       <ToastView />
     </>
   );

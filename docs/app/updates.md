@@ -20,8 +20,8 @@ A bigger update can change tweaks back. The app checks this and shows you what c
 
 ## Updates of the app
 
-The app looks for a new version on GitHub when it opens. Click **Update** to install it. The app checks the file before it uses it, closes and opens again.
+The app looks for an update on GitHub when it opens. It also finds one when the version number is the same, because we sometimes replace the file of a release. **What is new** shows the changes, and **Update** installs it. The app checks the file before it uses it, closes and opens again.
 
-Your profile, your choices and your apps stay. If the new version has new tweaks, the app asks you to finish the update.
+Your profile, your choices and your apps stay. After a bigger update, the app shows what is new. If there are new tweaks, it asks you to finish the update.
 
 You do not need a new ISO for an update of the app. An older ISO works too, because the first setup offers the newest version by itself.

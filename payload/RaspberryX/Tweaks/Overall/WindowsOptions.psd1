@@ -849,6 +849,44 @@
                 @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\StickyKeys'; Name = 'Flags'; Type = 'String'; Value = '506' }
             )
         }
+        @{
+            Key         = 'win|filterKeysShortcut'
+            Group       = 'Input'
+            Name        = 'Filter Keys shortcut'
+            Kind        = 'Toggle'
+            Default     = $false
+            Windows     = $true
+            Restart     = 'signout'
+            Short       = 'Holding the right Shift key for 8 seconds opens Filter Keys. Turn it off if it interrupts games.'
+            Description = 'Changes only the keyboard shortcut. Filter Keys itself can still be turned on under Accessibility.'
+            OnText      = 'Holding right Shift opens Filter Keys.'
+            OffText     = 'Holding right Shift does nothing.'
+            On          = @(
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\Keyboard Response'; Name = 'Flags'; Type = 'String'; Bit = 4; Base = '126'; Value = '1' }
+            )
+            Off         = @(
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\Keyboard Response'; Name = 'Flags'; Type = 'String'; Bit = 4; Base = '126'; Value = '0' }
+            )
+        }
+        @{
+            Key         = 'win|toggleKeysShortcut'
+            Group       = 'Input'
+            Name        = 'Toggle Keys shortcut'
+            Kind        = 'Toggle'
+            Default     = $false
+            Windows     = $true
+            Restart     = 'signout'
+            Short       = 'Holding Num Lock for 5 seconds opens Toggle Keys. Turn it off if it interrupts games.'
+            Description = 'Changes only the keyboard shortcut. Toggle Keys itself can still be turned on under Accessibility.'
+            OnText      = 'Holding Num Lock opens Toggle Keys.'
+            OffText     = 'Holding Num Lock does nothing.'
+            On          = @(
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\ToggleKeys'; Name = 'Flags'; Type = 'String'; Bit = 4; Base = '62'; Value = '1' }
+            )
+            Off         = @(
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\ToggleKeys'; Name = 'Flags'; Type = 'String'; Bit = 4; Base = '62'; Value = '0' }
+            )
+        }
 
         # ---- Notifications (written only after the user changed them) ----
         @{

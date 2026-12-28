@@ -7,7 +7,7 @@
                    "tasks":  31,
                    "apps":  66,
                    "appsRemovedByDefault":  64,
-                   "settings":  220
+                   "settings":  222
                },
     "tweaks":  [
                    {
@@ -5109,6 +5109,32 @@
                          "group":  "Mouse \u0026 keyboard",
                          "short":  "Pressing Shift five times opens Sticky Keys. Turn it off if it interrupts games.",
                          "description":  "Changes only the keyboard shortcut. Sticky Keys itself stays available in Windows accessibility settings.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|filterKeysShortcut",
+                         "title":  "Filter Keys shortcut",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "Holding the right Shift key for 8 seconds opens Filter Keys. Turn it off if it interrupts games.",
+                         "description":  "Changes only the keyboard shortcut. Filter Keys itself can still be turned on under Accessibility.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|toggleKeysShortcut",
+                         "title":  "Toggle Keys shortcut",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "Holding Num Lock for 5 seconds opens Toggle Keys. Turn it off if it interrupts games.",
+                         "description":  "Changes only the keyboard shortcut. Toggle Keys itself can still be turned on under Accessibility.",
                          "kind":  "Toggle",
                          "default":  "Off",
                          "choices":  [

@@ -6,7 +6,7 @@ import { WifiTab } from "./pages/network";
 import { useStore } from "./store";
 import type { WinUpdateStatus } from "./types";
 import { Icon, updateState } from "./ui";
-import { UpdateButton } from "./update";
+import { UpdateButton, updateTitle } from "./update";
 
 type Phase = "check" | "offline" | "app" | "windows";
 
@@ -151,7 +151,7 @@ export function GetReady({ onDone, onLater, afterUpdate = false }: { onDone: () 
         <span className="done-mark">
           <Icon name="download" size={26} />
         </span>
-        <h1>Version {update?.latest} is out</h1>
+        <h1>{updateTitle(update, state.version)}</h1>
         <p className="setup-lead">Update Raspberry X Manager first. It closes, opens again and the setup goes on.</p>
         <div className="center-actions">
           <UpdateButton large />

@@ -194,6 +194,31 @@ export function AddressCard() {
   );
 }
 
+/** Only wired cards with this driver setting. On other PCs there is no card at all. */
+export function CardPowerCard() {
+  const { data, act, busy } = usePart("eee", 5000);
+  const [ask, setAsk] = useState<{ id: string; on: boolean } | null>(null);
+  if (!data?.list.length) return null;
+  const change = ({ id, on }: { id: string; on: boolean }) => {
+    setAsk(null);
+    void act("set", { id, on }, `Power saving of the network card is ${on ? "on" : "off"}.`);
+  };
+  return (
+    <Card title="Network card power saving">
+      {data.list.map((c) => (
+        <Row key={c.id} title={data.list.length > 1 ? `${c.id}: power saving` : "Network card power saving"} text="Turn this off if your wired internet drops for a moment.">
+          <Toggle label={`Power saving of ${c.id}`} checked={c.on} disabled={busy !== ""} onChange={(on) => setAsk({ id: c.id, on })} />
+        </Row>
+      ))}
+      {ask && (
+        <Confirm title={`Turn ${ask.on ? "on" : "off"} power saving?`} action={ask.on ? "Turn on" : "Turn off"} onNo={() => setAsk(null)} onYes={() => change(ask)}>
+          The internet drops for a few seconds, because Windows restarts the network card. Do not do this during a game or a download.
+        </Confirm>
+      )}
+    </Card>
+  );
+}
+
 const VPN_KINDS = [{ value: "Automatic", label: "Automatic" }, { value: "Ikev2", label: "IKEv2" }, { value: "L2tp", label: "L2TP" }, { value: "Sstp", label: "SSTP" }];
 
 export function VpnCard() {

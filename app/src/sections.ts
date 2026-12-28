@@ -63,7 +63,7 @@ export const PAGES = [
     tabs: [
       { id: "wifi", label: "Wi-Fi", group: "Wi-Fi", find: ["Turn off Wi-Fi", "Wireless", "Wi-Fi password"] },
       { id: "bluetooth", label: "Bluetooth", group: "Bluetooth", find: ["Turn off Bluetooth", "Pair a device", "Controller", "Headphones"] },
-      { id: "connection", label: "Connection", group: "Network", find: ["IP address", "Own IP address", "Ethernet", "DNS", "VPN", "Hotspot", "Proxy", "Airplane mode"] },
+      { id: "connection", label: "Connection", group: "Network", find: ["IP address", "Own IP address", "Ethernet", "DNS", "VPN", "Hotspot", "Proxy", "Airplane mode", "Network card power saving", "Energy Efficient Ethernet"] },
     ],
   },
   {

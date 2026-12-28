@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › Windows settings in the app
 
-Raspberry X Manager has 220 switches and lists for Windows. **Default** is the value of Raspberry X. **Apply** on the Profiles page goes back to it.
+Raspberry X Manager has 222 switches and lists for Windows. **Default** is the value of Raspberry X. **Apply** on the Profiles page goes back to it.
 
 A ⚠️ means the setting can make the PC less safe or turn off something important. The app asks before you change it.
 
@@ -142,6 +142,8 @@ Pointer, scrolling and typing.
 | **Scroll speed** | Lines moved with each step of the mouse wheel. | 3 lines |
 | **Key repeat delay** | How long you hold a key before it repeats. | Short |
 | **Sticky Keys shortcut** | Pressing Shift five times opens Sticky Keys. Turn it off if it interrupts games. | Off |
+| **Filter Keys shortcut** | Holding the right Shift key for 8 seconds opens Filter Keys. Turn it off if it interrupts games. | Off |
+| **Toggle Keys shortcut** | Holding Num Lock for 5 seconds opens Toggle Keys. Turn it off if it interrupts games. | Off |
 | **Key repeat speed** | How fast a held key repeats. | Fast |
 | **Num Lock at sign-in** | Turn Num Lock on when you sign in. | Off |
 | **Double-click speed** | How much time you have for the second click. | Normal |

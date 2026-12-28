@@ -10,7 +10,7 @@ use std::time::Duration;
 static RUNNING: AtomicBool = AtomicBool::new(false);
 /// `--preview-update`: 0 = off, 1 = a new version is out, 2 = it is installed, 3 = its tweaks are applied.
 pub static PREVIEW: AtomicU8 = AtomicU8::new(0);
-pub const PREVIEW_VERSION: &str = "1.1.0";
+pub const PREVIEW_VERSION: &str = "1.0.0";
 /// The file of every release. The same name each time, so an update can replace the file of the user.
 const ASSET: &str = "RaspberryX-Manager.exe";
 

@@ -44,6 +44,8 @@ use std::os::windows::process::CommandExt;
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 const VERSION: &str = "1.0.0";
+/// Holds the number of this build and the list for "What's new". Every file for the release needs a higher number.
+const NEWS: &str = include_str!("../../src/news.json");
 /// The official download page of the Windows 11 ISO.
 const YOUTUBE_URL: &str = "https://www.youtube.com/results?search_query=how+to+change+bios+settings";
 const WINDOWS_URL: &str = "https://www.microsoft.com/en-us/software-download/windows11";
@@ -83,6 +85,11 @@ static HARDWARE: Mutex<Option<Value>> = Mutex::new(None);
 static PLANS: Mutex<Option<HashMap<String, Value>>> = Mutex::new(None);
 // Windows options are applied one after the other, in the order of the clicks.
 static OPTIONS_LOCK: Mutex<()> = Mutex::new(());
+
+/// The number of this build. It finds an update when the version stays the same.
+fn build_number() -> u64 {
+    serde_json::from_str::<Value>(NEWS).ok().and_then(|n| n["build"].as_u64()).unwrap_or(0)
+}
 
 /// After the simulated update of `--preview-update` the app shows the new version.
 fn shown_version() -> &'static str {
@@ -527,7 +534,7 @@ fn app_updated(root: &Path) -> bool {
     if preview_mode() {
         return selfupdate::PREVIEW.load(Ordering::Relaxed) == 2;
     }
-    rx_os() && read_json(&root.join("Config").join("setup.json")).is_some_and(|s| s["profile"].is_string() && s["version"] != json!(VERSION))
+    rx_os() && read_json(&root.join("Config").join("setup.json")).is_some_and(|s| s["profile"].is_string() && (s["version"] != json!(VERSION) || s["build"] != json!(build_number())))
 }
 
 /// Everything the first screen needs. Runs no PowerShell, so the window can open at once.
@@ -938,6 +945,7 @@ fn apply_profile_blocking(
         "profile": profile,
         "tweaks": selfupdate::tweaks_id(root),
         "version": VERSION,
+        "build": build_number(),
         "appliedAt": result.get("Timestamp").cloned().unwrap_or(Value::Null),
         "powerPlan": result.get("PowerPlan").cloned().unwrap_or(Value::Null),
         "removeEdge": remove_edge,
@@ -1036,6 +1044,7 @@ async fn finish_app_update() -> Result<Value, String> {
         let file = root.join("Config").join("setup.json");
         if let Some(mut setup) = read_json(&file) {
             setup["version"] = json!(VERSION);
+            setup["build"] = json!(build_number());
             let _ = write_json(&file, &setup);
         }
         ok()
@@ -1651,6 +1660,15 @@ fn parse_version(text: &str) -> Option<(u32, u32, u32)> {
     Some((major, minor, patch))
 }
 
+/// A higher version, or the same version with a higher build. The text of the release names its build: `<!-- rx-build: 2 -->`.
+/// Without it, only the version counts.
+fn is_newer(latest: &str, build: u64) -> bool {
+    match (parse_version(latest), parse_version(VERSION)) {
+        (Some(l), Some(c)) => l > c || (l == c && build > build_number()),
+        _ => false,
+    }
+}
+
 fn check_update_blocking(root: &Path, force: bool) -> Result<Value, String> {
     let (repo, enabled) = update_settings(root);
     let url = release_url(&repo);
@@ -1686,7 +1704,7 @@ fn check_update_blocking(root: &Path, force: bool) -> Result<Value, String> {
     }
     let api = format!("https://api.github.com/repos/{}/releases/latest", repo);
     let script = format!(
-        "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; try {{ $r = Invoke-RestMethod -Uri {} -Headers @{{ 'User-Agent' = 'RaspberryX'; 'Accept' = 'application/vnd.github+json' }} -TimeoutSec 10; [pscustomobject]@{{ tag_name = [string]$r.tag_name; draft = [bool]$r.draft; prerelease = [bool]$r.prerelease }} | ConvertTo-Json -Compress }} catch {{ Write-Output ('ERR:' + $_.Exception.Message); if ($_.Exception.Response) {{ exit 2 }}; exit 1 }}",
+        "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; try {{ $r = Invoke-RestMethod -Uri {} -Headers @{{ 'User-Agent' = 'RaspberryX'; 'Accept' = 'application/vnd.github+json' }} -TimeoutSec 10; $b = 0; if ([string]$r.body -match '<!--\\s*rx-build:\\s*(\\d{{1,9}})\\s*-->') {{ $b = [int]$Matches[1] }}; [pscustomobject]@{{ build = $b; tag_name = [string]$r.tag_name; draft = [bool]$r.draft; prerelease = [bool]$r.prerelease }} | ConvertTo-Json -Compress }} catch {{ Write-Output ('ERR:' + $_.Exception.Message); if ($_.Exception.Response) {{ exit 2 }}; exit 1 }}",
         ps_quote(&api)
     );
     let args: Vec<String> = vec![
@@ -1706,10 +1724,7 @@ fn check_update_blocking(root: &Path, force: bool) -> Result<Value, String> {
                 let latest = tag.trim_start_matches(['v', 'V']).to_string();
                 let newer = !draft
                     && !prerelease
-                    && match (parse_version(&latest), parse_version(VERSION)) {
-                        (Some(l), Some(c)) => l > c,
-                        _ => false,
-                    };
+                    && is_newer(&latest, release["build"].as_u64().unwrap_or(0));
                 json!({
                     "ok": true,
                     "current": VERSION,
@@ -2050,6 +2065,10 @@ fn self_test_inner(root: &Path) -> Result<String, String> {
     {
         return Err("Preview profile preview did not return the High plan".into());
     }
+    let now = build_number();
+    if now == 0 || is_newer(VERSION, now) || is_newer(VERSION, 0) || !is_newer(VERSION, now + 1) || !is_newer("99.0.0", 0) || is_newer("0.9.0", now + 1) || is_newer("x", now + 1) {
+        return Err("The app does not find newer builds correctly".into());
+    }
     let updates_off = updates_off?;
     if updates_off.get("updateAvailable").and_then(|v| v.as_bool()) != Some(false)
         || !updates_off.get("url").and_then(|v| v.as_str()).unwrap_or("").ends_with("/releases/latest")
@@ -2374,6 +2393,11 @@ pub fn settings_app() {
 
     let in_setup = setuplock::unfinished() || setuplock::comes_back();
     if in_setup && !launch::only_setup() {
+        return;
+    }
+    // The setup takes this lock too, so a second start after it finds the window. It has its own rules above.
+    let only = launch::only_window();
+    if !in_setup && !only {
         return;
     }
     std::panic::set_hook(Box::new(move |info| {

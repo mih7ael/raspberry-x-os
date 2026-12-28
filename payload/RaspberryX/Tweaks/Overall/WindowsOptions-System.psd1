@@ -93,10 +93,10 @@
             OnText      = 'The lock keys play a sound.'
             OffText     = 'The lock keys are silent.'
             On          = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\ToggleKeys'; Name = 'Flags'; Type = 'String'; Value = '63' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\ToggleKeys'; Name = 'Flags'; Type = 'String'; Bit = 1; Base = '62'; Value = '1' }
             )
             Off         = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\ToggleKeys'; Name = 'Flags'; Type = 'String'; Value = '62' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\ToggleKeys'; Name = 'Flags'; Type = 'String'; Bit = 1; Base = '62'; Value = '0' }
             )
         }
         @{
@@ -113,10 +113,10 @@
             OnText      = 'Short key presses are ignored.'
             OffText     = 'Every key press counts.'
             On          = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\Keyboard Response'; Name = 'Flags'; Type = 'String'; Value = '127' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\Keyboard Response'; Name = 'Flags'; Type = 'String'; Bit = 1; Base = '126'; Value = '1' }
             )
             Off         = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\Keyboard Response'; Name = 'Flags'; Type = 'String'; Value = '126' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\Keyboard Response'; Name = 'Flags'; Type = 'String'; Bit = 1; Base = '126'; Value = '0' }
             )
         }
         @{
