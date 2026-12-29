@@ -12,7 +12,7 @@ import { DefenderBack, ProtectionReminder } from "../security";
 import { buildDate, HAS_NEWS, NewsModal, UpdateButton, updateTitle } from "../update";
 import { BiosTab } from "./bios";
 import { BluetoothTab, ConnectionTab, WifiTab } from "./network";
-import { AccentCard, AddressCard, CardPowerCard, CleanCard, FontsCard, HotspotCard, LanguageCards, LicenseCard, LockScreenCard, MixerCard, PointerCard, ProxyCard, RepairCard, ScaleCard, ScanCard, ToolsCard, TouchpadCard, VpnCard } from "./parts";
+import { AccentCard, AccountCard, AddressCard, CardPowerCard, CleanCard, CompactCard, FontsCard, HotspotCard, LanguageCards, LicenseCard, LockScreenCard, MixerCard, PointerCard, ProxyCard, RepairCard, ScaleCard, ScanCard, SpatialCard, ToolsCard, TouchpadCard, UndoCard, VpnCard } from "./parts";
 import { DisplayCard, DrivesCard, PcCards, PowerCards, SoundCard, TimeZoneCard } from "./system";
 import { WindowsLinks } from "./windows";
 
@@ -71,12 +71,12 @@ export function SystemPage({ tab }: { tab: string }) {
   return (
     <>
       {tab === "display" && <><DisplayCard /><ScaleCard /></>}
-      {tab === "sound" && <><SoundCard /><MixerCard /></>}
+      {tab === "sound" && <><SoundCard /><SpatialCard /><MixerCard /></>}
       {tab === "power" && <PowerCards />}
       {tab === "region" && <><TimeZoneCard /><LanguageCards /></>}
       {tab === "accessibility" && <ToolsCard />}
-      {tab === "storage" && <><DrivesCard /><CleanCard /></>}
-      {tab === "pc" && <PcCards />}
+      {tab === "storage" && <><DrivesCard /><CleanCard /><CompactCard /></>}
+      {tab === "pc" && <><PcCards /><AccountCard /><UndoCard /></>}
       {tab === "bios" && <BiosTab />}
       {group && <OptionCard key={tab} group={group} title={{ sound: "More", power: "Start and shutdown", region: "Formats", storage: "Automatic", pc: "Advanced" }[tab]} />}
       {tab === "display" && <WindowsLinks pages={["nightlight", "display", "videoplayback"]} />}
@@ -84,7 +84,7 @@ export function SystemPage({ tab }: { tab: string }) {
       {tab === "region" && <WindowsLinks pages={["regionformatting"]} />}
       {tab === "accessibility" && <WindowsLinks pages={["easeofaccess-highcontrast", "easeofaccess-closedcaptioning"]} />}
       {tab === "input" && <><PointerCard />{laptop && <TouchpadCard />}<WindowsLinks pages={["pen"]} /></>}
-      {tab === "pc" && <><LicenseCard /><RepairCard /><WindowsLinks pages={["yourinfo", "signinoptions", "otherusers", "printers", "camera", "remotedesktop"]} /></>}
+      {tab === "pc" && <><LicenseCard /><RepairCard /><WindowsLinks pages={["yourinfo", "signinoptions", "otherusers", "printers", "camera"]} /></>}
     </>
   );
 }

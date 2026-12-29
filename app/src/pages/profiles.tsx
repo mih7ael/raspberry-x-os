@@ -73,7 +73,7 @@ function ProfileDetails({ profile, onClose }: { profile: ProfileKey; onClose: ()
       {items && (
         <div>
           {LISTS.map(({ kind, title, text }) => {
-            const list = items[kind].filter((i) => !off.has(i.key.toLowerCase()) && !i.key.includes("|HwSchMode|") && i.key !== "svc|SysMain");
+            const list = items[kind].filter((i) => !i.keys.some((k) => off.has(k.toLowerCase())) && !i.key.includes("|HwSchMode|") && i.key !== "svc|SysMain");
             return (
               <Explain key={kind} title={`${title} (${list.length + (kind === "apps" && removeEdge ? 1 : 0)})`} sub={text}>
                 {kind === "apps" && removeEdge && (

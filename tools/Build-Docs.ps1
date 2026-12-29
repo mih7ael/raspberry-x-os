@@ -30,7 +30,7 @@ function Get-TweakRows($Entries) {
 $safe = @($base.Registry | Where-Object { -not $_.Level })
 $feature = @($base.Registry | Where-Object { $_.Level })
 $page = @('# Windows tweaks', '', '[Documentation](../README.md) › Windows tweaks', '',
-    "Every profile sets these $($base.Registry.Count) registry values and runs $($base.CommandsToRun.Count) commands. You can turn off each one under **Tweaks** before you apply.", '',
+    "Every profile sets these $($base.Registry.Count) registry values and runs $($base.CommandsToRun.Count) commands. You can turn off each one under **Tweaks** before you apply. A value that exists for all users and for your account has one switch there.", '',
     "- [Safe](#safe): $($safe.Count) values. You lose nothing you would notice.",
     "- [Feature off](#feature-off): $($feature.Count) values. Also safe, but each one turns off something you may use.",
     '- [Commands](#commands)', '', '## Safe', '')

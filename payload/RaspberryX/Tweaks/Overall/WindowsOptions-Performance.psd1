@@ -10,7 +10,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'Windows keeps apps you use often ready in memory (SysMain).'
             Description = 'SysMain fills free memory with your apps, so they open faster, and it compresses memory when it runs low. Games get the memory back at once. Off uses the drive less, but apps open slower the first time.'
             OnText      = 'Apps you use often open faster.'
@@ -29,7 +28,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'restart'
             Short       = 'Finds files fast. Runs in the background.'
             Description = 'The Windows Search service keeps a list of your files. It starts about two minutes after Windows. Without it there is one background program less, but searching files takes much longer and Start finds only apps and settings. Raspberry X turns it off.'
             OnText      = 'Files are found at once.'
@@ -68,7 +66,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'restart'
             Short       = 'Services that look for problems in Windows.'
             Description = 'Turns off the diagnostic services DPS, WdiServiceHost and WdiSystemHost. The troubleshooters of Windows then find nothing, and the data usage in Settings stays empty.'
             OnText      = 'Troubleshooters work.'
@@ -91,7 +88,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'restart'
             Short       = 'Counts how much internet every app uses.'
             Description = 'The Data Usage service (DusmSvc) also handles data limits and metered connections. Off is fine on a normal connection without a limit.'
             OnText      = 'Windows shows the data usage of every app.'

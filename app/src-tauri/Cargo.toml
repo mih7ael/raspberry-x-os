@@ -37,7 +37,7 @@ serde_json = "1.0.157"
 tauri-plugin-dialog = "2"
 winreg = "0.56.0"
 windows-sys = { version = "0.61.2", features = [
-  "Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Display", "Win32_Devices_Properties", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_NetworkManagement_IpHelper",
+  "Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Display", "Win32_Devices_Properties", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_NetworkManagement_IpHelper",
   "Win32_NetworkManagement_Ndis", "Win32_NetworkManagement_WiFi", "Win32_Networking_WinInet", "Win32_Networking_WinSock", "Win32_Security", "Win32_Security_Authorization",
   "Win32_Security_ExtensibleAuthenticationProtocol", "Win32_Storage_FileSystem", "Win32_System_DataExchange", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Power", "Win32_System_Registry", "Win32_System_RemoteDesktop", "Win32_System_Shutdown", "Win32_System_StationsAndDesktops",
   "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse",
@@ -47,7 +47,7 @@ windows-sys = { version = "0.61.2", features = [
 png = "0.18"
 windows-core = "0.62.2"
 windows = { version = "0.62.2", features = [
-  "ApplicationModel", "Devices_Bluetooth", "Devices_Enumeration", "Devices_Radios", "Foundation", "Foundation_Collections", "Management_Deployment", "Management_Update", "Media_Control", "Networking_Connectivity", "Networking_NetworkOperators", "Storage", "Storage_Streams", "System_UserProfile", "UI_Notifications", "UI_Notifications_Management",
+  "ApplicationModel", "Devices_Bluetooth", "Devices_Enumeration", "Devices_Radios", "Foundation", "Foundation_Collections", "Management_Deployment", "Management_Update", "Media_Audio", "Media_Control", "Media_Devices", "Networking_Connectivity", "Networking_NetworkOperators", "Storage", "Storage_Streams", "System_UserProfile", "UI_Notifications", "UI_Notifications_Management",
   "Win32_Devices_FunctionDiscovery", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints",
   "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_UpdateAgent", "Win32_System_Variant",
   "Win32_Storage_EnhancedStorage", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem",

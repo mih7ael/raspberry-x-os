@@ -111,7 +111,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'signout'
             Short       = 'Animate windows when they open, close and minimize. Off feels faster.'
             Description = 'Controls the visual effects setting and window minimize/maximize animations. The safe baseline selects Best performance and turns animations off, so windows and menus open without delay. Turn this on for the smoother Best appearance look. Games are not affected while they are fullscreen.'
             OnText      = 'Window animations and visual effects are on.'
@@ -132,7 +131,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'signout'
             Short       = 'Soft edges on letters. Off shows hard edges.'
             Description = 'Controls Smooth edges of screen fonts in the performance options of Windows. Off is part of the full performance look: Windows draws letters without soft edges, so small text looks sharper but jagged. Turn it on when text is hard to read. Programs show the change after they are opened again.'
             OnText      = 'Letters have soft edges (ClearType).'
@@ -837,16 +835,15 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'signout'
             Short       = 'Pressing Shift five times opens Sticky Keys. Turn it off if it interrupts games.'
             Description = 'Changes only the keyboard shortcut. Sticky Keys itself stays available in Windows accessibility settings.'
             OnText      = 'Shift five times opens Sticky Keys.'
             OffText     = 'Shift five times does nothing.'
             On          = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\StickyKeys'; Name = 'Flags'; Type = 'String'; Value = '510' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\StickyKeys'; Name = 'Flags'; Type = 'String'; Bit = 4; Base = '510'; Value = '1' }
             )
             Off         = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\StickyKeys'; Name = 'Flags'; Type = 'String'; Value = '506' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\StickyKeys'; Name = 'Flags'; Type = 'String'; Bit = 4; Base = '510'; Value = '0' }
             )
         }
         @{
@@ -856,7 +853,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'signout'
             Short       = 'Holding the right Shift key for 8 seconds opens Filter Keys. Turn it off if it interrupts games.'
             Description = 'Changes only the keyboard shortcut. Filter Keys itself can still be turned on under Accessibility.'
             OnText      = 'Holding right Shift opens Filter Keys.'
@@ -875,7 +871,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'signout'
             Short       = 'Holding Num Lock for 5 seconds opens Toggle Keys. Turn it off if it interrupts games.'
             Description = 'Changes only the keyboard shortcut. Toggle Keys itself can still be turned on under Accessibility.'
             OnText      = 'Holding Num Lock opens Toggle Keys.'

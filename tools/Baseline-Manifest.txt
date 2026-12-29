@@ -239,3 +239,12 @@ HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentSt
 HKCU|Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\downloadsFolder|Value|String|Deny|
 HKLM|SYSTEM\CurrentControlSet\Control\WMI\Autologger\Diagtrack-Listener|Start|DWord|0|
 HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableFirstLogonAnimation|DWord|0|
+HKLM|SYSTEM\CurrentControlSet\Control\PriorityControl|Win32PrioritySeparation|DWord|38|
+HKCU|Software\Microsoft\Windows\CurrentVersion\Explorer|MultipleInvokePromptMinimum|DWord|100|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Orchestrator\UScheduler\DevHomeUpdate|workCompleted|DWord|1|
+HKLM|SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Orchestrator\UScheduler\OutlookUpdate|workCompleted|DWord|1|
+HKLM|SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\DevHomeUpdate|workCompleted|DWord|1|
+HKLM|SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\OutlookUpdate|workCompleted|DWord|1|
+HKLM|SYSTEM\CurrentControlSet\Control\WMI\Autologger\SQMLogger|Start|DWord|0|
+HKLM|SYSTEM\CurrentControlSet\Control\WMI\Autologger\SetupPlatformTel|Start|DWord|0|
+HKLM|SOFTWARE\Policies\Microsoft\WindowsInkWorkspace|AllowSuggestedAppsInWindowsInkWorkspace|DWord|0|

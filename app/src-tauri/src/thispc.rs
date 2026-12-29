@@ -88,7 +88,7 @@ fn options_for(choices: &Value, catalog: &Value) -> Value {
 }
 
 /// Windows makes at most one restore point in 24 hours. One from today is good enough: no tweak ran since then.
-fn restore_point() -> Result<(), String> {
+pub fn restore_point() -> Result<(), String> {
     let script = "$ErrorActionPreference='Stop'; try { Enable-ComputerRestore -Drive 'C:\\'; Checkpoint-Computer -Description 'Before Raspberry X' -RestorePointType MODIFY_SETTINGS -WarningAction SilentlyContinue; $last=Get-ComputerRestorePoint | Sort-Object SequenceNumber | Select-Object -Last 1; if (-not $last -or [Management.ManagementDateTimeConverter]::ToDateTime($last.CreationTime) -lt (Get-Date).AddHours(-25)) { throw 'Windows did not save it.' } } catch { Write-Output $_.Exception.Message; exit 1 }";
     let (code, out) = powershell(script);
     if code == 0 { Ok(()) } else { Err(format!("The restore point could not be made. {} Turn off \"Create a restore point\" to continue without it.", tail(&out, 200))) }

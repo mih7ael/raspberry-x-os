@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) › Windows settings in the app
 
-Raspberry X Manager has 222 switches and lists for Windows. **Default** is the value of Raspberry X. **Apply** on the Profiles page goes back to it.
+Raspberry X Manager has 273 switches and lists for Windows. **Default** is the value of Raspberry X. **Apply** on the Profiles page goes back to it.
 
 A ⚠️ means the setting can make the PC less safe or turn off something important. The app asks before you change it.
 
@@ -81,6 +81,9 @@ Taskbar buttons, clock, search and the Start menu.
 | **End task on right-click** | Close a frozen app by right-clicking its taskbar button. | On |
 | **Start menu layout** | Give more room to pinned apps or to recommendations. | Default |
 | **Remember opened apps** | Let Start remember which apps you open most. | Off |
+| **Touch keyboard button** | A button next to the clock that opens a keyboard on the screen. | Off |
+| **Show all pinned apps** | Start shows every pinned app at once. | Off |
+| **Sleep in the power menu** | The Sleep entry of the power button in Start. | On |
 | **Badges on apps** | Show the number of unread messages on taskbar buttons. | Off |
 | **Flashing apps** | Apps flash in the taskbar when they need you. | On |
 | **Show desktop corner** | Click the far corner of the taskbar to show the desktop. | On |
@@ -109,6 +112,13 @@ How files and folders are shown.
 | **Recent files in Home** | Show files you opened recently in File Explorer Home. | Off |
 | **Frequent folders in Home** | Show folders you use often in File Explorer Home. | Off |
 | **Full path in the title bar** | Show the whole folder path in the File Explorer title bar. | Off |
+| **Pop-up descriptions** | A small text when the mouse rests on a file or folder. | On |
+| **Folder size in descriptions** | Counts how big a folder is when the mouse rests on it. | On |
+| **Network in the side list** | Other PCs and shared folders in your network. | On |
+| **Libraries in the side list** | Collections of folders, known from Windows 7. | Off |
+| **Compressed files in color** | Compressed files get blue names and encrypted files green ones. | Off |
+| **Remember preview pictures** | Windows saves the small preview pictures of your files. | On |
+| **Simple sharing window** | The easy window when you share a folder. | On |
 | **Protected system files** | Show files that Windows hides to protect them. Do not delete them. | Off |
 | **All folders in the side list** | Show every folder in the navigation pane. | Off |
 | **Side list follows the open folder** | Open the tree on the left up to the current folder. | Off |
@@ -144,6 +154,14 @@ Pointer, scrolling and typing.
 | **Sticky Keys shortcut** | Pressing Shift five times opens Sticky Keys. Turn it off if it interrupts games. | Off |
 | **Filter Keys shortcut** | Holding the right Shift key for 8 seconds opens Filter Keys. Turn it off if it interrupts games. | Off |
 | **Toggle Keys shortcut** | Holding Num Lock for 5 seconds opens Toggle Keys. Turn it off if it interrupts games. | Off |
+| **Text cursor blinking** | How fast the line blinks where you type. | Normal |
+| **ClickLock** | Hold the mouse button for a moment to mark or drag without holding it. | Off |
+| **Scroll windows in the background** | The wheel scrolls the window under the mouse, also when another one is active. | On |
+| **React faster to the mouse** | Descriptions and previews open almost at once. | Off |
+| **Suggestions in more languages** | Text suggestions use every language you type in. | Off |
+| **Touch keyboard sounds** | A click for every key of the keyboard on the screen. | On |
+| **Touch keyboard capital letters** | The keyboard on the screen starts sentences with a capital letter. | On |
+| **Wait longer for mouse and keyboard tools** | Gives tools such as AutoHotkey 1 second to answer. | Off |
 | **Key repeat speed** | How fast a held key repeats. | Fast |
 | **Num Lock at sign-in** | Turn Num Lock on when you sign in. | Off |
 | **Double-click speed** | How much time you have for the second click. | Normal |
@@ -194,6 +212,7 @@ Clock format and the first day of the week.
 | **Clock format** | Use a 24-hour or 12-hour clock. | 24-hour |
 | **First day of the week** | The first column in calendars. | Monday |
 | **Clock for Linux next to Windows** | Stops the wrong time when you use Linux and Windows. | Off |
+| **Time server** | Where Windows gets the exact time from. | Microsoft |
 | **Set the time automatically** | Get the exact time from the internet. | On |
 | **Date format** | How dates are written. | 31.12.2026 |
 
@@ -219,6 +238,10 @@ Text size, scrollbars and keyboard help.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
+| **Lock Sticky Keys** | Pressing Shift, Ctrl or Alt twice keeps the key down. | On |
+| **Show sounds on the screen** | A flash when Windows plays a warning sound. | Off |
+| **High contrast shortcut** | Left Alt + left Shift + Print Screen turns high contrast on. | On |
+| **Narrator shortcut** | Windows + Ctrl + Enter starts the voice that reads the screen. | On |
 | **Text size** | Bigger text in Windows and apps, without changing the resolution. | 100% |
 | **Always show scrollbars** | Keep scrollbars visible in Windows apps. | Off |
 | **Text cursor width** | Make the blinking text cursor easier to see. | Normal |
@@ -267,6 +290,11 @@ How Windows shuts down and starts.
 | **Blur on the sign-in screen** | Off shows the picture sharp. | Off |
 | **Details while starting** | Show what Windows does at start and shutdown. | Off |
 | **Internet during sleep** | Off can save battery on laptops that sleep badly. | On |
+| **Turn on battery saver** | The battery level that turns battery saver on by itself. | Windows default |
+| **Hybrid sleep** | Sleep also saves your open work on the drive. | Off |
+| **Brightness follows the picture** | The screen gets darker with dark pictures to save battery. | On battery |
+| **Close apps without asking** ⚠️ | Shutting down closes every app at once. | Off |
+| **Wait less for services** ⚠️ | Windows gives its services 2 seconds to stop and not 5. | Off |
 | **Lock screen** | The picture before you sign in. | On |
 | **Fast startup** | Start faster after a shutdown. Needs hibernation, which the profiles turn off on desktop PCs. | On |
 
@@ -276,6 +304,7 @@ Startup sound and call volume.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
+| **List devices that are turned off** | Shows turned off devices in the old Sound window. | On |
 | **Old warning beep** | The beep that old programs and the console make. | On |
 | **Mono sound** | Plays the same sound on both sides. | Off |
 | **Windows startup sound** | Play a sound when Windows starts. | Off |
@@ -307,6 +336,9 @@ What this PC sends and shares.
 | **Malware removal reports** | The monthly malware removal tool reports what it finds. | Off |
 | **NVIDIA reports** | What the NVIDIA driver sends to NVIDIA. | Off |
 | **Nearby sharing** | Send files to PCs near you. | Off |
+| **Remote Desktop** ⚠️ | Use this PC from another PC. | Off |
+| **Old Media Player goes online** | The old player looks for covers and song names on the internet. | On |
+| **Microsoft accounts** ⚠️ | You can add a Microsoft account to Windows. | On |
 
 ## Protection
 
@@ -318,6 +350,13 @@ Defender and other protection of Windows.
 | **Virtualization security** ⚠️ | Keeps important parts of Windows apart from everything else. | On |
 | **Windows Firewall** ⚠️ | Blocks connections from outside that you did not ask for. | On |
 | **Dark screen when an app asks for rights** ⚠️ | No other program can click Yes for you. | On |
+| **Block dangerous websites everywhere** | Microsoft Defender stops every program from opening known dangerous addresses. | Off |
+| **Protect my folders from ransomware** ⚠️ | Only known programs may change your documents and pictures. | Off |
+| **Processor use of virus checks** | How much of the processor a planned virus check may use. | Windows default |
+| **Virus checks give way to other apps** | Planned virus checks run with low priority. | Off |
+| **Firewall messages** | Windows asks when a new program wants to accept connections. | On |
+| **Block all incoming connections** ⚠️ | The firewall also blocks the programs you allowed. | Off |
+| **Health page in Windows Security** | The page "Device performance and health". | On |
 | **Microsoft Defender** ⚠️ | Checks files and programs for viruses while you use the PC. | On |
 | **Send suspicious files to Microsoft** ⚠️ | Defender sends unknown files to check them. | On |
 | **SmartScreen** ⚠️ | Warns before unknown downloads open. | On |
@@ -346,6 +385,12 @@ What runs in the background and what apps may use.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
+| **Sleep reports** | Windows writes down what used power during sleep. | On |
+| **Store apps in the background** | Apps from the Store may work while they are closed. | On |
+| **Slow down background apps** | Windows gives apps in the background less power. | Off |
+| **Pause desktop apps during sleep** ⚠️ | A driver that stops programs while a laptop sleeps. | On |
+| **Windows Insider service** | Needed only for test versions of Windows. | On |
+| **Diagnostics Hub service** | Collects data for programmers who use Visual Studio. | On |
 | **Load apps in advance** | Windows keeps apps you use often ready in memory (SysMain). | On |
 | **Search index** | Finds files fast. Runs in the background. | Off |
 | **Precise timer for all programs** | For tools that ask Windows for a more exact timer. | Off |
@@ -394,6 +439,11 @@ Other devices, shared folders and addresses.
 | **NetBIOS** | Very old way to find PCs by name. | On |
 | **Local names without a server** | Finds PCs by name when the router does not know them (LLMNR). | On |
 | **IPv6** ⚠️ | The newer kind of internet addresses. | On |
+| **Ask about new networks** | The question if other devices may find this PC. | On |
+| **Share the Public folder** ⚠️ | Everyone in your network can open and change C:\Users\Public. | Off |
+| **Password for shared folders** ⚠️ | Other devices need a name and a password of this PC. | On |
+| **Slow down shared folders** | Windows limits file copies over slow connections. | On |
+| **Network drives in admin apps** ⚠️ | Apps with administrator rights see your network drives too. | Off |
 
 ## Advanced
 
@@ -414,3 +464,4 @@ For users who know what they change.
 | **Save details of a crash** | A file that helps to find out why Windows crashed. | On |
 | **Printing** | Print and add printers. | Off |
 | **Developer mode** | Install apps that are not signed for the Store, for testing. | Off |
+| **Uninstall programs in Safe Mode** | The Windows Installer also works in Safe Mode. | Off |

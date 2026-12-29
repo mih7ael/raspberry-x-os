@@ -29,7 +29,7 @@ const system: SystemData = {
   display: { displays: [{ device: "d1", name: "Raspberry X Monitor", primary: true, width: 2560, height: 1440, hz: 165, modes }] },
   sound: { output: { name: "Headphones", volume: 60, muted: false }, input: { name: "Microphone", volume: 85, muted: false }, outputs: [{ id: "o1", name: "Headphones", active: true }, { id: "o2", name: "Speakers with a very long name (High Definition Audio Device)", active: false }], inputs: [{ id: "i1", name: "Microphone", active: true }] },
   bios: { board: "Raspberry X Board", version: "F19", date: "2024-09-02", memoryType: "DDR4", memorySpeed: 2666, memoryRated: 3200, virtualization: true },
-  power: { monitorAc: 15, monitorDc: 5, sleepAc: 0, sleepDc: 15, button: 3, lid: 1 },
+  power: { monitorAc: 15, monitorDc: 5, sleepAc: 0, sleepDc: 15, button: 3, lid: 1, sleepButton: 1, mode: 1, modeWorks: true },
   apps: { apps: ["7-Zip", "Discord", "OBS Studio", "Steam"].map((name, i) => ({ id: name, name, publisher: "Publisher", version: `1.${i}`, sizeMb: 40 * i })) },
   startup: { apps: ["Discord", "Steam"].map((name, i) => ({ id: name, name, command: `${name}.exe`, enabled: i === 0 })) },
   time: { current: "b", zones: [{ id: "a", name: "(UTC+00:00) London" }, { id: "b", name: "(UTC+01:00) Berlin, Vienna" }] },
@@ -89,6 +89,10 @@ const parts: Record<string, any> = {
   pointer: { size: 1, black: false },
   touchpad: { tap: true, reverse: true, speed: 10, sensitivity: 2 },
   tools: { magnifier: false, narrator: false },
+  account: { local: true, name: "Raspberry", login: "Raspberry" },
+  undo: { saved: true, late: false, at: "2026-12-21T12:00:00Z" },
+  compact: { on: false },
+  spatial: { available: true, on: false },
   scale: { list: [{ id: "a", scale: 100, scales: [100, 125, 150, 175, 200], hdr: false }] },
 };
 async function changePart(name: string, action: string, data: any) {
@@ -106,7 +110,7 @@ async function changePart(name: string, action: string, data: any) {
     Object.assign(target, data);
     if (action === "static" || action === "dhcp") target.dhcp = action === "dhcp";
   }
-  return { ok: true, restart: name === "removable" || name === "features" };
+  return { ok: true, restart: name === "removable" || name === "features" || action === "revert" };
 }
 
 // ?done=1&updated=app shows the steps after an update of the app, ?updated=tweaks one with new tweaks, ?changed=1 the check after a Windows update.

@@ -49,7 +49,20 @@ function New-RegistryItem($Entry, [string]$Group) {
 
 $data = [ordered]@{ version = $version; counts = $null }
 $data.tweaks = @($base.Registry | ForEach-Object { New-RegistryItem $_ $groupOf[('{0}|{1}|{2}' -f $_.Scope, $_.Path, $_.Name)] })
-# Many values exist for the whole PC and for the account. The title says which one it is.
+# Many tweaks write the same value for the whole PC and for the account. The app shows one row for them, so the data
+# has one item too: the other values are in "also". The rule is the same as registryRows in tweaks.tsx.
+$rows = [ordered]@{}
+for ($i = 0; $i -lt $data.tweaks.Count; $i++) {
+    $entry = $base.Registry[$i]
+    $id = if ($entry.Row) { $entry.Row } else { ('{0}|{1}|{2}|{3}' -f $data.tweaks[$i].title, $entry.Name, ($entry.Path -split '\\')[-1], $entry.When).ToLower() }
+    if (-not $rows.Contains($id)) { $rows[$id] = @() }
+    $rows[$id] += $data.tweaks[$i]
+}
+$data.tweaks = @($rows.Values | ForEach-Object {
+    $all = @($_ | Where-Object { $_.scope -eq 'HKLM' }) + @($_ | Where-Object { $_.scope -ne 'HKLM' })
+    $all[0].also = @($all | Select-Object -Skip 1 | ForEach-Object { [ordered]@{ scope = $_.scope; path = $_.path; name = $_.name; value = $_.value } })
+    $all[0]
+})
 foreach ($same in $data.tweaks | Group-Object { $_.title } | Where-Object { $_.Count -gt 1 }) {
     foreach ($t in $same.Group) { $t.title += $(if ($t.scope -eq 'HKLM') { ' (all users)' } else { ' (your account)' }) }
 }
@@ -127,10 +140,10 @@ function Get-Up([string]$Folder, [string]$Group) { '', ("$(if ($Group) { "[[$Fol
 
 $links = foreach ($t in $data.tweaks) {
     $value = if ([string]$t.value -eq '') { 'empty' } else { '`{0}`' -f $t.value }
-    $body = @('| | |', '| --- | --- |', "| Is it safe? | $($levels[$t.level]) |", "| Place | ``$($t.scope)\$($t.path)`` |", "| Name | ``$($t.name)`` |", "| Value | $value ($($t.type)) |", "| For | $(if ($t.only) { $t.only } else { 'Every PC' }) |")
+    $body = @('| | |', '| --- | --- |', "| Is it safe? | $($levels[$t.level]) |", "| Place | $((@($t) + @($t.also) | ForEach-Object { '`{0}\{1}`' -f $_.scope, $_.path }) -join '<br>') |", "| Name | ``$($t.name)`` |", "| Value | $value ($($t.type)) |", "| For | $(if ($t.only) { $t.only } else { 'Every PC' }) |")
     [pscustomobject]@{ Group = $t.group; Text = ''; Link = Save-Note 'Windows tweaks' $t.title ([ordered]@{ type = 'tweak'; group = $t.group; level = $t.level; id = $t.id }) ($body + (Get-Up 'Windows tweaks' $t.group)) }
 }
-Save-List 'Windows tweaks' "Every profile sets these $($data.tweaks.Count) registry values. Each one has its own switch in the app." $links
+Save-List 'Windows tweaks' "Every profile makes these $($data.tweaks.Count) changes in the registry. Each one has its own switch in the app." $links
 $links = foreach ($c in $data.commands) { [pscustomobject]@{ Group = ''; Text = ''; Link = Save-Note 'Commands' $c.title ([ordered]@{ type = 'command'; level = $c.level; id = $c.id }) (@($c.description, '', '```', $c.command, '```', '', "For: $(if ($c.only) { $c.only } else { 'Every PC' })") + (Get-Up 'Commands')) } }
 Save-List 'Commands' 'These programs of Windows run once when you apply a profile.' $links
 $links = foreach ($s in $data.services) { [pscustomobject]@{ Group = ''; Text = $s.description; Link = Save-Note 'Services' $s.title ([ordered]@{ type = 'service'; level = $s.level; id = $s.id }) (@($s.description, '', "Is it safe? $($levels[$s.level])") + (Get-Up 'Services')) } }

@@ -12,14 +12,31 @@ export type TweakKind = "registry" | "services" | "tasks" | "commands" | "apps";
 
 export interface TweakItem {
   key: string;
+  /** All values that the switch of this row turns off. */
+  keys: string[];
   title: string;
   sub: string;
   level: Level;
   detail: (off: boolean) => TweakDetail;
 }
 
-/** Permissions are all called "Value", so their folder name says more. */
-const whereOf = (r: RegTweak) => `${r.Scope === "HKLM" ? "All users" : "Your account"} · ${r.Name === "Value" ? r.Path.split("\\").pop() : r.Name}`;
+const folderOf = (r: RegTweak) => r.Path.split("\\").pop() ?? "";
+const titleOf = (r: RegTweak) => r.Note.replace(/ \((WinUtil|Microsoft|Microsoft policy)\)$/, "") || r.Name;
+
+/** Many tweaks write the same value for the whole PC and for the account. That is one row and one switch. */
+function registryRows(list: RegTweak[]): TweakItem[] {
+  const rows = new Map<string, RegTweak[]>();
+  for (const r of list) {
+    const id = r.Row || `${titleOf(r)}|${r.Name}|${folderOf(r)}|${r.When}`.toLowerCase();
+    rows.set(id, [...(rows.get(id) ?? []), r]);
+  }
+  return [...rows.values()].map((all) => {
+    const [r] = [...all].sort((a, b) => b.Scope.localeCompare(a.Scope));
+    // Permissions are all called "Value", so their folder name says more.
+    const name = r.Name === "Value" ? folderOf(r) : r.Name;
+    return { key: r.Key, keys: all.map((x) => x.Key), title: titleOf(r), sub: `${all.some((x) => x.Scope === "HKLM") ? "All users" : "Your account"} · ${name}`, level: levelOf(r.Level), detail: (o) => registryDetail(r, o, all) };
+  });
+}
 
 // Package names that do not say which app it is.
 const withLevel = (d: TweakDetail, level: Level): TweakDetail => ({ ...d, sections: [{ label: `Is it safe? ${LEVELS[level].label}`, text: LEVELS[level].text }, ...d.sections] });
@@ -29,11 +46,11 @@ export function tweakItems(plan: Plan): Record<TweakKind, TweakItem[]> {
   const sorted = (list: TweakItem[]) => list.sort((a, b) => a.title.localeCompare(b.title));
   const off = plan.Skipped;
   return {
-    registry: sorted([...plan.Registry, ...off.Registry].map((r) => ({ key: r.Key, title: r.Note.replace(/ \((WinUtil|Microsoft|Microsoft policy)\)$/, "") || r.Name, sub: whereOf(r), level: levelOf(r.Level), detail: (o) => registryDetail(r, o) }))),
-    services: sorted([...plan.Services, ...off.Services].map((s) => ({ key: s.Key, title: s.Name, sub: s.Reason, level: levelOf(s.Level), detail: (o) => serviceDetail(s, o) }))),
-    tasks: sorted([...plan.Tasks, ...off.Tasks].map((t) => ({ key: t.Key, title: t.Name, sub: t.Path, level: "safe" as const, detail: (o) => taskDetail(t, o) }))),
-    commands: [...plan.Commands, ...off.Commands].map((c) => ({ key: c.Key, title: c.Note.split(": ")[0].replace(/ \(WinUtil\)$/, "") || c.Program, sub: `${c.Program} ${c.Arguments.join(" ")}`, level: levelOf(c.Level), detail: (o) => commandDetail(c, o) })),
-    apps: plan.AppCatalog.map((a) => ({ key: `app|${a}`, title: appName(a), sub: a, level: a === "Microsoft.WindowsStore" ? ("feature" as const) : ("safe" as const), detail: (o) => appDetail(a, o) })),
+    registry: sorted(registryRows([...plan.Registry, ...off.Registry])),
+    services: sorted([...plan.Services, ...off.Services].map((s) => ({ key: s.Key, keys: [s.Key], title: s.Name, sub: s.Reason, level: levelOf(s.Level), detail: (o) => serviceDetail(s, o) }))),
+    tasks: sorted([...plan.Tasks, ...off.Tasks].map((t) => ({ key: t.Key, keys: [t.Key], title: t.Name, sub: t.Path, level: "safe" as const, detail: (o) => taskDetail(t, o) }))),
+    commands: [...plan.Commands, ...off.Commands].map((c) => ({ key: c.Key, keys: [c.Key], title: c.Note.split(": ")[0].replace(/ \(WinUtil\)$/, "") || c.Program, sub: `${c.Program} ${c.Arguments.join(" ")}`, level: levelOf(c.Level), detail: (o) => commandDetail(c, o) })),
+    apps: plan.AppCatalog.map((a) => ({ key: `app|${a}`, keys: [`app|${a}`], title: appName(a), sub: a, level: a === "Microsoft.WindowsStore" ? ("feature" as const) : ("safe" as const), detail: (o) => appDetail(a, o) })),
   };
 }
 
@@ -52,7 +69,7 @@ export function TweaksPage({ tab, go }: { tab: string; go: Go }) {
           <input type="search" placeholder="Search tweaks" aria-label="Search tweaks" value={query} spellCheck={false} onChange={(e) => setQuery(e.target.value)} />
         </label>
       </PageHead>
-      <Tabs label="Tweaks" value={tab} onChange={(id) => go("tweaks", id)} tabs={pageOf("tweaks").tabs.map((t) => ({ ...t, count: items?.[t.id as TweakKind].filter((i) => !off.has(i.key.toLowerCase())).length }))} />
+      <Tabs label="Tweaks" value={tab} onChange={(id) => go("tweaks", id)} tabs={pageOf("tweaks").tabs.map((t) => ({ ...t, count: items?.[t.id as TweakKind].filter((i) => !i.keys.some((k) => off.has(k.toLowerCase()))).length }))} />
       <TweakList kind={tab as TweakKind} query={query} note="Tweaks you turn off are skipped when you apply here. Changes already made to Windows stay. Applying a profile turns all tweaks on again." />
     </>
   );
@@ -70,12 +87,18 @@ export function TweakList({ kind: tab, query, note }: { kind: TweakKind; query: 
 
   const offKeys = new Set(disabled.map((k) => k.toLowerCase()));
   const savedKeys = new Set(config.disabled.map((k) => k.toLowerCase()));
-  const isOff = (key: string) => offKeys.has(key.toLowerCase());
-  const flip = (key: string) => setDisabled((list) => (isOff(key) ? list.filter((k) => k.toLowerCase() !== key.toLowerCase()) : [...list, key]));
-  const changes = [...offKeys].filter((k) => !savedKeys.has(k)).length + [...savedKeys].filter((k) => !offKeys.has(k)).length + Number(removeEdge !== config.removeEdge);
+  // A row whose values are only partly off counts as off, so the switch turns all of them on again.
+  const has = (keys: Set<string>, item: TweakItem) => item.keys.some((k) => keys.has(k.toLowerCase()));
+  const isOff = (item: TweakItem) => has(offKeys, item);
+  const flip = (item: TweakItem) =>
+    setDisabled((list) => {
+      const rest = list.filter((k) => !item.keys.some((x) => x.toLowerCase() === k.toLowerCase()));
+      return isOff(item) ? rest : [...rest, ...item.keys];
+    });
+  const changes = Object.values(items).flat().filter((i) => has(offKeys, i) !== has(savedKeys, i)).length + Number(removeEdge !== config.removeEdge);
 
   // A tweak that is on runs. An app that is on stays, like in the lists of the ISO and "Install on this PC" (user decision).
-  const isOn = (key: string) => (tab === "apps" ? isOff(key) : !isOff(key));
+  const isOn = (item: TweakItem) => (tab === "apps" ? isOff(item) : !isOff(item));
 
   const q = query.trim().toLowerCase();
   const shown = items[tab].filter((i) => !q || `${i.title} ${i.sub}`.toLowerCase().includes(q));
@@ -99,16 +122,16 @@ export function TweakList({ kind: tab, query, note }: { kind: TweakKind; query: 
           </div>
         )}
         {shown.map((i) => (
-          <div key={i.key} className={`tweak-row ${tab === "apps" || isOn(i.key) ? "" : "is-off"}`}>
+          <div key={i.key} className={`tweak-row ${tab === "apps" || isOn(i) ? "" : "is-off"}`}>
             <div className="tweak-main">
               <div className="tweak-title">
-                {i.title} <InfoButton label={i.title} onClick={() => setDetail(withLevel(i.detail(isOff(i.key)), i.level))} /> <LevelChip level={i.level} />
+                {i.title} <InfoButton label={i.title} onClick={() => setDetail(withLevel(i.detail(isOff(i)), i.level))} /> <LevelChip level={i.level} />
               </div>
               <div className="tweak-sub" title={i.sub}>
                 {i.sub}
               </div>
             </div>
-            <Toggle checked={isOn(i.key)} onChange={() => flip(i.key)} label={tab === "apps" ? `Keep ${i.title}` : i.title} />
+            <Toggle checked={isOn(i)} onChange={() => flip(i)} label={tab === "apps" ? `Keep ${i.title}` : i.title} />
           </div>
         ))}
         {shown.length === 0 && <p className="empty">No tweaks found</p>}

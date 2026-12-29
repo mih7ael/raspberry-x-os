@@ -2,9 +2,9 @@
 
 [Documentation](../README.md) › Windows tweaks
 
-Every profile sets these 241 registry values and runs 24 commands. You can turn off each one under **Tweaks** before you apply.
+Every profile sets these 250 registry values and runs 24 commands. You can turn off each one under **Tweaks** before you apply. A value that exists for all users and for your account has one switch there.
 
-- [Safe](#safe): 141 values. You lose nothing you would notice.
+- [Safe](#safe): 150 values. You lose nothing you would notice.
 - [Feature off](#feature-off): 100 values. Also safe, but each one turns off something you may use.
 - [Commands](#commands)
 
@@ -108,6 +108,7 @@ Every profile sets these 241 registry values and runs 24 commands. You can turn 
 | .NET tools send no usage data (Microsoft) | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`<br>`DOTNET_CLI_TELEMETRY_OPTOUT` | `1` |
 | PowerShell 7 sends no usage data | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`<br>`POWERSHELL_TELEMETRY_OPTOUT` | `1` |
 | Less processor time is kept for background work while games and sound need it (Microsoft) | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile`<br>`SystemResponsiveness` | `10` |
+| The app you use gets the most processor time | `HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl`<br>`Win32PrioritySeparation` | `38` |
 | Smooth text uses ClearType when it is turned on | `HKCU\Control Panel\Desktop`<br>`FontSmoothingType` | `2` |
 | Best performance: no animations | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects`<br>`VisualFXSetting` | `2` |
 | Transparency off | `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`<br>`EnableTransparency` | `0` |
@@ -153,6 +154,14 @@ Every profile sets these 241 registry values and runs 24 commands. You can turn 
 | No error reports to Microsoft | `HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting`<br>`Disabled` | `1` |
 | Windows does not remove parts of your apps | `HKLM\SOFTWARE\Policies\Microsoft\Windows\Appx`<br>`AllowAutomaticAppArchiving` | `0` |
 | The malware removal tool sends no reports | `HKLM\SOFTWARE\Policies\Microsoft\MRT`<br>`DontReportInfectionInformation` | `1` |
+| The full right-click menu also for more than 15 files | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer`<br>`MultipleInvokePromptMinimum` | `100` |
+| Dev Home and Outlook do not come back by themselves | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Orchestrator\UScheduler\DevHomeUpdate`<br>`workCompleted` | `1` |
+| Dev Home and Outlook do not come back by themselves | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Orchestrator\UScheduler\OutlookUpdate`<br>`workCompleted` | `1` |
+| Dev Home and Outlook do not come back by themselves | `HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\DevHomeUpdate`<br>`workCompleted` | `1` |
+| Dev Home and Outlook do not come back by themselves | `HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\OutlookUpdate`<br>`workCompleted` | `1` |
+| No recording of how you use Windows while it starts | `HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\SQMLogger`<br>`Start` | `0` |
+| No telemetry of the Windows setup | `HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\SetupPlatformTel`<br>`Start` | `0` |
+| No suggested apps for the pen | `HKLM\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace`<br>`AllowSuggestedAppsInWindowsInkWorkspace` | `0` |
 
 ## Feature off
 
@@ -200,8 +209,8 @@ Every profile sets these 241 registry values and runs 24 commands. You can turn 
 | App diagnostics denied | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics`<br>`Value` | `Deny` |
 | Account info denied | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation`<br>`Value` | `Deny` |
 | Account info denied | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation`<br>`Value` | `Deny` |
-| Local generative AI access denied (Windows 11 24H2+) | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI`<br>`Value` | `Deny` |
-| Local generative AI access denied (user) | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI`<br>`Value` | `Deny` |
+| Local generative AI access denied | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI`<br>`Value` | `Deny` |
+| Local generative AI access denied | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI`<br>`Value` | `Deny` |
 | Text and image generation models denied for apps | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels`<br>`Value` | `Deny` |
 | Text and image generation models denied for apps | `HKCU\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels`<br>`Value` | `Deny` |
 | Tasks access denied for apps | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userDataTasks`<br>`Value` | `Deny` |

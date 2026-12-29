@@ -46,6 +46,8 @@ export interface RegTweak {
   Note: string;
   /** "Feature": turns off something a user may miss. Empty: safe. */
   Level?: string;
+  /** Values with the same name here are one row in the app. */
+  Row?: string;
 }
 
 export interface ServiceTweak {
@@ -168,6 +170,8 @@ export interface WindowsOption {
   OffText: string;
   /** Asked before the option is turned off. */
   Warning?: string;
+  /** The warning is asked when the option is turned on, not off. */
+  WarnOn?: boolean;
   /** What Windows uses now. Null: a value that is not one of the choices. Only in the options report. */
   Current?: boolean | string | null;
   /** This PC has nothing behind the option, for example no NVIDIA driver. */
@@ -307,6 +311,8 @@ export interface ActionResult {
 
 export interface OptionsResult extends ActionResult {
   config?: OptionsConfig;
+  /** Windows could not stop or start a service now, so the change waits for a restart. */
+  restart?: boolean;
 }
 
 export interface WinUpdate {
@@ -347,6 +353,11 @@ export interface PartData {
   pointer: { size: number; black: boolean };
   touchpad: { tap: boolean; reverse: boolean; speed: number; sensitivity: number };
   tools: { magnifier: boolean; narrator: boolean };
+  account: { local: boolean; name: string; login: string };
+  /** `late`: the values were saved after the first apply, so they are not the ones from before. */
+  undo: { saved: boolean; late: boolean; at: string | null };
+  compact: { on: boolean };
+  spatial: { available: boolean; on: boolean };
   scale: PartList<{ id: string; scale: number | null; scales: number[]; hdr: boolean | null }>;
 }
 
@@ -439,7 +450,7 @@ export interface SystemData {
   display: { displays: Display[] };
   sound: { output: SoundDevice | null; input: SoundDevice | null; outputs: SoundEndpoint[]; inputs: SoundEndpoint[] };
   bios: { board: string; version: string; date: string; memoryType: string; memorySpeed: number; memoryRated: number; virtualization: boolean };
-  power: { monitorAc: number; monitorDc: number; sleepAc: number; sleepDc: number; button: number; lid: number };
+  power: { monitorAc: number; monitorDc: number; sleepAc: number; sleepDc: number; button: number; lid: number; sleepButton: number; /** 0 to 2. Null: this Windows has no power mode. */ mode: number | null; /** Windows uses it only with a balanced plan. */ modeWorks: boolean };
   apps: { apps: { id: string; name: string; publisher: string; version: string; sizeMb: number }[] };
   startup: { apps: { id: string; name: string; command: string; enabled: boolean }[] };
   time: { current: string; zones: { id: string; name: string }[] };

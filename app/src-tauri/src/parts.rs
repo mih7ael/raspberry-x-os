@@ -22,6 +22,8 @@ use windows::Foundation::Uri;
 use windows::Networking::Connectivity::NetworkInformation;
 use windows::Networking::NetworkOperators::{NetworkOperatorTetheringManager, TetheringCapability, TetheringOperationStatus, TetheringOperationalState};
 use windows::Storage::StorageFile;
+use windows::Media::Audio::{SetDefaultSpatialAudioFormatStatus, SpatialAudioDeviceConfiguration, SpatialAudioFormatSubtype};
+use windows::Media::Devices::{AudioDeviceRole, MediaDevice};
 use windows::System::UserProfile::LockScreen;
 use windows::Win32::Media::Audio::{eConsole, eRender, AudioSessionStateExpired, IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator};
 use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
@@ -107,6 +109,10 @@ fn fixture() -> Value {
         "pointer": { "size": 1, "black": false },
         "touchpad": { "tap": true, "reverse": true, "speed": 10, "sensitivity": 2 },
         "tools": { "magnifier": false, "narrator": false },
+        "account": { "local": true, "name": "Raspberry", "login": "Raspberry" },
+        "undo": { "saved": true, "late": false, "at": "2026-12-21T12:00:00Z" },
+        "compact": { "on": false },
+        "spatial": { "available": true, "on": false },
         "scale": { "list": [{ "id": "preview", "scale": 100, "scales": [100, 125, 150, 175, 200], "hdr": false }] }
     })
 }
@@ -184,6 +190,10 @@ pub fn read(part: &str) -> Result<Value, String> {
         "touchpad" => touchpad(),
         "tools" => json!({ "magnifier": program_runs("magnify.exe"), "narrator": program_runs("narrator.exe") }),
         "scale" => list(scales()),
+        "account" => from_script("account/read", json!({}))?,
+        "undo" => undo_state(),
+        "compact" => json!({ "on": windows_is_compact() }),
+        "spatial" => spatial_sound().map_or_else(|_| json!({ "available": false, "on": false }), |on| json!({ "available": on.is_some(), "on": on == Some(true) })),
         _ => return Err("Unknown setting.".into()),
     })
 }
@@ -253,6 +263,14 @@ pub fn act(window: &WebviewWindow, part: &str, action: &str, data: &Value) -> Va
         ("touchpad", "set") => saved(set_touchpad(data)),
         ("tools", "set") => set_tool(data),
         ("scale", "set") => set_scale(id, data),
+        ("account", "set") if valid_account_name(str_of(data, "name")) => script("account/set", &json!({ "name": str_of(data, "name") })),
+        ("account", "set") => fail("Use up to 64 letters."),
+        ("undo", "point") => long(&|| crate::thispc::restore_point().map_or_else(|message| fail(&message), |_| ok())),
+        ("undo", "revert") => long(&|| crate::revert_changes(&crate::app_root())),
+        ("compact", "set") => long(&|| set_compact(data["on"] == json!(true))),
+        ("spatial", "set") => done(set_spatial_sound(data["on"] == json!(true)), "Windows did not change the spatial sound."),
+        ("repair", "counters") => long(&|| script("repair/counters", &json!({}))),
+        ("repair", "allSettings") => script("repair/allSettings", &json!({})),
         ("recovery", "reset") => if run_as_user("systemreset.exe -factoryreset") { ok() } else { fail("Windows did not open the reset.") },
         ("recovery", "start") => if run_process("shutdown.exe", &["/r", "/o", "/t", "0"].map(String::from)).0 == 0 { ok() } else { fail("Windows did not restart.") },
         _ => fail("Unknown setting."),
@@ -274,6 +292,56 @@ fn pick(window: &WebviewWindow, title: &str, kind: &str, types: &[&str]) -> Opti
         _ => paths.download_dir().ok(),
     };
     start_in(window.dialog().file(), start).set_parent(window).set_title(title).add_filter(kind, types).blocking_pick_file().and_then(|f| f.into_path().ok())
+}
+
+/* ---------- account, undo, Compact OS, spatial sound ---------- */
+
+fn valid_account_name(name: &str) -> bool {
+    !name.is_empty() && name.chars().count() <= 64 && !name.chars().any(char::is_control)
+}
+
+/// The values from before that Tweaker.ps1 saved. `late`: they were saved after the first apply, so they are not the old ones.
+fn undo_state() -> Value {
+    let file = crate::read_json(&crate::app_root().join("Config").join("before.json"));
+    json!({ "saved": file.is_some(), "late": file.as_ref().is_some_and(|f| f["Late"] == json!(true)), "at": file.map_or(Value::Null, |f| f["At"].clone()) })
+}
+
+/// Windows says this only in words of its language. A compressed system file needs less room than it is long.
+fn windows_is_compact() -> bool {
+    use windows_sys::Win32::Storage::FileSystem::GetCompressedFileSizeW;
+    let file = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into())).join(r"System32\shell32.dll");
+    let mut high = 0u32;
+    let low = unsafe { GetCompressedFileSizeW(crate::shell::wide(&file.to_string_lossy()).as_ptr(), &mut high) };
+    let used = (high as u64) << 32 | low as u64;
+    low != u32::MAX && fs::metadata(&file).is_ok_and(|m| used < m.len())
+}
+
+fn set_compact(on: bool) -> Value {
+    let (code, _, _) = run_process("compact.exe", &[format!("/CompactOS:{}", if on { "always" } else { "never" })]);
+    if code == 0 && windows_is_compact() == on { ok() } else { fail("Windows did not change this. Check that the drive has some free space and try again.") }
+}
+
+fn spatial_device() -> WinResult<SpatialAudioDeviceConfiguration> {
+    SpatialAudioDeviceConfiguration::GetForDeviceId(&MediaDevice::GetDefaultAudioRenderId(AudioDeviceRole::Default)?)
+}
+
+/// Windows Sonic for the active output. Nothing when this device cannot do it.
+fn spatial_sound() -> WinResult<Option<bool>> {
+    let device = spatial_device()?;
+    if !device.IsSpatialAudioSupported()? {
+        return Ok(None);
+    }
+    Ok(Some(device.DefaultSpatialAudioFormat()? == SpatialAudioFormatSubtype::WindowsSonic()?))
+}
+
+fn set_spatial_sound(on: bool) -> WinResult<()> {
+    let device = spatial_device()?;
+    let format = if on { SpatialAudioFormatSubtype::WindowsSonic()? } else { Default::default() };
+    let answer = device.SetDefaultSpatialAudioFormatAsync(&format)?.join()?;
+    if answer.Status()? == SetDefaultSpatialAudioFormatStatus::Succeeded || spatial_sound()? == Some(on) {
+        return Ok(());
+    }
+    Err(windows::core::Error::new(windows::Win32::Foundation::E_FAIL, format!("({})", answer.Status()?.0)))
 }
 
 /* ---------- remove a Windows update ---------- */
@@ -1077,7 +1145,7 @@ pub fn self_test() -> Result<(), String> {
     if result != (0, 10, 10, false) {
         return Err(format!("Clean up is wrong: {result:?}"));
     }
-    for part in ["removable", "ip", "eee", "proxy", "languages", "accent", "lock", "fonts", "mixer", "pointer", "touchpad", "tools", "scale", "keyboards", "vpn"] {
+    for part in ["removable", "ip", "eee", "proxy", "languages", "accent", "lock", "fonts", "mixer", "pointer", "touchpad", "tools", "scale", "keyboards", "vpn", "account", "undo", "compact", "spatial"] {
         read(part).map_err(|e| format!("Windows setting {part} could not be read: {e}"))?;
     }
     if read("ip")?["list"].as_array().is_some_and(|l| l.iter().any(|a| a["id"] == json!(""))) || script("nothing", &json!({}))["ok"] != json!(false) {

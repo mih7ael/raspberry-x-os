@@ -1,13 +1,13 @@
 {
     "version":  "1.0.0",
     "counts":  {
-                   "tweaks":  241,
+                   "tweaks":  221,
                    "commands":  24,
                    "services":  23,
                    "tasks":  31,
                    "apps":  66,
                    "appsRemovedByDefault":  64,
-                   "settings":  222
+                   "settings":  273
                },
     "tweaks":  [
                    {
@@ -22,7 +22,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitDiagnosticLogCollection|",
@@ -36,7 +39,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitDumpCollection|",
@@ -50,7 +56,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowDeviceNameInTelemetry|",
@@ -64,7 +73,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|DoNotShowFeedbackNotifications|",
@@ -78,7 +90,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\FindMyDevice|AllowFindMyDevice|",
@@ -92,7 +107,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Siuf\\Rules|NumberOfSIUFInPeriod|",
@@ -106,7 +124,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|TailoredExperiencesWithDiagnosticDataEnabled|",
@@ -120,25 +141,14 @@
                        "value":  0,
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled|",
-                       "title":  "Ad ID off (your account)",
-                       "group":  "Telemetry, feedback and diagnostics",
-                       "level":  "safe",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
-                       "name":  "Enabled",
-                       "type":  "DWord",
-                       "value":  0,
-                       "only":  {
+                                },
+                       "also":  [
 
-                                }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|DisabledByGroupPolicy|",
-                       "title":  "Ad ID off (all users)",
+                       "title":  "Ad ID off",
                        "group":  "Telemetry, feedback and diagnostics",
                        "level":  "safe",
                        "scope":  "HKLM",
@@ -148,7 +158,15 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+                                        "name":  "Enabled",
+                                        "value":  0
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy|HasAccepted|",
@@ -162,7 +180,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\InputPersonalization|AllowInputPersonalization|",
@@ -176,7 +197,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Input\\TIPC|Enabled|",
@@ -190,7 +214,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\InputPersonalization|RestrictImplicitTextCollection|",
@@ -204,7 +231,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\InputPersonalization|RestrictImplicitInkCollection|",
@@ -218,7 +248,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\InputPersonalization\\TrainedDataStore|HarvestContacts|",
@@ -232,7 +265,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Personalization\\Settings|AcceptedPrivacyPolicy|",
@@ -246,7 +282,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableActivityFeed|",
@@ -260,7 +299,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|PublishUserActivities|",
@@ -274,7 +316,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|UploadUserActivities|",
@@ -288,7 +333,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|AllowRecallEnablement|",
@@ -302,7 +350,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAIDataAnalysis|",
@@ -316,7 +367,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableClickToDo|",
@@ -330,7 +384,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableSettingsAgent|",
@@ -344,7 +401,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableCocreator|",
@@ -358,7 +418,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableImageCreator|",
@@ -372,7 +435,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableGenerativeFill|",
@@ -386,7 +452,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\WindowsNotepad|DisableAIFeatures|",
@@ -400,7 +469,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement|ScoobeSystemSettingEnabled|",
@@ -414,11 +486,14 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot|",
-                       "title":  "Copilot off (all users)",
+                       "title":  "Copilot off",
                        "group":  "Recall, Click to Do and Copilot",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -428,21 +503,15 @@
                        "value":  1,
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot|",
-                       "title":  "Copilot off (your account)",
-                       "group":  "Recall, Click to Do and Copilot",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
-                       "name":  "TurnOffWindowsCopilot",
-                       "type":  "DWord",
-                       "value":  1,
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+                                        "name":  "TurnOffWindowsCopilot",
+                                        "value":  1
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowCopilotButton|",
@@ -456,7 +525,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessTasks|",
@@ -470,7 +542,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessSystemAIModels|",
@@ -484,7 +559,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsActivateWithVoice|",
@@ -498,7 +576,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsActivateWithVoiceAboveLock|",
@@ -512,7 +593,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessGraphicsCaptureWithoutBorder|",
@@ -526,7 +610,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_IrisRecommendations|",
@@ -540,7 +627,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_AccountNotifications|",
@@ -554,7 +644,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackProgs|",
@@ -568,7 +661,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowSyncProviderNotifications|",
@@ -582,7 +678,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings|TaskbarEndTask|",
@@ -596,7 +695,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsConsumerFeatures|",
@@ -610,7 +712,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableSoftLanding|",
@@ -624,7 +729,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightFeatures|",
@@ -638,7 +746,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableConsumerAccountStateContent|",
@@ -652,7 +763,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableCloudOptimizedContent|",
@@ -666,7 +780,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SilentInstalledAppsEnabled|",
@@ -680,7 +797,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|PreInstalledAppsEnabled|",
@@ -694,7 +814,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|OemPreInstalledAppsEnabled|",
@@ -708,7 +831,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SoftLandingEnabled|",
@@ -722,7 +848,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SystemPaneSuggestionsEnabled|",
@@ -736,7 +865,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338388Enabled|",
@@ -750,7 +882,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338389Enabled|",
@@ -764,7 +899,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338387Enabled|",
@@ -778,7 +916,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-353694Enabled|",
@@ -792,7 +933,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-353696Enabled|",
@@ -806,7 +950,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-310093Enabled|",
@@ -820,7 +967,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RotatingLockScreenOverlayEnabled|",
@@ -834,7 +984,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Dsh|AllowNewsAndInterests|",
@@ -848,7 +1001,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|DisableWebSearch|",
@@ -862,7 +1018,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowSearchHighlights|",
@@ -876,7 +1035,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|ConnectedSearchUseWeb|",
@@ -890,7 +1052,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowCloudSearch|",
@@ -904,7 +1069,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Search|BingSearchEnabled|",
@@ -918,25 +1086,14 @@
                        "value":  0,
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Search|CortanaConsent|",
-                       "title":  "Cortana off (your account)",
-                       "group":  "Search",
-                       "level":  "safe",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
-                       "name":  "CortanaConsent",
-                       "type":  "DWord",
-                       "value":  0,
-                       "only":  {
+                                },
+                       "also":  [
 
-                                }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowCortana|",
-                       "title":  "Cortana off (all users)",
+                       "title":  "Cortana off",
                        "group":  "Search",
                        "level":  "safe",
                        "scope":  "HKLM",
@@ -946,7 +1103,15 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+                                        "name":  "CortanaConsent",
+                                        "value":  0
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowSearchToUseLocation|",
@@ -960,7 +1125,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchHistory|",
@@ -974,7 +1142,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchBoxSuggestions|",
@@ -988,11 +1159,14 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|Value|",
-                       "title":  "Location access denied (all users)",
+                       "title":  "Location access denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1002,21 +1176,15 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|Value|",
-                       "title":  "Location access denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Sensor\\Overrides\\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}|SensorPermissionState|",
@@ -1030,7 +1198,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\Maps|AutoUpdateEnabled|",
@@ -1044,11 +1215,14 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCall|Value|",
-                       "title":  "Phone calls denied (all users)",
+                       "title":  "Phone calls denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1058,25 +1232,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCall|Value|",
-                       "title":  "Phone calls denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCall",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCall",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory|Value|",
-                       "title":  "Call history denied (all users)",
+                       "title":  "Call history denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1086,25 +1254,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory|Value|",
-                       "title":  "Call history denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts|Value|",
-                       "title":  "Contacts denied (all users)",
+                       "title":  "Contacts denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1114,25 +1276,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts|Value|",
-                       "title":  "Contacts denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments|Value|",
-                       "title":  "Calendar denied (all users)",
+                       "title":  "Calendar denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1142,25 +1298,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments|Value|",
-                       "title":  "Calendar denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email|Value|",
-                       "title":  "Email access denied (all users)",
+                       "title":  "Email access denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1170,25 +1320,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email|Value|",
-                       "title":  "Email access denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\chat|Value|",
-                       "title":  "Messaging denied (all users)",
+                       "title":  "Messaging denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1198,25 +1342,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\chat|Value|",
-                       "title":  "Messaging denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\chat",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\chat",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios|Value|",
-                       "title":  "Apps cannot control radios (all users)",
+                       "title":  "Apps cannot control radios",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1226,25 +1364,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios|Value|",
-                       "title":  "Apps cannot control radios (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userNotificationListener|Value|",
-                       "title":  "Apps cannot read notifications (all users)",
+                       "title":  "Apps cannot read notifications",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1254,25 +1386,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userNotificationListener|Value|",
-                       "title":  "Apps cannot read notifications (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userNotificationListener",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userNotificationListener",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics|Value|",
-                       "title":  "App diagnostics denied (all users)",
+                       "title":  "App diagnostics denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1282,25 +1408,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics|Value|",
-                       "title":  "App diagnostics denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation|Value|",
-                       "title":  "Account info denied (all users)",
+                       "title":  "Account info denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1310,25 +1430,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation|Value|",
-                       "title":  "Account info denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\generativeAI|Value|",
-                       "title":  "Local generative AI access denied (Windows 11 24H2+)",
+                       "title":  "Local generative AI access denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1338,25 +1452,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\generativeAI|Value|",
-                       "title":  "Local generative AI access denied (user)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\generativeAI",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\generativeAI",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels|Value|",
-                       "title":  "Text and image generation models denied for apps (all users)",
+                       "title":  "Text and image generation models denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1366,25 +1474,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels|Value|",
-                       "title":  "Text and image generation models denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks|Value|",
-                       "title":  "Tasks access denied for apps (all users)",
+                       "title":  "Tasks access denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1394,25 +1496,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks|Value|",
-                       "title":  "Tasks access denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam|Value|",
-                       "title":  "Camera access denied (all users)",
+                       "title":  "Camera access denied",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1422,25 +1518,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam|Value|",
-                       "title":  "Camera access denied (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam\\NonPackaged|Value|",
-                       "title":  "Camera denied for desktop apps (all users)",
+                       "title":  "Camera denied for desktop apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1450,25 +1540,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam\\NonPackaged|Value|",
-                       "title":  "Camera denied for desktop apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam\\NonPackaged",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam\\NonPackaged",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary|Value|",
-                       "title":  "Documents library denied for apps (all users)",
+                       "title":  "Documents library denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1478,25 +1562,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary|Value|",
-                       "title":  "Documents library denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary|Value|",
-                       "title":  "Pictures library denied for apps (all users)",
+                       "title":  "Pictures library denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1506,25 +1584,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary|Value|",
-                       "title":  "Pictures library denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary|Value|",
-                       "title":  "Videos library denied for apps (all users)",
+                       "title":  "Videos library denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1534,25 +1606,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary|Value|",
-                       "title":  "Videos library denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\musicLibrary|Value|",
-                       "title":  "Music library denied for apps (all users)",
+                       "title":  "Music library denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1562,25 +1628,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\musicLibrary|Value|",
-                       "title":  "Music library denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\musicLibrary",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\musicLibrary",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess|Value|",
-                       "title":  "File system access denied for apps (all users)",
+                       "title":  "File system access denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1590,25 +1650,19 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess|Value|",
-                       "title":  "File system access denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync|Value|",
-                       "title":  "Other devices access denied for apps (all users)",
+                       "title":  "Other devices access denied for apps",
                        "group":  "App permissions",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -1618,21 +1672,15 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
-                   },
-                   {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync|Value|",
-                       "title":  "Other devices access denied for apps (your account)",
-                       "group":  "App permissions",
-                       "level":  "feature",
-                       "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
-                       "only":  {
-
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|DisableAutomaticRestartSignOn|",
@@ -1646,7 +1694,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon|AutoAdminLogon|",
@@ -1660,7 +1711,10 @@
                        "value":  "0",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization|DODownloadMode|",
@@ -1674,7 +1728,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\Session Manager|DisableWpbtExecution|",
@@ -1688,7 +1745,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata|PreventDeviceMetadataFromNetwork|",
@@ -1702,7 +1762,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|StartupBoostEnabled|",
@@ -1716,7 +1779,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|BackgroundModeEnabled|",
@@ -1730,7 +1796,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|ShowRecommendationsEnabled|",
@@ -1744,7 +1813,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|EdgeShoppingAssistantEnabled|",
@@ -1758,7 +1830,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|PersonalizationReportingEnabled|",
@@ -1772,7 +1847,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|PromotionalTabsEnabled|",
@@ -1786,7 +1864,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|ShowMicrosoftRewards|",
@@ -1800,7 +1881,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|WebWidgetAllowed|",
@@ -1814,7 +1898,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|HideFirstRunExperience|",
@@ -1828,7 +1915,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|ConfigureDoNotTrack|",
@@ -1842,7 +1932,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|UserFeedbackAllowed|",
@@ -1856,7 +1949,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|AlternateErrorPagesEnabled|",
@@ -1870,7 +1966,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|EdgeCollectionsEnabled|",
@@ -1884,7 +1983,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|DiagnosticData|",
@@ -1898,7 +2000,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|EdgeAssetDeliveryServiceEnabled|",
@@ -1912,7 +2017,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|WalletDonationEnabled|",
@@ -1926,7 +2034,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|DefaultBrowserSettingsCampaignEnabled|",
@@ -1940,7 +2051,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|MicrosoftEdgeInsiderPromotionEnabled|",
@@ -1954,7 +2068,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\EdgeUpdate|CreateDesktopShortcutDefault|",
@@ -1968,7 +2085,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC|",
@@ -1982,7 +2102,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize|StartupDelayInMSec|",
@@ -1996,7 +2119,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\GameBar|AutoGameModeEnabled|",
@@ -2010,7 +2136,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\GameBar|AllowAutoGameMode|",
@@ -2024,7 +2153,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\GameBar|ShowStartupPanel|",
@@ -2038,7 +2170,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\GameBar|UseNexusForGameBarEnabled|",
@@ -2052,7 +2187,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AppCaptureEnabled|",
@@ -2066,7 +2204,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|HistoricalCaptureEnabled|",
@@ -2080,7 +2221,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|System\\GameConfigStore|GameDVR_Enabled|",
@@ -2094,7 +2238,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR|AllowGameDVR|",
@@ -2108,7 +2255,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows|CEIPEnable|",
@@ -2122,7 +2272,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|AITEnable|",
@@ -2136,7 +2289,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableInventory|",
@@ -2150,7 +2306,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableUAR|",
@@ -2164,7 +2323,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Messaging|AllowMessageSync|",
@@ -2178,7 +2340,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableThirdPartySuggestions|",
@@ -2192,7 +2357,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableTailoredExperiencesWithDiagnosticData|",
@@ -2206,7 +2374,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightOnActionCenter|",
@@ -2220,7 +2391,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightOnSettings|",
@@ -2234,7 +2408,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightWindowsWelcomeExperience|",
@@ -2248,7 +2425,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|AllowOnlineTips|",
@@ -2262,7 +2442,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Speech|AllowSpeechModelUpdate|",
@@ -2276,7 +2459,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE|DisablePrivacyExperience|",
@@ -2290,7 +2476,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Task Scheduler\\Maintenance|WakeUp|",
@@ -2304,7 +2493,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization|NoLockScreenCamera|",
@@ -2318,7 +2510,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|DOTNET_CLI_TELEMETRY_OPTOUT|",
@@ -2332,7 +2527,10 @@
                        "value":  "1",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|POWERSHELL_TELEMETRY_OPTOUT|",
@@ -2346,7 +2544,10 @@
                        "value":  "1",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|SystemResponsiveness|",
@@ -2360,7 +2561,27 @@
                        "value":  10,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
+                   },
+                   {
+                       "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\PriorityControl|Win32PrioritySeparation|",
+                       "title":  "The app you use gets the most processor time",
+                       "group":  "Latency",
+                       "level":  "safe",
+                       "scope":  "HKLM",
+                       "path":  "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+                       "name":  "Win32PrioritySeparation",
+                       "type":  "DWord",
+                       "value":  38,
+                       "only":  {
+
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\Desktop|FontSmoothing|",
@@ -2374,7 +2595,10 @@
                        "value":  "0",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\Desktop|FontSmoothingType|",
@@ -2388,7 +2612,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects|VisualFXSetting|",
@@ -2402,7 +2629,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize|EnableTransparency|",
@@ -2416,7 +2646,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarAnimations|",
@@ -2430,7 +2663,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ListviewAlphaSelect|",
@@ -2444,7 +2680,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ListviewShadow|",
@@ -2458,7 +2697,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|IconsOnly|",
@@ -2472,7 +2714,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\DWM|EnableAeroPeek|",
@@ -2486,7 +2731,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\Desktop\\WindowMetrics|MinAnimate|",
@@ -2500,7 +2748,10 @@
                        "value":  "0",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\Desktop|DragFullWindows|",
@@ -2514,7 +2765,10 @@
                        "value":  "0",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\Desktop|MenuShowDelay|",
@@ -2528,7 +2782,10 @@
                        "value":  "0",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\Keyboard|KeyboardDelay|",
@@ -2542,7 +2799,10 @@
                        "value":  "0",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\Keyboard|KeyboardSpeed|",
@@ -2556,7 +2816,10 @@
                        "value":  "31",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications|GlobalUserDisabled|",
@@ -2570,7 +2833,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling|PowerThrottlingOff|DesktopOrVM",
@@ -2582,7 +2848,10 @@
                        "name":  "PowerThrottlingOff",
                        "type":  "DWord",
                        "value":  1,
-                       "only":  "Desktops and virtual machines"
+                       "only":  "Desktops and virtual machines",
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling|PowerThrottlingOff|Laptop",
@@ -2594,7 +2863,10 @@
                        "name":  "PowerThrottlingOff",
                        "type":  "DWord",
                        "value":  0,
-                       "only":  "Laptops"
+                       "only":  "Laptops",
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|HibernateEnabled|DesktopOrVM",
@@ -2606,7 +2878,10 @@
                        "name":  "HibernateEnabled",
                        "type":  "DWord",
                        "value":  0,
-                       "only":  "Desktops and virtual machines"
+                       "only":  "Desktops and virtual machines",
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FlyoutMenuSettings|ShowHibernateOption|DesktopOrVM",
@@ -2618,7 +2893,10 @@
                        "name":  "ShowHibernateOption",
                        "type":  "DWord",
                        "value":  0,
-                       "only":  "Desktops and virtual machines"
+                       "only":  "Desktops and virtual machines",
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control|SvcHostSplitThresholdInKB|",
@@ -2632,7 +2910,10 @@
                        "value":  2147483647,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShouldPrelaunchFileExplorer|",
@@ -2646,7 +2927,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener|Start|",
@@ -2660,7 +2944,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableFirstLogonAnimation|",
@@ -2674,7 +2961,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration|IsResumeAllowed|",
@@ -2688,7 +2978,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|HideRecommendedPersonalizedSites|",
@@ -2702,7 +2995,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableSpotlightCollectionOnDesktop|",
@@ -2716,7 +3012,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\TextInput|AllowLinguisticDataCollection|",
@@ -2730,7 +3029,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|RSoPLogging|",
@@ -2744,7 +3046,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested|Enabled|",
@@ -2758,7 +3063,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.BackupReminder|Enabled|",
@@ -2772,7 +3080,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338393Enabled|",
@@ -2786,7 +3097,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-353698Enabled|",
@@ -2800,7 +3114,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Settings\\FindMyDevice|LocationSyncEnabled|",
@@ -2814,7 +3131,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|ShowGlobalPrompts|",
@@ -2828,7 +3148,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Control Panel\\International\\User Profile|HttpAcceptLanguageOptOut|",
@@ -2842,7 +3165,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\SystemSettings\\AccountNotifications|EnableAccountNotifications|",
@@ -2856,7 +3182,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|IsDeviceSearchHistoryEnabled|",
@@ -2870,7 +3199,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|IsAADCloudSearchEnabled|",
@@ -2884,7 +3216,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|IsMSACloudSearchEnabled|",
@@ -2898,7 +3233,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|IsStoreSuggestionsEnabled|",
@@ -2912,7 +3250,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchBoxSuggestions|",
@@ -2926,7 +3267,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|EnableDynamicContentInWSB|",
@@ -2940,7 +3284,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Policies\\Microsoft\\FeatureManagement\\Overrides|1694661260|",
@@ -2954,7 +3301,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Policies\\Microsoft\\FeatureManagement\\Overrides|3369582732|",
@@ -2968,7 +3318,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CDP|EnablePromotionalAppsForShare|",
@@ -2982,7 +3335,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|IsEnabled|",
@@ -2996,7 +3352,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Start|ShowRecentList|",
@@ -3010,7 +3369,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShowRecent|",
@@ -3024,7 +3386,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_TrackDocs|",
@@ -3038,7 +3403,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|ContentDeliveryAllowed|",
@@ -3052,7 +3420,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|FeatureManagementEnabled|",
@@ -3066,7 +3437,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContentEnabled|",
@@ -3080,7 +3454,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RemediationRequired|",
@@ -3094,7 +3471,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|PreInstalledAppsEverEnabled|",
@@ -3108,7 +3488,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RotatingLockScreenEnabled|",
@@ -3122,7 +3505,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Dsh|DisableWidgetsOnLockScreen|",
@@ -3136,7 +3522,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Lock Screen|LockScreenWidgetsEnabled|",
@@ -3150,7 +3539,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisablePCA|",
@@ -3164,7 +3556,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Input\\Settings|InsightsEnabled|",
@@ -3178,7 +3573,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC|PreventHandwritingDataSharing|",
@@ -3192,7 +3590,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports|PreventHandwritingErrorReports|",
@@ -3206,7 +3607,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{9c5a40da-b965-4fc3-8781-88dd50a6299d}|ScenarioExecutionEnabled|",
@@ -3220,7 +3624,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|Disabled|",
@@ -3234,7 +3641,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableSettingSync|",
@@ -3248,7 +3658,10 @@
                        "value":  2,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableSettingSyncUserOverride|",
@@ -3262,7 +3675,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowCrossDeviceClipboard|",
@@ -3276,7 +3692,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableCdp|",
@@ -3290,7 +3709,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\Remote Assistance|fAllowToGetHelp|",
@@ -3304,7 +3726,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Appx|AllowAutomaticAppArchiving|",
@@ -3318,7 +3743,10 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\MRT|DontReportInfectionInformation|",
@@ -3332,7 +3760,10 @@
                        "value":  1,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShowCloudFilesInQuickAccess|",
@@ -3346,11 +3777,14 @@
                        "value":  0,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
                    },
                    {
                        "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\downloadsFolder|Value|",
-                       "title":  "Downloads folder denied for apps (all users)",
+                       "title":  "Downloads folder denied for apps",
                        "group":  "Other Windows extras",
                        "level":  "feature",
                        "scope":  "HKLM",
@@ -3360,21 +3794,117 @@
                        "value":  "Deny",
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKCU",
+                                        "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\downloadsFolder",
+                                        "name":  "Value",
+                                        "value":  "Deny"
+                                    }
+                                ]
                    },
                    {
-                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\downloadsFolder|Value|",
-                       "title":  "Downloads folder denied for apps (your account)",
-                       "group":  "Other Windows extras",
-                       "level":  "feature",
+                       "id":  "reg|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|MultipleInvokePromptMinimum|",
+                       "title":  "The full right-click menu also for more than 15 files",
+                       "group":  "Added on 29 December",
+                       "level":  "safe",
                        "scope":  "HKCU",
-                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\downloadsFolder",
-                       "name":  "Value",
-                       "type":  "String",
-                       "value":  "Deny",
+                       "path":  "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+                       "name":  "MultipleInvokePromptMinimum",
+                       "type":  "DWord",
+                       "value":  100,
                        "only":  {
 
-                                }
+                                },
+                       "also":  [
+
+                                ]
+                   },
+                   {
+                       "id":  "reg|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Orchestrator\\UScheduler\\DevHomeUpdate|workCompleted|",
+                       "title":  "Dev Home and Outlook do not come back by themselves",
+                       "group":  "Added on 29 December",
+                       "level":  "safe",
+                       "scope":  "HKLM",
+                       "path":  "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Orchestrator\\UScheduler\\DevHomeUpdate",
+                       "name":  "workCompleted",
+                       "type":  "DWord",
+                       "value":  1,
+                       "only":  {
+
+                                },
+                       "also":  [
+                                    {
+                                        "scope":  "HKLM",
+                                        "path":  "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Orchestrator\\UScheduler\\OutlookUpdate",
+                                        "name":  "workCompleted",
+                                        "value":  1
+                                    },
+                                    {
+                                        "scope":  "HKLM",
+                                        "path":  "SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\DevHomeUpdate",
+                                        "name":  "workCompleted",
+                                        "value":  1
+                                    },
+                                    {
+                                        "scope":  "HKLM",
+                                        "path":  "SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\OutlookUpdate",
+                                        "name":  "workCompleted",
+                                        "value":  1
+                                    }
+                                ]
+                   },
+                   {
+                       "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SQMLogger|Start|",
+                       "title":  "No recording of how you use Windows while it starts",
+                       "group":  "Added on 29 December",
+                       "level":  "safe",
+                       "scope":  "HKLM",
+                       "path":  "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SQMLogger",
+                       "name":  "Start",
+                       "type":  "DWord",
+                       "value":  0,
+                       "only":  {
+
+                                },
+                       "also":  [
+
+                                ]
+                   },
+                   {
+                       "id":  "reg|HKLM|SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SetupPlatformTel|Start|",
+                       "title":  "No telemetry of the Windows setup",
+                       "group":  "Added on 29 December",
+                       "level":  "safe",
+                       "scope":  "HKLM",
+                       "path":  "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SetupPlatformTel",
+                       "name":  "Start",
+                       "type":  "DWord",
+                       "value":  0,
+                       "only":  {
+
+                                },
+                       "also":  [
+
+                                ]
+                   },
+                   {
+                       "id":  "reg|HKLM|SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace|AllowSuggestedAppsInWindowsInkWorkspace|",
+                       "title":  "No suggested apps for the pen",
+                       "group":  "Added on 29 December",
+                       "level":  "safe",
+                       "scope":  "HKLM",
+                       "path":  "SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace",
+                       "name":  "AllowSuggestedAppsInWindowsInkWorkspace",
+                       "type":  "DWord",
+                       "value":  0,
+                       "only":  {
+
+                                },
+                       "also":  [
+
+                                ]
                    }
                ],
     "commands":  [
@@ -5549,6 +6079,512 @@
                          "warning":  ""
                      },
                      {
+                         "id":  "win|infoTips",
+                         "title":  "Pop-up descriptions",
+                         "group":  "File Explorer",
+                         "short":  "A small text when the mouse rests on a file or folder.",
+                         "description":  "Shows the size, the type and the date of a file without opening it.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|folderSizeTip",
+                         "title":  "Folder size in descriptions",
+                         "group":  "File Explorer",
+                         "short":  "Counts how big a folder is when the mouse rests on it.",
+                         "description":  "Part of the pop-up descriptions. Off is faster for folders with very many files or on a network drive.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|navNetwork",
+                         "title":  "Network in the side list",
+                         "group":  "File Explorer",
+                         "short":  "Other PCs and shared folders in your network.",
+                         "description":  "Shows or hides this entry in the list on the left of File Explorer. Shared folders keep working.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|navLibraries",
+                         "title":  "Libraries in the side list",
+                         "group":  "File Explorer",
+                         "short":  "Collections of folders, known from Windows 7.",
+                         "description":  "Shows or hides this entry in the list on the left of File Explorer.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|colorCompressed",
+                         "title":  "Compressed files in color",
+                         "group":  "File Explorer",
+                         "short":  "Compressed files get blue names and encrypted files green ones.",
+                         "description":  "Only changes how the names look.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|thumbnailCache",
+                         "title":  "Remember preview pictures",
+                         "group":  "File Explorer",
+                         "short":  "Windows saves the small preview pictures of your files.",
+                         "description":  "Off saves a little space, but folders with many pictures open slower every time.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|sharingWizard",
+                         "title":  "Simple sharing window",
+                         "group":  "File Explorer",
+                         "short":  "The easy window when you share a folder.",
+                         "description":  "Off opens the full window with all rights instead, for users who know them.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|touchKeyboardButton",
+                         "title":  "Touch keyboard button",
+                         "group":  "Taskbar \u0026 Start",
+                         "short":  "A button next to the clock that opens a keyboard on the screen.",
+                         "description":  "Useful for touch screens or when a key of your keyboard is broken.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|startAllPins",
+                         "title":  "Show all pinned apps",
+                         "group":  "Taskbar \u0026 Start",
+                         "short":  "Start shows every pinned app at once.",
+                         "description":  "Off shows only the first rows, with a button for the rest. Needs Windows 11 24H2 or newer.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|startSleep",
+                         "title":  "Sleep in the power menu",
+                         "group":  "Taskbar \u0026 Start",
+                         "short":  "The Sleep entry of the power button in Start.",
+                         "description":  "Off only hides the entry. The PC can still sleep after a while or with its button.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|cursorBlink",
+                         "title":  "Text cursor blinking",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "How fast the line blinks where you type.",
+                         "description":  "Windows uses 530 milliseconds.",
+                         "kind":  "Choice",
+                         "default":  "Normal",
+                         "choices":  [
+                                         {
+                                             "label":  "Off",
+                                             "description":  "The cursor does not blink."
+                                         },
+                                         {
+                                             "label":  "Slow",
+                                             "description":  "It blinks once in two seconds."
+                                         },
+                                         {
+                                             "label":  "Normal",
+                                             "description":  "The value of Windows."
+                                         },
+                                         {
+                                             "label":  "Fast",
+                                             "description":  "It blinks twice a second."
+                                         }
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|clickLock",
+                         "title":  "ClickLock",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "Hold the mouse button for a moment to mark or drag without holding it.",
+                         "description":  "A second click lets go again. Useful when holding the button hurts.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|scrollInactive",
+                         "title":  "Scroll windows in the background",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "The wheel scrolls the window under the mouse, also when another one is active.",
+                         "description":  "Off scrolls only the window you work in.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|fastHover",
+                         "title":  "React faster to the mouse",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "Descriptions and previews open almost at once.",
+                         "description":  "Windows waits 0.4 seconds before it reacts to a resting mouse. This makes it 0.02 seconds.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|stickyKeysLock",
+                         "title":  "Lock Sticky Keys",
+                         "group":  "Accessibility",
+                         "short":  "Pressing Shift, Ctrl or Alt twice keeps the key down.",
+                         "description":  "Only matters while Sticky Keys is on. A third press lets the key go.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|soundWarnings",
+                         "title":  "Show sounds on the screen",
+                         "group":  "Accessibility",
+                         "short":  "A flash when Windows plays a warning sound.",
+                         "description":  "For people who do not hear well or play without sound.",
+                         "kind":  "Choice",
+                         "default":  "Off",
+                         "choices":  [
+                                         {
+                                             "label":  "Off",
+                                             "description":  "Nothing flashes."
+                                         },
+                                         {
+                                             "label":  "Title bar",
+                                             "description":  "The title bar of the window flashes."
+                                         },
+                                         {
+                                             "label":  "Window",
+                                             "description":  "The whole window flashes."
+                                         },
+                                         {
+                                             "label":  "Screen",
+                                             "description":  "The whole screen flashes."
+                                         }
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|highContrastShortcut",
+                         "title":  "High contrast shortcut",
+                         "group":  "Accessibility",
+                         "short":  "Left Alt + left Shift + Print Screen turns high contrast on.",
+                         "description":  "Changes only the shortcut. You can still turn on contrast themes in Windows Settings.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|narratorShortcut",
+                         "title":  "Narrator shortcut",
+                         "group":  "Accessibility",
+                         "short":  "Windows + Ctrl + Enter starts the voice that reads the screen.",
+                         "description":  "Changes only the shortcut. Narrator itself stays in Windows.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|multilingual",
+                         "title":  "Suggestions in more languages",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "Text suggestions use every language you type in.",
+                         "description":  "Needs text suggestions and more than one language in Windows.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|touchKeySounds",
+                         "title":  "Touch keyboard sounds",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "A click for every key of the keyboard on the screen.",
+                         "description":  "Does not change your real keyboard.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|touchCapitals",
+                         "title":  "Touch keyboard capital letters",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "The keyboard on the screen starts sentences with a capital letter.",
+                         "description":  "Does not change your real keyboard.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|disabledDevices",
+                         "title":  "List devices that are turned off",
+                         "group":  "Sound behavior",
+                         "short":  "Shows turned off devices in the old Sound window.",
+                         "description":  "Off keeps the list in Control Panel \u003e Sound short.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|batterySaver",
+                         "title":  "Turn on battery saver",
+                         "group":  "Startup",
+                         "short":  "The battery level that turns battery saver on by itself.",
+                         "description":  "For laptops. Battery saver makes the screen darker and stops background work.",
+                         "kind":  "Choice",
+                         "default":  "Windows default",
+                         "choices":  [
+                                         {
+                                             "label":  "Windows default",
+                                             "description":  "You choose it in Windows Settings."
+                                         },
+                                         {
+                                             "label":  "Never",
+                                             "description":  "Battery saver never turns on by itself."
+                                         },
+                                         {
+                                             "label":  "10%",
+                                             "description":  "Battery saver turns on at 10 percent."
+                                         },
+                                         {
+                                             "label":  "20%",
+                                             "description":  "Battery saver turns on at 20 percent."
+                                         },
+                                         {
+                                             "label":  "30%",
+                                             "description":  "Battery saver turns on at 30 percent."
+                                         },
+                                         {
+                                             "label":  "50%",
+                                             "description":  "Battery saver turns on at 50 percent."
+                                         }
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|hybridSleep",
+                         "title":  "Hybrid sleep",
+                         "group":  "Startup",
+                         "short":  "Sleep also saves your open work on the drive.",
+                         "description":  "When the power goes out during sleep, nothing is lost. For desktops. It needs hibernation, which the profiles turn off on desktops.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|adaptiveBrightness",
+                         "title":  "Brightness follows the picture",
+                         "group":  "Startup",
+                         "short":  "The screen gets darker with dark pictures to save battery.",
+                         "description":  "For laptops whose screen can do this. Off keeps the brightness you chose.",
+                         "kind":  "Choice",
+                         "default":  "On battery",
+                         "choices":  [
+                                         {
+                                             "label":  "Off",
+                                             "description":  "The brightness never changes by itself."
+                                         },
+                                         {
+                                             "label":  "On battery",
+                                             "description":  "Only while the laptop is not plugged in."
+                                         },
+                                         {
+                                             "label":  "Always",
+                                             "description":  "Also while the laptop is plugged in."
+                                         }
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|sleepStudy",
+                         "title":  "Sleep reports",
+                         "group":  "Performance",
+                         "short":  "Windows writes down what used power during sleep.",
+                         "description":  "Off means less writing on the drive. The command powercfg /sleepstudy then has nothing to show.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|storeBackground",
+                         "title":  "Store apps in the background",
+                         "group":  "Performance",
+                         "short":  "Apps from the Store may work while they are closed.",
+                         "description":  "Off stops it for every account of this PC. Messages, alarms and mails of Store apps then come only while the app is open.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|powerThrottling",
+                         "title":  "Slow down background apps",
+                         "group":  "Performance",
+                         "short":  "Windows gives apps in the background less power.",
+                         "description":  "Saves power and heat. The profiles turn it off on desktops, so nothing is slowed down, and keep it on for laptops.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|activityModerator",
+                         "title":  "Pause desktop apps during sleep",
+                         "group":  "Performance",
+                         "short":  "A driver that stops programs while a laptop sleeps.",
+                         "description":  "The Desktop Activity Moderator. It only works on PCs with Modern Standby.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "A laptop can then use more battery and get warm while it sleeps."
+                     },
+                     {
+                         "id":  "win|insiderService",
+                         "title":  "Windows Insider service",
+                         "group":  "Performance",
+                         "short":  "Needed only for test versions of Windows.",
+                         "description":  "Off stops the service. You cannot join the Windows Insider Program then.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|diagnosticsHub",
+                         "title":  "Diagnostics Hub service",
+                         "group":  "Performance",
+                         "short":  "Collects data for programmers who use Visual Studio.",
+                         "description":  "Most people never need it.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|endTasks",
+                         "title":  "Close apps without asking",
+                         "group":  "Startup",
+                         "short":  "Shutting down closes every app at once.",
+                         "description":  "Windows normally shows a list of apps that are still open and waits for you.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "Work that you did not save is lost when you shut down, restart or sign out."
+                     },
+                     {
+                         "id":  "win|serviceShutdown",
+                         "title":  "Wait less for services",
+                         "group":  "Startup",
+                         "short":  "Windows gives its services 2 seconds to stop and not 5.",
+                         "description":  "Can make shutting down a little faster.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "A database or a backup that is still writing can be cut off and damaged."
+                     },
+                     {
+                         "id":  "win|hookTimeout",
+                         "title":  "Wait longer for mouse and keyboard tools",
+                         "group":  "Mouse \u0026 keyboard",
+                         "short":  "Gives tools such as AutoHotkey 1 second to answer.",
+                         "description":  "Windows turns such a tool off when it is too slow. More time helps when shortcuts stop working under load.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
                          "id":  "win|iconUserFiles",
                          "title":  "Your files on the desktop",
                          "group":  "Home screen",
@@ -7085,6 +8121,257 @@
                                              "label":  "12:00 to 6:00",
                                              "description":  "For the evening and the night."
                                          }
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|networkProtection",
+                         "title":  "Block dangerous websites everywhere",
+                         "group":  "Protection",
+                         "short":  "Microsoft Defender stops every program from opening known dangerous addresses.",
+                         "description":  "SmartScreen does this only in Edge. This does it for all programs.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|folderProtection",
+                         "title":  "Protect my folders from ransomware",
+                         "group":  "Protection",
+                         "short":  "Only known programs may change your documents and pictures.",
+                         "description":  "Called Controlled folder access in Windows Security. You can allow a program there.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "Many games and programs can no longer save in your Documents folder until you allow them in Windows Security."
+                     },
+                     {
+                         "id":  "win|defenderLoad",
+                         "title":  "Processor use of virus checks",
+                         "group":  "Protection",
+                         "short":  "How much of the processor a planned virus check may use.",
+                         "description":  "Applies to the checks that Microsoft Defender starts by itself. Lower is quieter but takes longer.",
+                         "kind":  "Choice",
+                         "default":  "Windows default",
+                         "choices":  [
+                                         {
+                                             "label":  "Windows default",
+                                             "description":  "Up to 50 percent."
+                                         },
+                                         {
+                                             "label":  "10%",
+                                             "description":  "Up to 10 percent."
+                                         },
+                                         {
+                                             "label":  "20%",
+                                             "description":  "Up to 20 percent."
+                                         },
+                                         {
+                                             "label":  "30%",
+                                             "description":  "Up to 30 percent."
+                                         }
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|defenderPriority",
+                         "title":  "Virus checks give way to other apps",
+                         "group":  "Protection",
+                         "short":  "Planned virus checks run with low priority.",
+                         "description":  "Games and programs come first while Microsoft Defender checks the PC.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|firewallNotices",
+                         "title":  "Firewall messages",
+                         "group":  "Protection",
+                         "short":  "Windows asks when a new program wants to accept connections.",
+                         "description":  "Off blocks such programs without asking.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|blockIncoming",
+                         "title":  "Block all incoming connections",
+                         "group":  "Protection",
+                         "short":  "The firewall also blocks the programs you allowed.",
+                         "description":  "Good for a public Wi-Fi. Browsing, downloads and most games work as before.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "Shared folders, Remote Desktop, casting and games that you host stop working."
+                     },
+                     {
+                         "id":  "win|healthReports",
+                         "title":  "Health page in Windows Security",
+                         "group":  "Protection",
+                         "short":  "The page \"Device performance and health\".",
+                         "description":  "Off hides the page with its report about drive space, battery and apps. The protection stays on.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|remoteDesktop",
+                         "title":  "Remote Desktop",
+                         "group":  "Data \u0026 sharing",
+                         "short":  "Use this PC from another PC.",
+                         "description":  "Opens the connection in the firewall too. Your account needs a password. Not available in Windows Home.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "Anyone in your network who knows your password can use this PC. Never open it to the internet."
+                     },
+                     {
+                         "id":  "win|networkQuestion",
+                         "title":  "Ask about new networks",
+                         "group":  "Network",
+                         "short":  "The question if other devices may find this PC.",
+                         "description":  "Off never asks. New networks are then public, which is the safer choice.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|publicFolder",
+                         "title":  "Share the Public folder",
+                         "group":  "Network",
+                         "short":  "Everyone in your network can open and change C:\\Users\\Public.",
+                         "description":  "Also needs \"Share folders of this PC\".",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "Every device in your network can read, change and delete the files in this folder."
+                     },
+                     {
+                         "id":  "win|sharePassword",
+                         "title":  "Password for shared folders",
+                         "group":  "Network",
+                         "short":  "Other devices need a name and a password of this PC.",
+                         "description":  "Off turns on the guest account of Windows for shared folders.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "Every device in your network can then open your shared folders without a password."
+                     },
+                     {
+                         "id":  "win|shareThrottling",
+                         "title":  "Slow down shared folders",
+                         "group":  "Network",
+                         "short":  "Windows limits file copies over slow connections.",
+                         "description":  "Off can make copies to other PCs a little faster and uses more of your network.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|driveAccess",
+                         "title":  "Network drives in admin apps",
+                         "group":  "Network",
+                         "short":  "Apps with administrator rights see your network drives too.",
+                         "description":  "Windows hides them there, so installers and tools do not find the drive letter.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "A bad program with administrator rights can then reach the files on your network drives."
+                     },
+                     {
+                         "id":  "win|timeServer",
+                         "title":  "Time server",
+                         "group":  "Time \u0026 region",
+                         "short":  "Where Windows gets the exact time from.",
+                         "description":  "Needs \"Set the time automatically\".",
+                         "kind":  "Choice",
+                         "default":  "Microsoft",
+                         "choices":  [
+                                         {
+                                             "label":  "Microsoft",
+                                             "description":  "The server of Windows."
+                                         },
+                                         {
+                                             "label":  "NTP Pool",
+                                             "description":  "Many free servers around the world."
+                                         },
+                                         {
+                                             "label":  "Cloudflare",
+                                             "description":  "A very fast server."
+                                         },
+                                         {
+                                             "label":  "Google",
+                                             "description":  "The server of Google."
+                                         }
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|oldPlayerOnline",
+                         "title":  "Old Media Player goes online",
+                         "group":  "Data \u0026 sharing",
+                         "short":  "The old player looks for covers and song names on the internet.",
+                         "description":  "Changes only Media Player (old). The new Media Player has its own settings.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  ""
+                     },
+                     {
+                         "id":  "win|microsoftAccounts",
+                         "title":  "Microsoft accounts",
+                         "group":  "Data \u0026 sharing",
+                         "short":  "You can add a Microsoft account to Windows.",
+                         "description":  "Off keeps this PC with local accounts. An account that is already in use goes on working.",
+                         "kind":  "Toggle",
+                         "default":  "On",
+                         "choices":  [
+
+                                     ],
+                         "warning":  "The Store, the Xbox app and games that need a Microsoft account may not let you sign in."
+                     },
+                     {
+                         "id":  "win|safeModeInstaller",
+                         "title":  "Uninstall programs in Safe Mode",
+                         "group":  "Advanced",
+                         "short":  "The Windows Installer also works in Safe Mode.",
+                         "description":  "Helps when a program or a driver stops Windows from starting normally.",
+                         "kind":  "Toggle",
+                         "default":  "Off",
+                         "choices":  [
+
                                      ],
                          "warning":  ""
                      },

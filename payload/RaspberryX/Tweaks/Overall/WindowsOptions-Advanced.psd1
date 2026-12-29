@@ -11,7 +11,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Wait less for apps that do not answer.'
             Description = 'Windows waits 5 seconds and not 20 for apps that are slow to close. Save your work before you shut down.'
             OnText      = 'Slow apps are closed after 5 seconds.'
@@ -70,7 +69,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'Show what Windows does at start and shutdown.'
             Description = 'Shows messages such as "Stopping services". Useful to see why a PC starts slowly.'
             OnText      = 'Windows shows each step.'
@@ -254,7 +252,6 @@
             Default     = 'auto'
             Windows     = 'auto'
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'Automatic, only when you start them, or turned off completely.'
             Description = 'You decide. Off closes the connection to Windows Update until you turn it on again.'
             Choices     = @(

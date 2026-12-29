@@ -13,8 +13,8 @@ import { tweakItems } from "./tweaks";
 /** Some drivers do not work with it, so it is only turned on again when it was turned off in the app. */
 const ONLY_IF_CHANGED = ["win|memoryIntegrity", "win|virtualSecurity"];
 
-/** The profile sets them: GPU scheduling is on for High-end, and Low-end turns SysMain off on slow drives. */
-const PROFILE_OWNS = ["win|gpuScheduling", "win|preload"];
+/** The profile sets them: GPU scheduling is on for High-end, and Low-end turns SysMain off on slow drives. Power throttling stays on for laptops. */
+const PROFILE_OWNS = ["win|gpuScheduling", "win|preload", "win|powerThrottling"];
 
 /** Formats of the clock and the date come from the country of the user, a profile never changes them. */
 const FORMATS = ["win|clockFormat", "win|firstDay", "win|dateFormat"];
@@ -38,7 +38,7 @@ export function ApplyMainProfile({ profile, onClose }: { profile: ProfileKey; on
     );
   }
   const off = new Set(config.disabled.map((k) => k.toLowerCase()));
-  const isOff = (i: { key: string }) => off.has(i.key.toLowerCase());
+  const isOff = (i: { keys: string[] }) => i.keys.some((k) => off.has(k.toLowerCase()));
   const back = Object.entries(items).flatMap(([kind, list]) => (kind === "apps" ? [] : list.filter(isOff)));
   const apps = items.apps.filter((i) => isOff(i) && !KEPT_KEYS.includes(i.key)).map((i) => i.title);
   if (!config.removeEdge) apps.unshift("Microsoft Edge");

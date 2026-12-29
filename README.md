@@ -36,7 +36,7 @@ Both ways use the same app with the same profiles, tweaks and settings.
 > The app is not signed, so Windows may show **"Windows protected your PC"**. Click **More info**, then **Run anyway**. Only do this with the file from our releases page.
 
 > [!IMPORTANT]
-> The tweaks are made and tested for a **fresh install** of Raspberry X OS. **Install on this PC** also works on a Windows that you already use, but a program or setting can act differently there. Back up your files first. To get rid of every change, Windows has to be installed again.
+> The tweaks are made and tested for a **fresh install** of Raspberry X OS. **Install on this PC** also works on a Windows that you already use, but a program or setting can act differently there. Back up your files first. **Revert changes** in the app brings back the old settings, but not the removed apps.
 
 > [!WARNING]
 > Installing from the USB stick deletes everything on the drive you choose.

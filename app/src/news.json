@@ -1,5 +1,16 @@
 {
-  "build": 2,
-  "date": "2026-12-28",
-  "news": []
+  "build": 3,
+  "date": "2026-12-30",
+  "news": [
+    "Revert changes: one button brings back your old Windows settings. Removed apps stay removed.",
+    "51 new switches, for example Remote Desktop, ClickLock and more sound and safety settings.",
+    "Change the name of your local account under System > This PC.",
+    "Create a restore point under System > This PC.",
+    "New settings: Power mode, Sleep button, Windows Sonic and Compress Windows.",
+    "Tweaks for all users and for your account are now one row, so the list is shorter.",
+    "Fewer messages: the app only tells you when a restart or a sign-out is needed.",
+    "Install on this PC now pins the app to the taskbar.",
+    "Fixed: Raspberry X power plans were doubled on Windows in other languages.",
+    "Turning printing off also hides Print in the right-click menu."
+  ]
 }

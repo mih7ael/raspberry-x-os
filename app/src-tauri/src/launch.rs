@@ -297,6 +297,83 @@ fn name_shortcut(file: &Path) -> windows::core::Result<()> {
     }
 }
 
+const PIN_POLICY: &str = r"SOFTWARE\Policies\Microsoft\Windows\Explorer";
+/// 1: Explorer has to read the pin. 2: done, so a user who removes the icon does not get it again.
+const PIN_MARK: &str = "TaskbarPin";
+
+/// No "Replace": the icons that the user has must stay. The ISO makes its own clean taskbar (FirstLogonCleanup.ps1).
+const PIN_LAYOUT: &str = r#"<?xml version="1.0" encoding="utf-8"?>
+<LayoutModificationTemplate xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification" xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout" xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout" xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout" Version="1">
+  <CustomTaskbarLayoutCollection>
+    <defaultlayout:TaskbarLayout>
+      <taskbar:TaskbarPinList>
+        <taskbar:DesktopApp DesktopApplicationLinkPath="%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\Raspberry X Manager.lnk" />
+      </taskbar:TaskbarPinList>
+    </defaultlayout:TaskbarLayout>
+  </CustomTaskbarLayoutCollection>
+</LayoutModificationTemplate>
+"#;
+
+fn pin_file() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|base| Path::new(&base).join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Raspberry X Manager.lnk"))
+}
+
+/// "Install on this PC": puts the app on the taskbar, one time. An update calls this too, for a PC that was installed before.
+/// Explorer reads the pins only when it starts, so it is restarted.
+pub fn pin_once() {
+    if preview_mode() || !crate::is_admin() || !is_own_pc() {
+        return;
+    }
+    let machine = RegKey::predef(HKEY_LOCAL_MACHINE);
+    let Ok((mark, _)) = machine.create_subkey(OS_KEY) else { return };
+    if mark.get_value::<u32, _>(PIN_MARK).is_ok() {
+        return;
+    }
+    let pinned = || pin_file().is_some_and(|file| file.is_file());
+    if pinned() {
+        let _ = mark.set_value(PIN_MARK, &2u32);
+        return;
+    }
+    let Ok((policy, _)) = machine.create_subkey(PIN_POLICY) else { return };
+    // Somebody else already manages the taskbar of this PC.
+    if policy.get_value::<String, _>("StartLayoutFile").is_ok_and(|file| !file.is_empty()) {
+        return;
+    }
+    let layout = app_root().join("TaskbarLayout.xml");
+    let written = std::fs::write(&layout, PIN_LAYOUT)
+        .and_then(|_| mark.set_value(PIN_MARK, &1u32))
+        .and_then(|_| policy.set_value("StartLayoutFile", &layout.to_string_lossy().as_ref()))
+        .and_then(|_| policy.set_value("LockedStartLayout", &1u32));
+    if written.is_ok() {
+        crate::new_explorer();
+        for _ in 0..40 {
+            if pinned() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(500));
+        }
+        if !pinned() {
+            crate::errorlog::note("taskbar pin", "Windows did not add the icon in 20 seconds.");
+        }
+    }
+    free_taskbar();
+}
+
+/// The taskbar is locked only until Explorer has read the pin. Also after a start that was cut off.
+pub fn free_taskbar() {
+    if preview_mode() || !crate::is_admin() || !is_own_pc() {
+        return;
+    }
+    let machine = RegKey::predef(HKEY_LOCAL_MACHINE);
+    let Ok((mark, _)) = machine.create_subkey(OS_KEY) else { return };
+    if mark.get_value::<u32, _>(PIN_MARK).is_ok_and(|v| v == 1) {
+        let unlocked = machine.create_subkey(PIN_POLICY).and_then(|(policy, _)| policy.set_value("LockedStartLayout", &0u32));
+        if unlocked.is_ok() {
+            let _ = mark.set_value(PIN_MARK, &2u32);
+        }
+    }
+}
+
 pub fn unregister() {
     if let Some(sid) = user_sid().filter(|_| !preview_mode()) {
         let _ = schtasks(&["/delete", "/tn", &task_name(&sid), "/f"]);

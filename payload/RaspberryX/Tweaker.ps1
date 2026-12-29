@@ -61,6 +61,10 @@
     For the app, with -Profile: sets only the tweaks named in the "apply" list of the options file again,
     checks them and writes tweak-repair.json. It removes no app and changes nothing else.
 
+.PARAMETER Revert
+    For the app: writes back the values from before Raspberry X that are in Config\before.json, and writes
+    revert-result.json. Removed apps do not come back.
+
 .PARAMETER RemoveApps
     For Windows Setup, before the first account exists: takes the chosen apps and Microsoft Edge out of the
     new Windows, so they are never installed. Writes apps-result.json. Apply looks for them again later.
@@ -81,6 +85,7 @@ param(
     [switch]$CheckTweaks,
     [switch]$RepairTweaks,
     [switch]$RemoveApps,
+    [switch]$Revert,
     [ValidateSet('', 'Low', 'Balanced', 'High')]
     [string]$InstallPowerPlan = '',
     [ValidateSet('Auto', 'Low', 'Balanced', 'High')]
@@ -93,15 +98,15 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $script:IsDryRun = [bool]$DryRun
-$script:IsNonInteractive = [bool]$NonInteractive -or [bool]$UnattendedApply -or [bool]$OptionsReport -or [bool]$ApplyOptions -or [bool]$OptionsServer -or [bool]$InstallPowerPlan -or [bool]$CheckTweaks -or [bool]$RepairTweaks -or [bool]$RemoveApps
+$script:IsNonInteractive = [bool]$NonInteractive -or [bool]$UnattendedApply -or [bool]$OptionsReport -or [bool]$ApplyOptions -or [bool]$OptionsServer -or [bool]$InstallPowerPlan -or [bool]$CheckTweaks -or [bool]$RepairTweaks -or [bool]$RemoveApps -or [bool]$Revert
 $script:ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 $script:FatalFailures = 0
 
-if ($script:IsNonInteractive -and -not ($script:IsDryRun -or $UnattendedApply -or $OptionsReport -or $ApplyOptions -or $OptionsServer -or $InstallPowerPlan -or $CheckTweaks -or $RepairTweaks -or $RemoveApps)) {
+if ($script:IsNonInteractive -and -not ($script:IsDryRun -or $UnattendedApply -or $OptionsReport -or $ApplyOptions -or $OptionsServer -or $InstallPowerPlan -or $CheckTweaks -or $RepairTweaks -or $RemoveApps -or $Revert)) {
     throw '-NonInteractive is allowed only with -DryRun or -UnattendedApply.'
 }
-if (@($OptionsReport, $ApplyOptions, $OptionsServer, $UnattendedApply, $InstallPowerPlan, $CheckTweaks, $RepairTweaks, $RemoveApps | Where-Object { $_ }).Count -gt 1) {
-    throw 'Use only one of -OptionsReport, -ApplyOptions, -OptionsServer, -InstallPowerPlan, -CheckTweaks, -RepairTweaks, -RemoveApps and -UnattendedApply.'
+if (@($OptionsReport, $ApplyOptions, $OptionsServer, $UnattendedApply, $InstallPowerPlan, $CheckTweaks, $RepairTweaks, $RemoveApps, $Revert | Where-Object { $_ }).Count -gt 1) {
+    throw 'Use only one of -OptionsReport, -ApplyOptions, -OptionsServer, -InstallPowerPlan, -CheckTweaks, -RepairTweaks, -RemoveApps, -Revert and -UnattendedApply.'
 }
 if (($CheckTweaks -or $RepairTweaks) -and $Profile -eq 'Auto') {
     throw '-CheckTweaks and -RepairTweaks need -Profile Low, Balanced or High.'
@@ -374,6 +379,7 @@ function Build-WindowsOptionsPlan {
                 Restart     = $(if ($opt.ContainsKey('Restart')) { [string]$opt.Restart } else { '' })
                 OnlyWhenSet = [bool]($opt.ContainsKey('OnlyWhenSet') -and $opt.OnlyWhenSet)
                 Warning     = [string]$opt['Warning']
+                WarnOn      = [bool]$opt['WarnOn']
                 OnText      = $onText
                 OffText     = $offText
                 Choices     = @($choiceList)
@@ -382,6 +388,325 @@ function Build-WindowsOptionsPlan {
     $script:WindowsOptionPlan = @($options)
     $script:OptionRegPlan = $registry
     $script:WallpaperMode = $wallpaper
+}
+
+# ---------- the values from before, for "Revert changes" ----------
+# Config\before.json has the first value of everything Raspberry X changes. It is written right before a change and
+# an entry is never replaced, so Revert always goes back to the time before Raspberry X.
+$script:Before = $null
+$script:BeforeNew = $false
+
+# The app gives a temporary -ConfigRoot for a single switch, so this is always the folder next to this script.
+function Get-BeforePath { return (Join-Path $script:ScriptRoot 'Config\before.json') }
+
+function Read-Before {
+    if ($script:Before) { return }
+    $script:BeforeNew = $false
+    $script:Before = @{ Schema = 1; At = (Get-Date).ToString('o'); Late = $false; PowerPlan = ''; Registry = @{}; Services = @{}; Tasks = @{}; Commands = @(); Work = @() }
+    $path = Get-BeforePath
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        $saved = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($name in @('At', 'Late', 'PowerPlan')) { $script:Before[$name] = $saved.$name }
+        foreach ($name in @('Commands', 'Work')) { $script:Before[$name] = @($saved.$name | Where-Object { $_ }) }
+        foreach ($name in @('Registry', 'Services', 'Tasks')) { foreach ($item in $saved.$name.PSObject.Properties) { $script:Before[$name][$item.Name] = $item.Value } }
+        return
+    }
+    # Applied by a version that saved nothing: the values of today are already the ones of Raspberry X.
+    $script:Before.Late = Test-Path -LiteralPath (Join-Path (Split-Path -Parent $path) 'setup.json') -PathType Leaf
+    $script:BeforeNew = $true
+}
+
+function Save-Before {
+    if (-not $script:BeforeNew) { return }
+    $path = Get-BeforePath
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $path) | Out-Null
+    # A PC that turns off in the middle must not leave half a file.
+    [IO.File]::WriteAllText($path + '.new', ($script:Before | ConvertTo-Json -Depth 6 -Compress), (New-Object Text.UTF8Encoding($false)))
+    Move-Item -LiteralPath ($path + '.new') -Destination $path -Force
+    $script:BeforeNew = $false
+}
+
+function Add-BeforeRegistry {
+    param([string]$Scope, [string]$Path, [string]$Name)
+    if ($Name -in @('(key)', 'x')) { $Name = '(default)' }
+    $id = '{0}|{1}|{2}' -f $Scope, $Path, $Name
+    if ($script:Before.Registry.ContainsKey($id)) { return }
+    $root = if ($Scope -eq 'HKCU') { [Microsoft.Win32.Registry]::CurrentUser } else { [Microsoft.Win32.Registry]::LocalMachine }
+    $item = @{ Exists = $false; Type = ''; Value = $null; Made = '' }
+    $key = $null
+    try { $key = $root.OpenSubKey($Path) } catch { return }
+    if ($key) {
+        $real = if ($Name -eq '(default)') { '' } else { $Name }
+        if (@($key.GetValueNames()) -contains $real) {
+            $item.Exists = $true
+            $item.Type = [string]$key.GetValueKind($real)
+            $item.Value = $key.GetValue($real, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+            if ($item.Value -is [byte[]]) { $item.Value = [Convert]::ToBase64String($item.Value) }
+        }
+        $key.Close()
+    }
+    else {
+        # The first folder of the path that does not exist yet. Revert takes it away again when it is empty.
+        $part = $Path
+        while ($part) {
+            $item.Made = $part
+            $part = Split-Path -Parent $part
+            if (-not $part) { break }
+            $up = $null
+            try { $up = $root.OpenSubKey($part) } catch { break }
+            if ($up) { $up.Close(); break }
+        }
+    }
+    $script:Before.Registry[$id] = $item
+    $script:BeforeNew = $true
+}
+
+function Add-BeforeEntries {
+    param($Entries)
+    if ($script:IsDryRun) { return }
+    Read-Before
+    foreach ($entry in @($Entries)) {
+        if (-not $entry) { continue }
+        if (-not (Test-EntryFits -Path $entry.Path -Needs ([string]$entry.Needs))) { continue }
+        Add-BeforeRegistry -Scope $entry.Scope -Path $entry.Path -Name $entry.Name
+        if ($entry.PSObject.Properties['Action'] -and $entry.Action -eq 'Set' -and $entry.Key -match '^opt\|(win\|[^|]+)\|' -and $script:WorkOptions -contains $Matches[1] -and $script:Before.Work -notcontains $Matches[1]) {
+            $script:Before.Work += $Matches[1]
+            $script:BeforeNew = $true
+        }
+    }
+    Close-RegistryNow
+}
+
+function Save-BeforeApply {
+    # Everything that a profile changes, right before it does.
+    if ($script:IsDryRun) { return }
+    Read-Before
+    Add-BeforeEntries -Entries (@($script:RegPlan) + @($script:OptionRegPlan) + @(Get-PrintMenuEntries))
+    foreach ($entry in $script:ServicePlan) {
+        if ($script:Before.Services.ContainsKey($entry.Name)) { continue }
+        $start = Get-RegistryNow -Scope 'HKLM' -Path ('SYSTEM\CurrentControlSet\Services\' + $entry.Name) -Name 'Start'
+        if ($null -ne $start) { $script:Before.Services[$entry.Name] = [int]$start; $script:BeforeNew = $true }
+    }
+    Close-RegistryNow
+    $scheduler = New-Object -ComObject Schedule.Service
+    $scheduler.Connect()
+    foreach ($entry in $script:TaskPlan) {
+        $id = $entry.Path + $entry.Name
+        if ($script:Before.Tasks.ContainsKey($id)) { continue }
+        try { $script:Before.Tasks[$id] = [bool]$scheduler.GetFolder($entry.Path.TrimEnd('\')).GetTask($entry.Name).Enabled; $script:BeforeNew = $true } catch { }
+    }
+    foreach ($entry in $script:CommandPlan) {
+        if ($entry.Program -eq 'reg.exe') { Add-BeforeRegistry -Scope 'HKCU' -Path ($entry.Arguments[1] -replace '^HKCU\\', '') -Name $entry.Arguments[3] }
+        elseif ($entry.Program -eq 'setx.exe') { Add-BeforeRegistry -Scope 'HKLM' -Path 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment' -Name $entry.Arguments[0] }
+        elseif ($script:Before.Commands -notcontains $entry.Key) { $script:Before.Commands += $entry.Key; $script:BeforeNew = $true }
+    }
+    # Written by the functions for the wallpaper, the accent color and the visual effects.
+    foreach ($name in @('Wallpaper', 'WallpaperStyle', 'TileWallpaper', 'UserPreferencesMask')) { Add-BeforeRegistry -Scope 'HKCU' -Path 'Control Panel\Desktop' -Name $name }
+    Add-BeforeRegistry -Scope 'HKCU' -Path 'Control Panel\Colors' -Name 'Background'
+    foreach ($name in @('AccentPalette', 'AccentColorMenu', 'StartColorMenu')) { Add-BeforeRegistry -Scope 'HKCU' -Path 'Software\Microsoft\Windows\CurrentVersion\Explorer\Accent' -Name $name }
+    foreach ($name in @('AccentColor', 'ColorizationColor', 'ColorizationAfterglow')) { Add-BeforeRegistry -Scope 'HKCU' -Path 'Software\Microsoft\Windows\DWM' -Name $name }
+    foreach ($scope in @('HKLM', 'HKCU')) { Add-BeforeRegistry -Scope $scope -Path 'SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name 'ConfigureStartPins' }
+    Add-BeforeRegistry -Scope 'HKLM' -Path 'SOFTWARE\Microsoft\PolicyManager\current\device\Start' -Name 'ConfigureStartPins'
+    $picture = 'SOFTWARE\Microsoft\Windows\CurrentVersion\AccountPicture\Users\' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    foreach ($size in @(32, 40, 48, 64, 96, 192, 208, 240, 424, 448, 1080)) { Add-BeforeRegistry -Scope 'HKLM' -Path $picture -Name ('Image' + $size) }
+    if (-not $script:Before.PowerPlan) {
+        $script:Before.PowerPlan = [string](Get-RegistryNow -Scope 'HKLM' -Path 'SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes' -Name 'ActivePowerScheme')
+        Close-RegistryNow
+        $script:BeforeNew = $true
+    }
+    Save-Before
+}
+
+function Restore-RegistryValue {
+    param([string]$Id, $Item)
+    $scope, $path, $name = $Id -split '\|', 3
+    $root = if ($scope -eq 'HKCU') { [Microsoft.Win32.Registry]::CurrentUser } else { [Microsoft.Win32.Registry]::LocalMachine }
+    $real = if ($name -eq '(default)') { '' } else { $name }
+    if ($Item.Exists) {
+        $value = $Item.Value
+        switch ($Item.Type) {
+            'Binary' { $value = [Convert]::FromBase64String([string]$value) }
+            'MultiString' { $value = [string[]]@($value) }
+            'DWord' { $value = [BitConverter]::ToInt32([BitConverter]::GetBytes([int64]$value), 0) }
+            'QWord' { $value = [int64]$value }
+            default { $value = [string]$value }
+        }
+        $key = $root.CreateSubKey($path)
+        $key.SetValue($real, $value, [Microsoft.Win32.RegistryValueKind]$Item.Type)
+        $key.Close()
+        Set-AppPermission -Scope $scope -Path $path -Name $name -Value $value
+        return
+    }
+    $key = $root.OpenSubKey($path, $true)
+    if ($key) { $key.DeleteValue($real, $false); $key.Close() }
+    # Only folders that were not there before, and only while they are empty.
+    $part = $path
+    while ($Item.Made -and $part.Length -ge ([string]$Item.Made).Length) {
+        $key = $root.OpenSubKey($part)
+        if ($key) {
+            $empty = $key.ValueCount -eq 0 -and $key.SubKeyCount -eq 0
+            $key.Close()
+            if (-not $empty) { break }
+            # An empty folder does nothing. Windows protects a few of them.
+            try { $root.DeleteSubKey($part, $false) } catch { break }
+        }
+        $part = Split-Path -Parent $part
+        if (-not $part) { break }
+    }
+}
+
+function Invoke-Revert {
+    if (-not (Test-Path -LiteralPath (Get-BeforePath) -PathType Leaf)) { throw 'The values from before were not saved on this PC.' }
+    Read-Before
+    $ok = 0
+    $failed = New-Object System.Collections.ArrayList
+    if ($script:IsDryRun) {
+        [pscustomobject]@{ DryRun = $true; Restored = 0; Failed = @(); Planned = $script:Before.Registry.Count + $script:Before.Services.Count + $script:Before.Tasks.Count } |
+            ConvertTo-Json | Set-Content -LiteralPath (Join-Path $script:LogRoot 'revert-result.json') -Encoding UTF8
+        return
+    }
+    # Shares, firewall rules and the guest account are no registry values.
+    foreach ($key in @($script:Before.Work)) {
+        $option = @((Get-WindowsOptionsDefinition).Options | Where-Object { $_.Key -eq $key })[0]
+        if ($option) { try { Invoke-OptionWork -Key $key -Value $option.Windows } catch { [void]$failed.Add($key); Write-Log ('Revert failed: {0} - {1}' -f $key, $_.Exception.Message) 'WARN' } }
+    }
+    foreach ($id in @($script:Before.Registry.Keys)) {
+        try { Restore-RegistryValue -Id $id -Item $script:Before.Registry[$id]; $ok++ }
+        catch {
+            $scope, $path, $name = $id -split '\|', 3
+            if (Test-WidgetsEntry ([pscustomobject]@{ Path = $path; Name = $name })) { continue }
+            # Windows protects the keys of a few services. Its own program for services may change them.
+            if ($name -eq 'Start' -and $path -match '^SYSTEM\\CurrentControlSet\\Services\\([A-Za-z0-9_.]+)$' -and (Set-ServiceStart -Name $Matches[1] -Start $script:Before.Registry[$id].Value)) { $ok++; continue }
+            [void]$failed.Add($id)
+            Write-Log ('Revert failed: {0} - {1}' -f $id, $_.Exception.Message) 'WARN'
+        }
+    }
+    foreach ($name in @($script:Before.Services.Keys)) {
+        if (-not (Get-Service -Name $name -ErrorAction SilentlyContinue)) { continue }
+        if (Set-ServiceStart -Name $name -Start $script:Before.Services[$name]) { $ok++ } else { [void]$failed.Add('svc|' + $name) }
+    }
+    $scheduler = New-Object -ComObject Schedule.Service
+    $scheduler.Connect()
+    foreach ($id in @($script:Before.Tasks.Keys)) {
+        if (-not $script:Before.Tasks[$id]) { continue }
+        $at = $id.LastIndexOf('\')
+        $folder = $id.Substring(0, $at)
+        try { $scheduler.GetFolder($folder).GetTask($id.Substring($at + 1)).Enabled = $true; $ok++ }
+        catch { if ($_.Exception.HResult -ne -2147024894) { [void]$failed.Add('task|' + $id) } }
+    }
+    $undo = @{}
+    foreach ($command in @((Get-OverallTweakDefinition).CommandsToRun)) { if ($command['Undo']) { $undo[('cmd|{0}|{1}' -f $command.Program, ($command.Arguments -join ' '))] = $command } }
+    foreach ($key in @($script:Before.Commands)) {
+        if (-not $undo.ContainsKey($key)) { continue }
+        $start = New-Object System.Diagnostics.ProcessStartInfo $undo[$key].Program, (@($undo[$key].Undo) -join ' ')
+        $start.UseShellExecute = $false
+        $start.CreateNoWindow = $true
+        $process = [System.Diagnostics.Process]::Start($start)
+        # Turning features of Windows on again takes a few minutes.
+        $wait = if ($undo[$key].Program -eq 'dism.exe') { 600000 } else { 60000 }
+        if (-not $process.WaitForExit($wait)) { $process.Kill() }
+        elseif ($process.ExitCode -in @(0, 3010)) { $ok++ }
+        # Many virtual machines and some PCs have no hibernation, so a refusal is no problem.
+        else { Write-Log ('Undo exited with code {0}: {1}' -f $process.ExitCode, $key) 'WARN' }
+    }
+    if ($script:Before.PowerPlan -match '^[0-9a-f-]{36}$') {
+        & "$env:SystemRoot\System32\powercfg.exe" /setactive $script:Before.PowerPlan 2>$null
+        if ($LASTEXITCODE -ne 0) { & "$env:SystemRoot\System32\powercfg.exe" /setactive '381b4222-f694-41f0-9685-ff5bb260df2e' 2>$null }
+    }
+    $picture = [string](Get-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue).Wallpaper
+    if ($picture) { Update-DesktopWallpaper -Path $picture }
+    Write-Log ('Reverted {0} values, failed: {1}' -f $ok, $failed.Count) 'OK'
+    [pscustomobject]@{ DryRun = $false; Restored = $ok; Failed = @($failed) } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $script:LogRoot 'revert-result.json') -Encoding UTF8
+    # The next apply saves the values of that time again.
+    if ($failed.Count -eq 0) { Remove-Item -LiteralPath (Get-BeforePath) -Force }
+}
+
+# ---------- work of an option that is more than a registry value ----------
+$script:WorkOptions = @('win|remoteDesktop', 'win|publicFolder', 'win|sharePassword', 'win|timeServer', 'win|autoTime')
+
+function Set-ServiceStart {
+    param([string]$Name, [int]$Start)
+    $mode = @{ 0 = 'boot'; 1 = 'system'; 2 = 'auto'; 3 = 'demand'; 4 = 'disabled' }[$Start]
+    if ($Start -eq 2 -and (Get-ItemProperty -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Services\' + $Name) -ErrorAction SilentlyContinue).DelayedAutostart -eq 1) { $mode = 'delayed-auto' }
+    $null = & "$env:SystemRoot\System32\sc.exe" config $Name start= $mode
+    return ($LASTEXITCODE -eq 0)
+}
+
+function Set-GuestForShares {
+    # The switch "Password-protected sharing" of the old Control Panel: the guest account and its right to come over the network.
+    param([bool]$Allowed)
+    $guest = Get-LocalUser | Where-Object { $_.SID.Value -like 'S-1-5-21-*-501' } | Select-Object -First 1
+    if (-not $guest) { throw 'Windows has no guest account.' }
+    if ($Allowed) { Enable-LocalUser -SID $guest.SID } else { Disable-LocalUser -SID $guest.SID }
+    $work = Join-Path $script:LogRoot ('rights-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $work | Out-Null
+    try {
+        $file = Join-Path $work 'rights.inf'
+        $null = & "$env:SystemRoot\System32\secedit.exe" /export /cfg $file /areas USER_RIGHTS /quiet
+        $line = @(Get-Content -LiteralPath $file | Where-Object { $_ -match '^SeDenyNetworkLogonRight\s*=' })[0]
+        # The guest stands there as its number or with its name.
+        $names = @(($line -split '=', 2)[1] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -ne $guest.Name -and $_ -ne ('*' + $guest.SID.Value) -and $_ -ne '*S-1-5-32-546' })
+        if (-not $Allowed) { $names += '*' + $guest.SID.Value }
+        @('[Unicode]', 'Unicode=yes', '[Version]', 'signature="$CHICAGO$"', 'Revision=1', '[Privilege Rights]', ('SeDenyNetworkLogonRight = ' + ($names -join ','))) | Set-Content -LiteralPath $file -Encoding Unicode
+        $null = & "$env:SystemRoot\System32\secedit.exe" /configure /db (Join-Path $work 'rights.sdb') /cfg $file /areas USER_RIGHTS /quiet
+        if ($LASTEXITCODE -ne 0) { throw 'Windows did not change the right of the guest account.' }
+    }
+    finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+function Invoke-OptionWork {
+    # Runs after the registry values of an option were written.
+    param([string]$Key, $Value)
+    switch ($Key) {
+        'win|remoteDesktop' {
+            # The rules are called "Remote Desktop" in every language by this number.
+            $enabled = if ($Value) { 'True' } else { 'False' }
+            Set-NetFirewallRule -Group '@FirewallAPI.dll,-28752' -Enabled $enabled -ErrorAction Stop
+        }
+        'win|publicFolder' {
+            $share = Get-SmbShare -Name 'Public' -ErrorAction SilentlyContinue
+            if ($share -and $share.Path -ne $env:PUBLIC) { throw 'Another folder is already shared with the name Public.' }
+            if ($Value -and -not $share) {
+                $everyone = (New-Object Security.Principal.SecurityIdentifier 'S-1-1-0').Translate([Security.Principal.NTAccount]).Value
+                New-SmbShare -Name 'Public' -Path $env:PUBLIC -FullAccess $everyone -ErrorAction Stop | Out-Null
+                $null = & "$env:SystemRoot\System32\icacls.exe" $env:PUBLIC /grant '*S-1-1-0:(OI)(CI)M' /q
+            }
+            elseif (-not $Value -and $share) {
+                Remove-SmbShare -Name 'Public' -Force -ErrorAction Stop
+                $null = & "$env:SystemRoot\System32\icacls.exe" $env:PUBLIC /remove:g '*S-1-1-0' /q
+            }
+        }
+        'win|sharePassword' { Set-GuestForShares -Allowed (-not $Value) }
+        { $_ -in 'win|timeServer', 'win|autoTime' } {
+            if ((Get-Service -Name W32Time -ErrorAction SilentlyContinue).Status -eq 'Running') { $null = & "$env:SystemRoot\System32\w32tm.exe" /config /update }
+        }
+    }
+}
+
+function Sync-OptionServices {
+    # A service that was turned off stops now, and one that was turned on starts now. True when only a restart can finish it.
+    param($Entries)
+    $restart = $false
+    foreach ($entry in @($Entries)) {
+        if ($entry.Name -ne 'Start' -or $entry.Path -notmatch '^SYSTEM\\CurrentControlSet\\Services\\([A-Za-z0-9_.]+)$') { continue }
+        $name = $Matches[1]
+        $service = Get-Service -Name $name -ErrorAction SilentlyContinue
+        # Drivers are not in this list. They change with the next start.
+        if (-not $service -or [string]$service.ServiceType -match 'Driver') { continue }
+        try {
+            if ([int]$entry.Value -eq 4 -and [string]$service.Status -ne 'Stopped') { Stop-Service -InputObject $service -Force -NoWait -ErrorAction Stop -WarningAction SilentlyContinue }
+            elseif ([int]$entry.Value -eq 2 -and [string]$service.Status -eq 'Stopped') { $service.Start() }
+        }
+        catch { $restart = $true; Write-Log ('Service {0} changes with the next restart: {1}' -f $name, $_.Exception.Message) 'INFO' }
+    }
+    return $restart
+}
+
+function Get-PrintMenuEntries {
+    # Printing is off in every profile, so Print goes away from the right-click menus. The option "Printing" brings both back.
+    if ($script:Options.Windows.ContainsKey('win|printing') -or @($script:ServicePlan | Where-Object { $_.Name -eq 'Spooler' }).Count -eq 0) { return @() }
+    $option = @((Get-WindowsOptionsDefinition).Options | Where-Object { $_.Key -eq 'win|printing' })[0]
+    return @($option.Off | Where-Object { $_['Optional'] } | ForEach-Object { [pscustomobject]@{ Key = 'print'; Scope = $_.Scope; Path = $_.Path; Name = $_.Name; Type = 'String'; Value = ''; Needs = $_.Needs; Action = 'Set'; Part = ''; Bit = 0; Base = '' } })
 }
 
 function Get-CustomWallpaperPath {
@@ -476,7 +801,7 @@ function Set-OptionRegistryEntry {
     if (-not (Test-EntryFits -Path $Entry.Path -Needs ([string]$Entry.Needs))) { return }
     if ($Entry.Action -eq 'RemoveKey') {
         # Deletes a whole key, so only the few keys that Raspberry X itself makes are allowed.
-        if ($Entry.Path -notmatch '^(?i:Software\\Classes\\CLSID\\\{[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\}|SOFTWARE\\Classes\\ms-gam(ebar|ebarservices|ingoverlay)\\shell|SOFTWARE\\Classes\\(\*|Directory)\\shell\\runas)$') {
+        if ($Entry.Path -notmatch '^(?i:Software\\Classes\\CLSID\\\{[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\}|SOFTWARE\\Classes\\ms-gam(ebar|ebarservices|ingoverlay)\\shell|SOFTWARE\\Classes\\(\*|Directory)\\shell\\runas|SYSTEM\\CurrentControlSet\\Control\\(Network\\NewNetworkWindowOff|SafeBoot\\(Minimal|Network)\\MSIServer))$') {
             throw 'This key must not be deleted.'
         }
         if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction Stop }
@@ -501,7 +826,14 @@ function Set-OptionRegistryEntry {
         if ($item) { $pieces = @([string]$item.($Entry.Name) -split ';' | Where-Object { $_ -and ($_ -split '=', 2)[0] -ne $Entry.Part }) }
         $value = (@($pieces) + ('{0}={1}' -f $Entry.Part, $Entry.Value) -join ';') + ';'
     }
-    if ($Entry.Bit) {
+    if ($Entry.Bit -and $Entry.Type -eq 'Binary') {
+        # Windows keeps many switches in the first four bytes of UserPreferencesMask. The others must stay.
+        $value = [byte[]](Get-ItemProperty -LiteralPath $target -Name $Entry.Name -ErrorAction Stop).($Entry.Name)
+        $number = [BitConverter]::ToInt32($value, 0)
+        $number = if ([string]$Entry.Value -eq '1') { $number -bor $Entry.Bit } else { $number -band (-bnot $Entry.Bit) }
+        [BitConverter]::GetBytes([int]$number).CopyTo($value, 0)
+    }
+    elseif ($Entry.Bit) {
         $item = Get-ItemProperty -LiteralPath $target -Name $Entry.Name -ErrorAction SilentlyContinue
         $text = ''
         if ($item) { $text = [string]$item.($Entry.Name) }
@@ -545,7 +877,8 @@ function Test-OptionEntries {
         }
         if ($entry['Bit']) {
             $number = 0
-            if (-not [int]::TryParse([string]$item, [ref]$number)) { return $false }
+            if ($item -is [array]) { $number = [BitConverter]::ToInt32([byte[]]$item, 0) }
+            elseif (-not [int]::TryParse([string]$item, [ref]$number)) { return $false }
             if ((($number -band $entry.Bit) -ne 0) -ne ([string]$entry.Value -eq '1')) { return $false }
             continue
         }
@@ -574,7 +907,10 @@ function Test-OptionMissing {
     # True when this PC has nothing behind the option, for example no NVIDIA driver. The app then leaves it out.
     param($Option)
     $entries = @($Option['On'])
-    if (-not $Option['On']) { return $false }
+    if (-not $Option['On']) { $entries = @(@($Option['Choices'])[0]['Registry']) }
+    if (-not $entries[0]) { return $false }
+    # Windows Home can only connect to other PCs.
+    if ([string]$Option.Key -eq 'win|remoteDesktop') { return ([string](Get-RegistryNow -Scope 'HKLM' -Path 'SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'EditionID') -like 'Core*') }
     # The guard driver of Windows (UCPD) lets no other program change this value, not even with administrator rights.
     if ([string]$Option.Key -eq 'win|taskbarWidgets') { return (Test-WidgetsGuarded) }
     foreach ($entry in $entries) { if (-not $entry['Needs'] -and -not $entry.Path.StartsWith('SYSTEM\CurrentControlSet\Services\')) { return $false } }
@@ -593,6 +929,7 @@ function Get-OptionCurrentValue {
         if ($picture -eq (Get-CustomWallpaperPath)) { return 'custom' }
         return 'keep'
     }
+    if ([string]$Option.Key -eq 'win|publicFolder') { return ($null -ne (Get-RegistryNow -Scope 'HKLM' -Path 'SYSTEM\CurrentControlSet\Services\LanmanServer\Shares' -Name 'Public')) }
     # Real-time protection can also be turned off in Windows Security, without the policy of the app.
     if ([string]$Option.Key -eq 'win|defender' -and (Test-DefenderOff)) { return $false }
     if ([string]$Option.Kind -eq 'Toggle') {
@@ -621,6 +958,7 @@ function Get-OptionWatchList {
     $list = New-Object 'System.Collections.Generic.SortedSet[string]'
     [void]$list.Add('HKCU|Control Panel\Desktop|Wallpaper')
     [void]$list.Add('HKLM|SOFTWARE\Microsoft\Windows Defender\Real-Time Protection|DisableRealtimeMonitoring')
+    [void]$list.Add('HKLM|SYSTEM\CurrentControlSet\Services\LanmanServer\Shares|Public')
     foreach ($opt in @((Get-WindowsOptionsDefinition).Options)) {
         $entries = @($opt['On']) + @($opt['Off'])
         foreach ($choice in @($opt['Choices'])) { if ($choice) { $entries += @($choice['Registry']) } }
@@ -666,12 +1004,25 @@ function Invoke-OptionsApply {
         }
     }
     $script:OptionRegPlan = $selected
+    $script:Before = $null
+    Add-BeforeEntries -Entries $selected
+    if (-not $script:IsDryRun) { Save-Before }
+    $work = @($keys | Where-Object { -not $script:IsDryRun -and $script:WorkOptions -contains $_ })
+    $later = @('win|timeServer', 'win|autoTime')
+    # The work comes first, so nothing is written when Windows refuses it. The time service reads the new value itself.
+    foreach ($key in @($work | Where-Object { $later -notcontains $_ })) { Invoke-OptionWork -Key $key -Value @($script:WindowsOptionPlan | Where-Object { $_.Key -eq $key })[0].Value }
     Invoke-OptionRegistryPlan
+    $restart = $false
+    if (-not $script:IsDryRun -and $script:OptRegFail -eq 0) {
+        $restart = Sync-OptionServices -Entries $selected
+        foreach ($key in @($work | Where-Object { $later -contains $_ })) { Invoke-OptionWork -Key $key -Value @($script:WindowsOptionPlan | Where-Object { $_.Key -eq $key })[0].Value }
+    }
     if ($keys -contains 'win|background') { Set-RaspberryXWallpaper }
     elseif ($keys -contains 'win|backgroundFit') { Update-DesktopWallpaper }
     [pscustomobject]@{
         DryRun           = $script:IsDryRun
         Applied          = $keys
+        Restart          = $restart
         RegistryApplied  = $script:OptRegOk
         RegistryFailed   = $script:OptRegFail
         WallpaperMode    = $script:WallpaperMode
@@ -1260,7 +1611,9 @@ function Add-RegValue {
         [ValidateSet('DWord', 'String')][string]$Type = 'DWord',
         [string]$Note = '',
         [string]$When = '',
-        [string]$Level = ''
+        [string]$Level = '',
+        [string]$Row = '',
+        [string]$Needs = ''
     )
     [void]$script:RegPlan.Add([pscustomobject]@{
             Key   = ('reg|{0}|{1}|{2}|{3}' -f $Scope, $Path, $Name, $When)
@@ -1272,6 +1625,8 @@ function Add-RegValue {
             When  = $When
             Note  = $Note
             Level = $Level
+            Row   = $Row
+            Needs = $Needs
         })
 }
 
@@ -1299,7 +1654,7 @@ function Add-RegEntries {
             [void]$script:Skipped.Registry.Add([pscustomobject]@{
                     Key = $key; Scope = [string]$entry.Scope; Path = [string]$entry.Path; Name = [string]$entry.Name
                     Type = $(if ($entry.ContainsKey('Type') -and $entry.Type) { [string]$entry.Type } else { 'DWord' })
-                    Value = $entry.Value; When = $condition; Note = [string]$entry['Note']; Level = [string]$entry['Level']
+                    Value = $entry.Value; When = $condition; Note = [string]$entry['Note']; Level = [string]$entry['Level']; Row = [string]$entry['Row']
                 })
             continue
         }
@@ -1307,7 +1662,7 @@ function Add-RegEntries {
         if ($entry.ContainsKey('Type') -and $entry.Type) { $type = [string]$entry.Type }
         $note = ''
         if ($entry.ContainsKey('Note')) { $note = [string]$entry.Note }
-        Add-RegValue -Scope ([string]$entry.Scope) -Path ([string]$entry.Path) -Name ([string]$entry.Name) -Value $entry.Value -Type $type -Note $note -When $condition -Level ([string]$entry['Level'])
+        Add-RegValue -Scope ([string]$entry.Scope) -Path ([string]$entry.Path) -Name ([string]$entry.Name) -Value $entry.Value -Type $type -Note $note -When $condition -Level ([string]$entry['Level']) -Row ([string]$entry['Row']) -Needs ([string]$entry['Needs'])
     }
 }
 
@@ -1343,6 +1698,7 @@ function Get-ChangedTweaks {
             if ($entry.Needs) { $test['Needs'] = $entry.Needs }
             if ($entry.Optional) { $test['Optional'] = $true }
         }
+        elseif ($entry.Needs) { $test['Needs'] = $entry.Needs }
         if (Test-OptionEntries -Entries @($test)) { continue }
         if ((Test-WidgetsEntry $entry) -and (Test-WidgetsGuarded)) { continue }
         $title = $entry.Note
@@ -1352,7 +1708,7 @@ function Get-ChangedTweaks {
             if ($Matches[1] -eq 'win|defender') { continue }
             $option = $options[$Matches[1]]
             $title = $option.Name
-            if ($option.Kind -eq 'Toggle') { if (-not $option.Value) { $warning = $option.Warning } }
+            if ($option.Kind -eq 'Toggle') { if ([bool]$option.Value -eq $option.WarnOn) { $warning = $option.Warning } }
             else { $warning = [string](@($option.Choices | Where-Object { $_.Value -eq $option.Value })[0].Warning) }
         }
         [void]$changed.Add([pscustomobject]@{ Key = $entry.Key; Kind = 'setting'; Title = [string]$title; Name = [string]$entry.Name; Warning = [string]$warning })
@@ -1397,6 +1753,7 @@ function Invoke-TweakCheck {
     $script:TaskPlan = New-Object System.Collections.ArrayList (, @($all.Task | Where-Object { $keys -contains $_.Key }))
     $planned = $script:RegPlan.Count + $script:OptionRegPlan.Count + $script:ServicePlan.Count + $script:TaskPlan.Count
     if ($planned -eq 0) { throw 'No known tweak was given in the "apply" list.' }
+    Save-BeforeApply
     Invoke-RegistryPlan
     Invoke-OptionRegistryPlan
     Invoke-ServicePlan
@@ -1418,6 +1775,8 @@ function Invoke-RegistryPlan {
             $script:RegOk++
             continue
         }
+        # This Windows version does not have it.
+        if ($entry.Needs -and -not (Test-Path -LiteralPath ('HKLM:\' + $entry.Needs))) { $script:RegOk++; continue }
         try {
             if (-not (Test-Path -LiteralPath $target)) {
                 New-Item -Path $target -Force | Out-Null
@@ -2300,29 +2659,6 @@ function Set-RaspberryXUserPicture {
     catch { Write-Log ('Account picture failed: ' + $_.Exception.Message) 'WARN' }
 }
 
-function Set-RaspberryXAccountName {
-    # The name on the sign-in screen and in Start, only with "Install on this PC" (the ISO asks for the name).
-    # It is only the shown name: the sign-in name and the user folder stay. It is set once, so a name that the user chooses later stays.
-    if ($script:IsDryRun) {
-        Write-Log '[DRY-RUN] ACCOUNT NAME show Raspberry X (only with Install on this PC)' 'INFO'
-        return
-    }
-    if (-not (Test-OwnPc)) { return }
-    $mark = 'HKLM:\SOFTWARE\Raspberry X OS'
-    try {
-        if ((Get-ItemProperty -LiteralPath $mark -ErrorAction Stop).AccountNameSet -eq 1) { return }
-        $account = Get-LocalUser -SID ([System.Security.Principal.WindowsIdentity]::GetCurrent().User) -ErrorAction Stop
-        if ([string]$account.PrincipalSource -ne 'Local') {
-            Write-Log 'The account name comes from the Microsoft account and stays.' 'INFO'
-            return
-        }
-        Set-LocalUser -SID $account.SID -FullName 'Raspberry X' -ErrorAction Stop
-        New-ItemProperty -LiteralPath $mark -Name 'AccountNameSet' -Value 1 -PropertyType DWord -Force -ErrorAction Stop | Out-Null
-        Write-Log 'Account name set to Raspberry X.' 'OK'
-    }
-    catch { Write-Log ('Account name failed: ' + $_.Exception.Message) 'WARN' }
-}
-
 function Set-RaspberryXWallpaper {
     $mode = $script:WallpaperMode
     if (-not $mode) { $mode = 'raspberry' }
@@ -2422,13 +2758,24 @@ function Get-PowerPlanLabel {
     return $defaultLabel
 }
 
-function Get-PowerPlanList {
-    $plans = @()
-    $listText = (@(& powercfg.exe /list 2>$null) -join "`n")
-    foreach ($line in ($listText -split "`n")) {
-        if ($line -match 'Power Scheme GUID:\s*([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\s*(?:\(([^)]*)\))?') {
-            $plans += [pscustomobject]@{ Guid = $Matches[1]; Name = ([string]$Matches[2]).Trim() }
+function ConvertFrom-PowerPlanText {
+    # Windows translates the words of this list, so only the GUID and the name in brackets are used.
+    # Looking for the English words made a new copy of the plan at every apply on a German Windows.
+    param([string]$Text)
+    foreach ($line in ($Text -split "`n")) {
+        if ($line -match '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\s*(?:\((.*)\))?') {
+            [pscustomobject]@{ Guid = $Matches[1]; Name = ([string]$Matches[2]).Trim(); IsUltimate = $false }
         }
+    }
+}
+
+function Get-PowerPlanList {
+    $plans = @(ConvertFrom-PowerPlanText -Text (@(& powercfg.exe /list 2>$null) -join "`n"))
+    foreach ($plan in $plans) {
+        # The name of Ultimate Performance is translated too. Its text number (19) is the same in every language.
+        $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\' + $plan.Guid
+        $friendly = [string](Get-ItemProperty -LiteralPath $key -Name FriendlyName -ErrorAction SilentlyContinue).FriendlyName
+        $plan.IsUltimate = $friendly -match 'powrprof\.dll,-19(,|$)'
     }
     return @($plans)
 }
@@ -2462,8 +2809,8 @@ function Select-PowerPlan {
     $ultimateGuid = 'e9a42b02-d5df-448d-aa00-03f14749eb61'
     $highGuid = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
     if ($SelectedProfile -eq 'High' -and $UseUltimate) {
-        # Windows creates Ultimate Performance under a new random GUID. Match it by name.
-        $ultimate = @($Plans | Where-Object { $_.Name -ieq 'Ultimate Performance' }) | Select-Object -First 1
+        # Windows creates Ultimate Performance under a new random GUID. Match it by name or by its text number.
+        $ultimate = @($Plans | Where-Object { $_.Name -ieq 'Ultimate Performance' -or ($_.PSObject.Properties['IsUltimate'] -and $_.IsUltimate) }) | Select-Object -First 1
         if ($ultimate) {
             return [pscustomobject]@{ Guid = $ultimate.Guid; Name = 'Ultimate Performance'; NeedsDuplicate = $false; FallbackGuid = $highGuid }
         }
@@ -2678,8 +3025,9 @@ try {
         Invoke-OptionsServer
         exit 0
     }
-    if ($OptionsReport -or $ApplyOptions -or $InstallPowerPlan -or $CheckTweaks -or $RepairTweaks -or $RemoveApps) {
-        if ($RemoveApps) { Invoke-SetupAppRemoval }
+    if ($OptionsReport -or $ApplyOptions -or $InstallPowerPlan -or $CheckTweaks -or $RepairTweaks -or $RemoveApps -or $Revert) {
+        if ($Revert) { Invoke-Revert }
+        elseif ($RemoveApps) { Invoke-SetupAppRemoval }
         elseif ($CheckTweaks -or $RepairTweaks) { Invoke-TweakCheck -Repair:$RepairTweaks }
         elseif ($InstallPowerPlan) { Invoke-PowerPlanInstall -Key $InstallPowerPlan }
         elseif ($OptionsReport) { Invoke-OptionsReport }
@@ -2734,6 +3082,8 @@ try {
         Write-Ui ''
     }
 
+    # Before the first change. The functions below write to Windows.
+    Save-BeforeApply
     if (-not $AfterUpdate) {
         Invoke-AppRemoval
         Invoke-EdgeRemoval
@@ -2741,6 +3091,14 @@ try {
     }
     Invoke-RegistryPlan
     Invoke-OptionRegistryPlan
+    if (-not $script:IsDryRun) {
+        foreach ($entry in @(Get-PrintMenuEntries)) { try { Set-OptionRegistryEntry -Entry $entry } catch { Write-Log ('Print menu: ' + $_.Exception.Message) 'WARN' } }
+        # Only what the user set. The defaults of Windows need no work.
+        foreach ($key in @($script:WorkOptions | Where-Object { $script:Options.Windows.ContainsKey($_) })) {
+            $option = @($script:WindowsOptionPlan | Where-Object { $_.Key -eq $key })[0]
+            try { Invoke-OptionWork -Key $key -Value $option.Value } catch { Write-Log ('{0}: {1}' -f $key, $_.Exception.Message) 'WARN' }
+        }
+    }
     Set-VisualEffects
     Invoke-ServicePlan
     Invoke-TaskPlan
@@ -2751,7 +3109,6 @@ try {
         Set-RaspberryXLockScreen
         Set-RaspberryXAccent
         Set-RaspberryXUserPicture
-        Set-RaspberryXAccountName
         Invoke-AppRemovalCheck
     }
 

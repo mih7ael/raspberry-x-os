@@ -64,7 +64,7 @@ fn preview_fixture() -> Value {
             "output": { "name": "Headphones (Raspberry X Audio)", "volume": 60, "muted": false },
             "input": { "name": "Microphone (Raspberry X Audio)", "volume": 85, "muted": false }
         },
-        "power": { "monitorAc": 15, "monitorDc": 5, "sleepAc": 0, "sleepDc": 15, "button": 3, "lid": 1 },
+        "power": { "monitorAc": 15, "monitorDc": 5, "sleepAc": 0, "sleepDc": 15, "button": 3, "lid": 1, "sleepButton": 1, "mode": 1, "modeWorks": true },
         "apps": { "apps": [
             app("a1", "7-Zip", "Igor Pavlov", "26.00", 6), app("a2", "Discord", "Discord Inc.", "1.0.9200", 412),
             app("a3", "OBS Studio", "OBS Project", "32.0.1", 480),
@@ -352,12 +352,50 @@ const SLEEP_AFTER: GUID = GUID::from_u128(0x29f6c1db_86da_48c5_9fdb_f2b67b1f44da
 
 const BUTTONS: GUID = GUID::from_u128(0x4f971e89_eebd_4455_a8de_9e59040e7347);
 const POWER_BUTTON: GUID = GUID::from_u128(0x7648efa3_dd9c_4e3e_b566_50f929386280);
+const SLEEP_BUTTON: GUID = GUID::from_u128(0x96996bc0_ad50_47ec_923b_6f41874dd9eb);
+/// What kind of plan it is. Windows uses the power mode only with a balanced one (2).
+const NO_GROUP: GUID = GUID::from_u128(0xfea3413e_7e05_4911_9a71_700331f1c294);
+const PERSONALITY: GUID = GUID::from_u128(0x245d8541_3943_4422_b025_13a784f679b7);
+/// "Power mode" of Windows Settings: best efficiency, balanced, best performance.
+const POWER_MODES: [GUID; 3] = [
+    GUID::from_u128(0x961cc777_2547_4f9d_8174_7d86181b8a7a),
+    GUID::from_u128(0),
+    GUID::from_u128(0xded574b5_45a0_4f42_8737_46345c09c238),
+];
+
+/// The two functions are in no header, but every Windows 10 and 11 has them.
+fn overlay_function(name: &[u8]) -> Option<unsafe extern "system" fn() -> isize> {
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+    unsafe {
+        let library = LoadLibraryExW(wide("powrprof.dll").as_ptr(), null_mut(), LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if library.is_null() { None } else { GetProcAddress(library, name.as_ptr()) }
+    }
+}
+
+fn power_mode() -> Option<usize> {
+    let read: unsafe extern "system" fn(*mut GUID) -> u32 = unsafe { std::mem::transmute(overlay_function(b"PowerGetActualOverlayScheme\0")?) };
+    let mut now = POWER_MODES[1];
+    if unsafe { read(&mut now) } != 0 {
+        return None;
+    }
+    let same = |a: &GUID, b: &GUID| (a.data1, a.data2, a.data3, a.data4) == (b.data1, b.data2, b.data3, b.data4);
+    POWER_MODES.iter().position(|m| same(m, &now))
+}
+
+fn set_power_mode(mode: usize) -> Value {
+    let Some(guid) = POWER_MODES.get(mode) else { return fail("Unknown power setting.") };
+    let Some(function) = overlay_function(b"PowerSetActiveOverlayScheme\0") else { return fail("This Windows has no power mode.") };
+    let set: unsafe extern "system" fn(GUID) -> u32 = unsafe { std::mem::transmute(function) };
+    if unsafe { set(*guid) } != 0 || power_mode() != Some(mode) { fail("Windows did not change the power mode.") } else { ok() }
+}
+
 const LID: GUID = GUID::from_u128(0x5ca83367_6e45_459f_a27b_476b1d01c936);
 
 /// Timers of the active power plan in minutes, and what the power button and the lid do (0 nothing, 1 sleep, 2 hibernate, 3 shut down). The page reads them often, so no program is started for it.
 fn power_timeouts() -> Value {
     let mut out = [0u32; 4];
-    let mut keys = [3u32, 1];
+    let mut keys = [3u32, 1, 1];
+    let mut kind = 0;
     unsafe {
         let mut plan: *mut GUID = null_mut();
         if PowerGetActiveScheme(null_mut(), &mut plan) == 0 {
@@ -367,11 +405,13 @@ fn power_timeouts() -> Value {
             }
             PowerReadACValueIndex(null_mut(), plan, &BUTTONS, &POWER_BUTTON, &mut keys[0]);
             PowerReadACValueIndex(null_mut(), plan, &BUTTONS, &LID, &mut keys[1]);
+            PowerReadACValueIndex(null_mut(), plan, &BUTTONS, &SLEEP_BUTTON, &mut keys[2]);
+            PowerReadACValueIndex(null_mut(), plan, &NO_GROUP, &PERSONALITY, &mut kind);
             LocalFree(plan.cast());
         }
     }
     let [monitor_ac, monitor_dc, sleep_ac, sleep_dc] = out.map(|seconds| seconds / 60);
-    json!({ "monitorAc": monitor_ac, "monitorDc": monitor_dc, "sleepAc": sleep_ac, "sleepDc": sleep_dc, "button": keys[0], "lid": keys[1] })
+    json!({ "monitorAc": monitor_ac, "monitorDc": monitor_dc, "sleepAc": sleep_ac, "sleepDc": sleep_dc, "button": keys[0], "lid": keys[1], "sleepButton": keys[2], "mode": power_mode(), "modeWorks": kind == 2 })
 }
 
 fn set_power_key(id: &str, action: u32) -> Value {
@@ -400,6 +440,8 @@ pub fn set_power_timeout(name: &str, minutes: u32) -> Value {
         "sleepDc" => "standby-timeout-dc",
         "button" => "PBUTTONACTION",
         "lid" => "LIDACTION",
+        "sleepButton" => "SBUTTONACTION",
+        "mode" => "",
         _ => return fail("Unknown power setting."),
     };
     if minutes > 600 {
@@ -411,7 +453,10 @@ pub fn set_power_timeout(name: &str, minutes: u32) -> Value {
     if !is_admin() {
         return fail(ADMIN_NEEDED);
     }
-    if name == "button" || name == "lid" {
+    if name == "mode" {
+        return set_power_mode(minutes as usize);
+    }
+    if ["button", "lid", "sleepButton"].contains(&name) {
         return set_power_key(setting, minutes);
     }
     let (code, out, err) = run_process("powercfg.exe", &["/change".into(), setting.into(), minutes.to_string()]);

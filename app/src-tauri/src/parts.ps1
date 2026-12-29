@@ -142,6 +142,32 @@ try {
             if ($files -ne 0) { throw 'Windows found damaged files that it could not repair. Restart the PC and try again.' }
             $answer.restart = $image -eq 3010
         }
+        'repair/counters' {
+            # The 32 bit part needs its own call. Windows sometimes answers only the second one.
+            foreach ($folder in 'System32', 'SysWOW64') {
+                $program = Join-Path $env:SystemRoot "$folder\lodctr.exe"
+                if (-not (Test-Path -LiteralPath $program)) { continue }
+                & $program /R | Out-Null
+                if ($LASTEXITCODE -ne 0) { & $program /R | Out-Null }
+                if ($LASTEXITCODE -ne 0) { throw 'Windows could not rebuild the counters.' }
+            }
+        }
+        'repair/allSettings' {
+            $folder = Join-Path ([Environment]::GetFolderPath('Desktop')) 'All settings.{ED7BA470-8E54-465E-825C-99712043E01C}'
+            if (-not (Test-Path -LiteralPath $folder)) { New-Item -ItemType Directory -Path $folder | Out-Null }
+        }
+
+        'account/read' {
+            $user = Get-LocalUser -SID ([Security.Principal.WindowsIdentity]::GetCurrent().User)
+            $answer.local = [string]$user.PrincipalSource -eq 'Local'
+            $answer.login = [string]$user.Name
+            $answer.name = if ($user.FullName) { [string]$user.FullName } else { [string]$user.Name }
+        }
+        'account/set' {
+            $user = Get-LocalUser -SID ([Security.Principal.WindowsIdentity]::GetCurrent().User)
+            if ([string]$user.PrincipalSource -ne 'Local') { throw 'This name belongs to your Microsoft account. Change it at account.microsoft.com.' }
+            Set-LocalUser -SID $user.SID -FullName $data.name
+        }
         'cleanup/updates' { if ((Invoke-Tool 'dism.exe' @('/Online', '/Cleanup-Image', '/StartComponentCleanup', '/Quiet', '/NoRestart')) -notin 0, 3010) { throw 'Windows could not remove the old update files.' } }
 
         'scan/quick' { Start-MpScan -ScanType QuickScan }

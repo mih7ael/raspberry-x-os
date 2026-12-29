@@ -175,15 +175,21 @@ export function StoreProvider({ children, onFatal }: { children: ReactNode; onFa
     }
   }, []);
 
+  /** The last thing the app asked for after a change, so it does not ask again for each switch. */
+  const told = useRef<{ need: string; at: number }>({ need: "", at: 0 });
+  const restartRef = useRef<() => void>(() => undefined);
+
   const changeOption: Store["changeOption"] = useCallback(async (option, value, extra) => {
     const show = (current: WindowsOption["Current"]) => setOptionList((list) => list && list.map((o) => (o.Key === option.Key ? { ...o, Current: current } : o)));
     const before = option.Current;
+    let later = false;
     show(value);
     optionTurn.current++;
     saving.current++;
     const saved = await run(async () => {
       const result = await setOptions({ [option.Key]: value, ...extra });
       if (result.config) setState({ config: result.config });
+      later = result.restart === true;
       return result;
     });
     saving.current--;
@@ -192,20 +198,23 @@ export function StoreProvider({ children, onFatal }: { children: ReactNode; onFa
       void reloadOptions().catch(() => undefined);
     }
     if (!saved) return show(before);
-    if (option.Restart === "signout") notify({ kind: "ok", text: `${option.Name}: saved. It shows after you sign in again.` });
-    if (option.Restart === "restart") notify({ kind: "ok", text: `${option.Name}: saved. It works after a restart of the PC.` });
-    if (option.Restart === "explorer") {
-      notify({
-        kind: "ok",
-        text: `${option.Name}: saved. It shows after Windows Explorer restarts.`,
-        action: { label: "Restart Explorer", run: () => void run(restartExplorer).then(() => notify(null)) },
-      });
-    }
+    // Most changes work at once and need no message. The biggest need wins, and several changes give one message.
+    const need = later ? "restart" : option.Restart;
+    if (!need) return;
+    const order = ["explorer", "signout", "restart"];
+    const now = Date.now();
+    if (order.indexOf(need) < order.indexOf(told.current.need) || (need === told.current.need && now - told.current.at < 60_000)) return;
+    told.current = { need, at: now };
+    if (need === "restart") notify({ kind: "ok", text: "Restart your PC to finish.", action: { label: "Restart now", run: () => restartRef.current() } });
+    else if (need === "signout") notify({ kind: "ok", text: "Sign out to finish." });
+    else notify({ kind: "ok", text: "Restart Explorer to finish.", action: { label: "Restart Explorer", run: () => void run(restartExplorer).then(() => { told.current = { need: "", at: 0 }; notify(null); }) } });
   }, [run, setState, reloadOptions]);
 
   const restart = useCallback(() => {
     void run(restartPc).then((ok) => ok && notify({ kind: "ok", text: "Windows restarts in 10 seconds." }));
   }, [run]);
+
+  restartRef.current = restart;
 
   const windows = state?.config.windows;
   const apply: Store["apply"] = useCallback(async (profile, removeEdge, disabled, extra, name) => {

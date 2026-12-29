@@ -262,11 +262,23 @@ fn run_process_known(program: &str, args: &[String], started: impl FnOnce(u32)) 
     }) {
         Ok(out) => (
             out.status.code().unwrap_or(-1),
-            String::from_utf8_lossy(&out.stdout).to_string(),
-            String::from_utf8_lossy(&out.stderr).to_string(),
+            decode(&out.stdout),
+            decode(&out.stderr),
         ),
         Err(err) => (-1, String::new(), err.to_string()),
     }
+}
+
+/// The tools of Windows answer in the old character set of its language, for example "Höchstleistung" on a German Windows.
+fn decode(bytes: &[u8]) -> String {
+    use windows_sys::Win32::Globalization::{MultiByteToWideChar, CP_OEMCP};
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        return text.to_string();
+    }
+    // One byte is never more than one character here.
+    let mut text = vec![0u16; bytes.len()];
+    let size = unsafe { MultiByteToWideChar(CP_OEMCP, 0, bytes.as_ptr(), bytes.len() as i32, text.as_mut_ptr(), text.len() as i32) };
+    if size > 0 { String::from_utf16_lossy(&text[..size as usize]) } else { String::from_utf8_lossy(bytes).to_string() }
 }
 
 fn unique_temp_dir(tag: &str) -> PathBuf {
@@ -499,12 +511,61 @@ fn list_power_plans() -> Vec<Value> {
     plans
 }
 
+/// Copies of our own plans and the plan that takes their place: (copy, plan that stays).
+fn extra_plans(plans: &[Value]) -> Vec<(String, String)> {
+    let id = |p: &Value| p["id"].as_str().unwrap_or_default().to_lowercase();
+    let mut extra = Vec::new();
+    for ((_, name), (_, own)) in PLAN_NAMES.iter().zip(PLAN_GUIDS) {
+        let same: Vec<&Value> = plans.iter().filter(|p| p["name"] == *name).collect();
+        let Some(stays) = same.iter().find(|p| id(p) == own).or(same.iter().find(|p| p["active"] == json!(true))).or(same.first()) else { continue };
+        extra.extend(same.iter().filter(|p| id(p) != id(stays)).map(|p| (id(p), id(stays))));
+    }
+    extra
+}
+
+/// Before build 3 an apply on a Windows that is not English made copies of our plan and of Ultimate Performance.
+/// Only a PC with such copies is changed. A copy of Ultimate Performance goes only when nobody changed it and it is not in use.
+fn remove_extra_plans() {
+    if preview_mode() || !rx_os() || !is_admin() {
+        return;
+    }
+    let plans = list_power_plans();
+    let extra = extra_plans(&plans);
+    if extra.is_empty() {
+        return;
+    }
+    let powercfg = |command: &str, id: &str| run_process("powercfg.exe", &[command.to_string(), id.to_string()]);
+    for (copy, stays) in &extra {
+        let active = plans.iter().any(|p| p["active"] == json!(true) && p["id"].as_str().is_some_and(|i| i.eq_ignore_ascii_case(copy)));
+        if !active || powercfg("/setactive", stays).0 == 0 {
+            powercfg("/delete", copy);
+        }
+    }
+    const ULTIMATE: &str = "e9a42b02-d5df-448d-aa00-03f14749eb61";
+    // The first line has the GUID of the plan, the rest are its settings.
+    let settings = |id: &str| {
+        let (code, out, _) = powercfg("/qh", id);
+        (code == 0).then(|| out.lines().skip(1).collect::<Vec<_>>().join("\n")).filter(|text| !text.trim().is_empty())
+    };
+    let Some(original) = settings(ULTIMATE) else { return };
+    let schemes = winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE).open_subkey(r"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes");
+    for plan in list_power_plans().iter().filter(|p| p["active"] != json!(true)) {
+        let id = plan["id"].as_str().unwrap_or_default();
+        let name: String = schemes.as_ref().ok().and_then(|k| k.open_subkey(id).ok()).and_then(|k| k.get_value("FriendlyName").ok()).unwrap_or_default();
+        if !id.eq_ignore_ascii_case(ULTIMATE) && name.contains("powrprof.dll,-19,") && settings(id).as_ref() == Some(&original) {
+            powercfg("/delete", id);
+        }
+    }
+}
+
 struct Saved {
     options: Value,
     profile: Option<String>,
     applied_at: Value,
     /// The app was updated and has other tweaks than the ones that were applied last.
     new_tweaks: bool,
+    /// The user took everything back with "Revert changes". The setup is still done.
+    reverted: bool,
 }
 
 /// What the user chose earlier: from memory in preview mode, else from the Config folder.
@@ -515,13 +576,16 @@ fn saved_setup(root: &Path) -> Saved {
             profile: PREVIEW_APPLIED.lock().ok().and_then(|a| a.clone()),
             applied_at: json!(PREVIEW_APPLIED_AT.lock().ok().and_then(|a| a.clone())),
             new_tweaks: selfupdate::PREVIEW.load(Ordering::Relaxed) == 2,
+            reverted: false,
         };
     }
     let config = root.join("Config");
     let setup = read_json(&config.join("setup.json")).unwrap_or(Value::Null);
     let profile = setup["profile"].as_str().filter(|p| PROFILES.contains(p)).map(String::from);
+    let reverted = setup["reverted"] == json!(true);
     Saved {
-        new_tweaks: profile.is_some() && rx_os() && setup["tweaks"].as_str() != Some(selfupdate::tweaks_id(root).as_str()),
+        reverted,
+        new_tweaks: !reverted && profile.is_some() && rx_os() && setup["tweaks"].as_str() != Some(selfupdate::tweaks_id(root).as_str()),
         options: normalize_options(&read_json(&config.join("options.json")).unwrap_or_else(default_options)),
         profile,
         applied_at: setup["appliedAt"].clone(),
@@ -534,7 +598,7 @@ fn app_updated(root: &Path) -> bool {
     if preview_mode() {
         return selfupdate::PREVIEW.load(Ordering::Relaxed) == 2;
     }
-    rx_os() && read_json(&root.join("Config").join("setup.json")).is_some_and(|s| s["profile"].is_string() && (s["version"] != json!(VERSION) || s["build"] != json!(build_number())))
+    rx_os() && read_json(&root.join("Config").join("setup.json")).is_some_and(|s| s["profile"].is_string() && s["reverted"] != json!(true) && (s["version"] != json!(VERSION) || s["build"] != json!(build_number())))
 }
 
 /// Everything the first screen needs. Runs no PowerShell, so the window can open at once.
@@ -549,7 +613,7 @@ fn build_boot(root: &Path) -> Value {
         "setupResume": manager::resume_round(root), "setupStep": manager::setup_step(root),
         "newTweaks": saved.new_tweaks,
         "appUpdated": app_updated(root),
-        "appliedProfile": saved.profile,
+        "appliedProfile": saved.profile.filter(|_| !saved.reverted),
         "appliedAt": saved.applied_at,
         "config": saved.options,
         "plan": plan.map(|c| c["plan"].clone()).unwrap_or(Value::Null),
@@ -614,7 +678,7 @@ fn build_state(root: &Path) -> Result<Value, String> {
         "setupResume": manager::resume_round(root), "setupStep": manager::setup_step(root),
         "newTweaks": saved.new_tweaks,
         "appUpdated": app_updated(root),
-        "appliedProfile": saved.profile,
+        "appliedProfile": saved.profile.filter(|_| !saved.reverted),
         "appliedAt": saved.applied_at,
         "config": saved.options,
         "plan": plan,
@@ -659,7 +723,7 @@ fn changed_in_windows(seen: &Value, report: &Value) -> Vec<(String, Value)> {
             continue;
         }
         let choice = option["Choices"].as_array().and_then(|list| list.iter().find(|c| c["Value"] == *current));
-        let warned = (*current == json!(false) && has_text(&option["Warning"])) || choice.is_some_and(|c| has_text(&c["Warning"]));
+        let warned = (current.as_bool() == Some(option["WarnOn"] == json!(true)) && has_text(&option["Warning"])) || choice.is_some_and(|c| has_text(&c["Warning"]));
         if !warned {
             found.push((key.to_string(), current.clone()));
         }
@@ -790,7 +854,45 @@ fn set_options_blocking(root: &Path, values: &serde_json::Map<String, Value>) ->
         }
         let _ = write_json(&seen_file(root), &seen);
     }
-    Ok(json!({ "ok": true, "config": options }))
+    Ok(json!({ "ok": true, "config": options, "restart": result["Restart"] == json!(true) }))
+}
+
+/// Writes the values from before Raspberry X back. Removed apps and the app itself stay as they are.
+pub(crate) fn revert_changes(root: &Path) -> Value {
+    if preview_mode() {
+        std::thread::sleep(std::time::Duration::from_millis(900));
+        if let Ok(mut slot) = PREVIEW_OPTIONS.lock() {
+            *slot = Some(default_options());
+        }
+        if let Ok(mut slot) = PREVIEW_APPLIED.lock() {
+            *slot = None;
+        }
+        return json!({ "ok": true, "restart": true });
+    }
+    let _turn = OPTIONS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    live::PAUSED.store(true, Ordering::SeqCst);
+    let mut options = saved_setup(root).options;
+    let done = run_options_mode(root, &["-Revert"], &options, "revert-result.json");
+    live::PAUSED.store(false, Ordering::SeqCst);
+    let result = match done {
+        Ok(result) => result,
+        Err(message) => return fail(&message),
+    };
+    options["windows"] = json!({});
+    let config = root.join("Config");
+    let _ = write_json(&config.join("options.json"), &options);
+    let _ = fs::remove_file(seen_file(root));
+    let _ = fs::remove_file(config.join("state-cache.json"));
+    tweakcheck::forget(root);
+    if let Some(mut setup) = read_json(&config.join("setup.json")) {
+        setup["reverted"] = json!(true);
+        let _ = write_json(&config.join("setup.json"), &setup);
+    }
+    let failed = result["Failed"].as_array().map_or(0, Vec::len);
+    if failed > 0 {
+        return fail(&format!("{failed} values could not be written back. Everything else is reverted. Restart the PC and try again."));
+    }
+    json!({ "ok": true, "restart": true })
 }
 
 fn preview_plan_blocking(
@@ -971,6 +1073,18 @@ fn apply_profile_blocking(
 async fn background<T: Send + 'static>(work: impl FnOnce(PathBuf) -> T + Send + 'static) -> Result<T, String> {
     let root = app_root();
     tauri::async_runtime::spawn_blocking(move || work(root)).await.map_err(|e| e.to_string())
+}
+
+/// Moves the window with the mouse. Only while the button is still down, else Windows would keep the window on the mouse.
+#[tauri::command]
+fn drag_window(window: tauri::WebviewWindow) {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_SWAPBUTTON};
+    // GetAsyncKeyState reads the real buttons, also when the user swapped them.
+    let button = if unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0 { VK_RBUTTON } else { VK_LBUTTON };
+    if unsafe { GetAsyncKeyState(button as i32) } < 0 {
+        let _ = window.start_dragging();
+    }
 }
 
 #[tauri::command]
@@ -1415,6 +1529,15 @@ fn open_settings_page(page: String) -> Value {
     open_target(&uri)
 }
 
+fn new_explorer() {
+    let _ = run_process("taskkill.exe", &["/f".into(), "/im".into(), "explorer.exe".into()]);
+    // Windows normally starts Explorer again by itself.
+    std::thread::sleep(Duration::from_millis(2500));
+    if !shell::taskbar_visible() {
+        let _ = Command::new("explorer.exe").spawn();
+    }
+}
+
 /// Some taskbar options are only read when Explorer starts.
 #[tauri::command]
 async fn restart_explorer() -> Result<Value, String> {
@@ -1422,12 +1545,7 @@ async fn restart_explorer() -> Result<Value, String> {
         if preview_mode() {
             return ok();
         }
-        let _ = run_process("taskkill.exe", &["/f".into(), "/im".into(), "explorer.exe".into()]);
-        // Windows normally starts Explorer again by itself.
-        std::thread::sleep(Duration::from_millis(2500));
-        if !shell::taskbar_visible() {
-            let _ = Command::new("explorer.exe").spawn();
-        }
+        new_explorer();
         ok()
     })
     .await
@@ -2121,6 +2239,15 @@ fn self_test_inner(root: &Path) -> Result<String, String> {
     store::self_test()?;
     bar::self_test()?;
     launch::self_test()?;
+    let entry = |id: &str, name: &str, active: bool| json!({ "id": id, "name": name, "active": active });
+    let own = PLAN_GUIDS[2].1;
+    let sample = [entry("381b4222-f694-41f0-9685-ff5bb260df2e", "Ausbalanciert", false), entry("copy", PLAN_NAMES[2].1, true), entry(own, PLAN_NAMES[2].1, false), entry("other", "Ultimative Leistung", false)];
+    if PLAN_NAMES.iter().zip(PLAN_GUIDS).any(|(a, b)| a.0 != b.0) || extra_plans(&sample) != [("copy".to_string(), own.to_string())] || !extra_plans(&sample[2..]).is_empty() {
+        return Err("Copies of the power plans are not found".into());
+    }
+    if decode("Höchst".as_bytes()) != "Höchst" || decode(b"Balanced") != "Balanced" || decode(b"H\x94chst").chars().count() != 6 {
+        return Err("The answers of Windows are read wrongly".into());
+    }
     thispc::self_test(root)?;
     if windows_label("Windows 10 Pro", 26300, "26H2") != "Windows 11 Pro 26H2" || windows_label("Windows 10 Home", 19045, "22H2") != "Windows 10 Home 22H2" {
         return Err("The name of Windows is wrong".into());
@@ -2184,6 +2311,7 @@ fn builder() -> tauri::Builder<tauri::Wry> {
         })
         .invoke_handler(tauri::generate_handler![
             get_boot,
+            drag_window,
             check_this_pc,
             tune_this_pc,
             get_state,
@@ -2351,6 +2479,7 @@ pub fn settings_app() {
     // The first sign-in of RX OS and an update call these with administrator rights.
     if args.iter().any(|a| a == "--register-launch-task") {
         launch::name_shortcuts();
+        launch::pin_once();
         if let Err(message) = launch::register() {
             eprintln!("{message}");
             std::process::exit(1);
@@ -2435,7 +2564,9 @@ pub fn settings_app() {
                 bar::turn_off();
                 launch::keep_mark();
                 launch::keep_ready();
+                launch::free_taskbar();
                 launch::name_shortcuts();
+                remove_extra_plans();
                 selfupdate::clean_up(&app_root());
             });
             // Normally the page shows the window. This is only for a page that never loads.

@@ -258,7 +258,7 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'signout'
+            Restart     = 'explorer'
             Short       = 'A message when a drive has almost no space.'
             Description = 'Windows looks at the free space of every drive and shows a message.'
             OnText      = 'Windows warns you.'
@@ -443,18 +443,57 @@
             Default     = $false
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'Print and add printers.'
             Description = 'The profiles turn the print service off, because most people do not print and it runs all the time. Turn it on when you have a printer or use "Print to PDF".'
             OnText      = 'Printers work.'
-            OffText     = 'Printing is off.'
+            OffText     = 'Printing is off, and Print is not in the right-click menus.'
             On          = @(
                 @{ Scope = 'HKLM'; Path = 'SYSTEM\CurrentControlSet\Services\Spooler'; Name = 'Start'; Value = 2 }
                 @{ Scope = 'HKLM'; Path = 'SYSTEM\CurrentControlSet\Services\PrintNotify'; Name = 'Start'; Value = 3 }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\SystemFileAssociations\image\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\SystemFileAssociations\image\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\batfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\batfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\cmdfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\cmdfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\docxfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\docxfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\fonfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\fonfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\htmlfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\htmlfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\inffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\inffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\inifile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\inifile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\JSEFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\JSEFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\JSFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\JSFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\otffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\otffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\pfmfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\pfmfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\regfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\regfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\rtffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\rtffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\ttcfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\ttcfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\ttffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\ttffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\txtfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\txtfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\VBEFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\VBEFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\VBSFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\VBSFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\WSFFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Remove = $true; Needs = 'SOFTWARE\Classes\WSFFile\shell\print'; Optional = $true }
             )
             Off         = @(
                 @{ Scope = 'HKLM'; Path = 'SYSTEM\CurrentControlSet\Services\Spooler'; Name = 'Start'; Value = 4 }
                 @{ Scope = 'HKLM'; Path = 'SYSTEM\CurrentControlSet\Services\PrintNotify'; Name = 'Start'; Value = 4 }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\SystemFileAssociations\image\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\SystemFileAssociations\image\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\batfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\batfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\cmdfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\cmdfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\docxfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\docxfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\fonfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\fonfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\htmlfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\htmlfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\inffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\inffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\inifile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\inifile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\JSEFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\JSEFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\JSFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\JSFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\otffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\otffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\pfmfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\pfmfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\regfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\regfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\rtffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\rtffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\ttcfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\ttcfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\ttffile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\ttffile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\txtfile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\txtfile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\VBEFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\VBEFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\VBSFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\VBSFile\shell\print'; Optional = $true }
+                @{ Scope = 'HKLM'; Path = 'SOFTWARE\Classes\WSFFile\shell\print'; Name = 'ProgrammaticAccessOnly'; Type = 'String'; Value = ''; Needs = 'SOFTWARE\Classes\WSFFile\shell\print'; Optional = $true }
             )
         }
         @{
@@ -504,7 +543,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Shows a black screen after 10 minutes.'
             Description = 'Uses the "Blank" screen saver of Windows. Turning off the screen under System > Power saves more energy.'
             OnText      = 'The screen goes black after 10 minutes.'

@@ -31,7 +31,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Keep scrollbars visible in Windows apps.'
             Description = 'Sets DynamicScrollbars for your account.'
             OnText      = 'Scrollbars stay visible.'
@@ -50,7 +49,6 @@
             Kind        = 'Choice'
             Default     = '1'
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Make the blinking text cursor easier to see.'
             Description = 'Sets CaretWidth for your account.'
             Choices     = @(
@@ -87,7 +85,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Play a sound when you press Caps Lock, Num Lock or Scroll Lock.'
             Description = 'Sets the Toggle Keys flags for your account.'
             OnText      = 'The lock keys play a sound.'
@@ -107,7 +104,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Ignore short or repeated key presses.'
             Description = 'Sets the Filter Keys flags for your account.'
             OnText      = 'Short key presses are ignored.'
@@ -127,16 +123,15 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Move the pointer with the number pad.'
             Description = 'Sets the Mouse Keys flags for your account.'
             OnText      = 'The number pad moves the pointer.'
             OffText     = 'The number pad types numbers.'
             On          = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\MouseKeys'; Name = 'Flags'; Type = 'String'; Value = '63' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\MouseKeys'; Name = 'Flags'; Type = 'String'; Bit = 1; Base = '62'; Value = '1' }
             )
             Off         = @(
-                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\MouseKeys'; Name = 'Flags'; Type = 'String'; Value = '62' }
+                @{ Scope = 'HKCU'; Path = 'Control Panel\Accessibility\MouseKeys'; Name = 'Flags'; Type = 'String'; Bit = 1; Base = '62'; Value = '0' }
             )
         }
         @{
@@ -147,7 +142,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Show the Alt shortcuts in menus.'
             Description = 'Sets Keyboard Preference for your account.'
             OnText      = 'Access keys are underlined.'
@@ -570,7 +564,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'Start faster after a shutdown. Needs hibernation, which the profiles turn off on desktop PCs.'
             Description = 'Sets HiberbootEnabled for this PC. Fast startup saves part of Windows to the drive when you shut down.'
             OnText      = 'Fast startup is on when hibernation is available.'
@@ -589,7 +582,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'restart'
             Short       = 'Play a sound when Windows starts.'
             Description = 'Sets DisableStartupSound for this PC.'
             OnText      = 'Windows plays a sound.'
@@ -644,7 +636,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'Get the exact time from the internet.'
             Description = 'Sets the Windows Time service to use its time server or not.'
             OnText      = 'The time is set from the internet.'

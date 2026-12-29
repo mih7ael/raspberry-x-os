@@ -127,6 +127,7 @@ export const getProtection = () => call<Protection>("get_protection");
 export const openWindowsSecurity = () => call<ActionResult>("open_windows_security");
 export const updateStoreApps = () => call<ActionResult>("update_store_apps");
 export const setupRestart = () => call<ActionResult>("setup_restart");
+export const dragWindow = () => call<void>("drag_window");
 export const setupPower = (restart: boolean) => call<ActionResult>("setup_power", { restart });
 export const setupWatch = () => call<ActionResult>("setup_watch");
 export const setupReady = () => call<ActionResult>("setup_ready");

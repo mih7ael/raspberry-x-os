@@ -8,10 +8,11 @@ function switchFooter(disabled: boolean): string {
     : "On: this tweak is included the next time you press Apply changes.";
 }
 
-export function registryDetail(r: RegTweak, disabled: boolean): TweakDetail {
+/** `all`: every value of the row, when it has more than one. */
+export function registryDetail(r: RegTweak, disabled: boolean, all: RegTweak[] = [r]): TweakDetail {
   const summary = r.Note || `Sets the registry value ${r.Name}.`;
   const scopeText =
-    r.Scope === "HKLM"
+    all.some((x) => x.Scope === "HKLM")
       ? "HKLM (Machine): the value applies to every user on this PC."
       : "HKCU (User): the value applies to your user account.";
   return {
@@ -22,8 +23,8 @@ export function registryDetail(r: RegTweak, disabled: boolean): TweakDetail {
       "This tweak writes one value in the Windows registry. The registry is the database where Windows keeps settings. The tweaker sets the value below when you press Apply.",
     sections: [
       { label: "What it does", text: summary },
-      { label: "Registry location", text: `${r.Scope}\\${r.Path}`, mono: true },
-      { label: "Value to write", text: `${r.Name} = ${String(r.Value)} (${r.Type})`, mono: true },
+      { label: "Registry location", text: all.map((x) => `${x.Scope}\\${x.Path}`).join("\n"), mono: true },
+      { label: "Value to write", text: [...new Set(all.map((x) => `${x.Name} = ${String(x.Value)} (${x.Type})`))].join("\n"), mono: true },
       { label: "Which users", text: scopeText },
       { label: "When it runs", text: r.When ? `${r.When}.` : "On every apply, every time the profile is applied." },
       {

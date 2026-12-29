@@ -190,6 +190,8 @@ const POWER_PLANS: { key: ProfileKey; name: string; text: string }[] = [
   { key: "High", name: "Raspberry X Ultimate", text: "Always at full speed when plugged in, for gaming PCs. Uses the most power." },
 ];
 
+type Timer = "monitorAc" | "monitorDc" | "sleepAc" | "sleepDc";
+
 export function PowerCards() {
   const [installing, setInstalling] = useState<ProfileKey | null>(null);
   const { state, setState, run } = useStore();
@@ -197,11 +199,11 @@ export function PowerCards() {
   const laptop = state.plan?.Hardware.IsLaptop ?? false;
   const minutes = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 120, 180, 300, 0];
   const name = (m: number) => (m === 0 ? "Never" : m < 60 ? `${m} min` : m === 60 ? "1 hour" : `${+(m / 60).toFixed(1)} hours`);
-  const keyRows: ["button" | "lid", string][] = [["button", "Power button"], ...(laptop ? ([["lid", "Closing the lid"]] as ["lid", string][]) : [])];
-  const rows: [keyof SystemData["power"], string][] = [
+  const keyRows: ["button" | "sleepButton" | "lid", string][] = [["button", "Power button"], ["sleepButton", "Sleep button"], ...(laptop ? ([["lid", "Closing the lid"]] as ["lid", string][]) : [])];
+  const rows: [Timer, string][] = [
     ["monitorAc", laptop ? "Turn off screen, plugged in" : "Turn off screen after"],
     ["sleepAc", laptop ? "Sleep, plugged in" : "Sleep after"],
-    ...(laptop ? ([["monitorDc", "Turn off screen, on battery"], ["sleepDc", "Sleep, on battery"]] as [keyof SystemData["power"], string][]) : []),
+    ...(laptop ? ([["monitorDc", "Turn off screen, on battery"], ["sleepDc", "Sleep, on battery"]] as [Timer, string][]) : []),
   ];
 
   const activate = async (id: string) => {
@@ -240,6 +242,19 @@ export function PowerCards() {
               </button>
             </Row>
           ))}
+        </Card>
+      )}
+      {data?.mode != null && (
+        <Card title="Power mode">
+          <Row title="Power mode" text={data.modeWorks ? "More speed or a longer battery life." : "Works only with the Balanced plan of Windows. The Raspberry X plans have their own values."}>
+            <Select
+              label="Power mode"
+              value={data.mode}
+              disabled={!data.modeWorks}
+              options={["Best power efficiency", "Balanced", "Best performance"].map((label, value) => ({ value, label }))}
+              onChange={(mode) => void run(() => setPowerTimeout("mode", mode)).then((ok) => ok && set({ ...data, mode }))}
+            />
+          </Row>
         </Card>
       )}
       {data && (
@@ -324,7 +339,7 @@ export function PcCards() {
     if (!valid || !(await run(() => renamePc(shown)))) return;
     setName(null);
     await reload();
-    notify({ kind: "ok", text: "The new name is used after a restart.", action: { label: "Restart now", run: restart } });
+    notify({ kind: "ok", text: "Restart your PC to finish.", action: { label: "Restart now", run: restart } });
   };
   return (
     <>

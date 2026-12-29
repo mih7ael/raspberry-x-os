@@ -14,6 +14,7 @@ use windows_sys::Win32::System::Threading::{
     CreateProcessWithTokenW, GetExitCodeProcess, OpenProcess, OpenProcessToken, QueryFullProcessImageNameW, WaitForSingleObject, CREATE_NO_WINDOW, INFINITE,
     PROCESS_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, STARTUPINFOW, TerminateProcess,
 };
+use windows_sys::Win32::UI::Accessibility::{SOUNDSENTRYW, SSF_AVAILABLE, SSF_SOUNDSENTRYON};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{SendInput, INPUT, INPUT_KEYBOARD, KEYEVENTF_KEYUP, VK_ESCAPE};
 use windows_sys::Win32::UI::Shell::{SHChangeNotify, ShellExecuteW, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -301,6 +302,35 @@ fn spi(action: u32, param: u32, data: *mut core::ffi::c_void) {
     unsafe { SystemParametersInfoW(action, param, data, SPIF_SENDCHANGE) };
 }
 
+/// Sticky Keys, Toggle Keys, Filter Keys and Mouse Keys. Windows has the flags of the registry in its memory too.
+fn accessibility_flags(entries: &[Value]) {
+    // All four start with the size and the flags, so one buffer is enough. The numbers are the sizes of STICKYKEYS,
+    // TOGGLEKEYS, FILTERKEYS and MOUSEKEYS.
+    let kinds = [
+        ("StickyKeys", SPI_GETSTICKYKEYS, SPI_SETSTICKYKEYS, 2),
+        ("ToggleKeys", SPI_GETTOGGLEKEYS, SPI_SETTOGGLEKEYS, 2),
+        ("Keyboard Response", SPI_GETFILTERKEYS, SPI_SETFILTERKEYS, 6),
+        ("MouseKeys", SPI_GETMOUSEKEYS, SPI_SETMOUSEKEYS, 7),
+    ];
+    for (folder, get, set, count) in kinds {
+        let mut data = [0u32; 7];
+        let size = count * 4;
+        data[0] = size;
+        let changes: Vec<(u32, bool)> = entries
+            .iter()
+            .filter(|e| e["Name"] == "Flags" && e["Path"].as_str().is_some_and(|p| p.ends_with(&format!("Accessibility\\{folder}"))))
+            .filter_map(|e| Some((e["Bit"].as_u64().filter(|b| *b != 0)? as u32, e["Value"] == "1")))
+            .collect();
+        if changes.is_empty() || unsafe { SystemParametersInfoW(get, size, data.as_mut_ptr().cast(), 0) } == 0 {
+            continue;
+        }
+        for (bit, on) in changes {
+            data[1] = if on { data[1] | bit } else { data[1] & !bit };
+        }
+        spi(set, size, data.as_mut_ptr().cast());
+    }
+}
+
 /// Make the registry values that Tweaker.ps1 just wrote visible without a sign-out.
 pub fn announce(keys: &[String], entries: &[Value]) {
     let value = |name: &str| -> Option<i32> {
@@ -368,6 +398,62 @@ pub fn announce(keys: &[String], entries: &[Value]) {
     if let Some(on) = value("DragFullWindows") {
         spi(SPI_SETDRAGFULLWINDOWS, on as u32, null_mut());
     }
+    if let Some(time) = value("CursorBlinkRate") {
+        // -1 stands for "does not blink" here and in the registry.
+        unsafe { SetCaretBlinkTime(time as u32) };
+    }
+    if let Some(width) = value("CaretWidth") {
+        spi(SPI_SETCARETWIDTH, 0, width as usize as *mut _);
+    }
+    if let Some(mode) = value("MouseWheelRouting") {
+        spi(SPI_SETMOUSEWHEELROUTING, 0, mode as usize as *mut _);
+    }
+    if let Some(time) = value("MouseHoverTime") {
+        spi(SPI_SETMOUSEHOVERTIME, time as u32, null_mut());
+    }
+    if has("win|clickLock") {
+        spi(SPI_SETMOUSECLICKLOCK, 0, value("UserPreferencesMask").unwrap_or(0) as usize as *mut _);
+    }
+    if let (Some(wait), Some(hung)) = (value("WaitToKillAppTimeout"), value("HungAppTimeout")) {
+        spi(SPI_SETWAITTOKILLTIMEOUT, wait as u32, null_mut());
+        spi(SPI_SETHUNGAPPTIMEOUT, hung as u32, null_mut());
+    } else if has("win|fastShutdown") {
+        // The values of Windows.
+        spi(SPI_SETWAITTOKILLTIMEOUT, 20000, null_mut());
+        spi(SPI_SETHUNGAPPTIMEOUT, 5000, null_mut());
+    }
+    if let Some(on) = value("ScreenSaveActive") {
+        spi(SPI_SETSCREENSAVEACTIVE, on as u32, null_mut());
+    }
+    if has("win|beep") {
+        let on = entries.iter().any(|e| e["Name"] == "Beep" && e["Value"].as_str().is_some_and(|v| v.eq_ignore_ascii_case("yes")));
+        spi(SPI_SETBEEP, on as u32, null_mut());
+    }
+    if has("win|layoutShortcut") {
+        spi(SPI_SETLANGTOGGLE, 0, null_mut());
+    }
+    if let (Some(contact), Some(gesture)) = (value("ContactVisualization"), value("GestureVisualization")) {
+        spi(SPI_SETCONTACTVISUALIZATION, 0, contact as usize as *mut _);
+        spi(SPI_SETGESTUREVISUALIZATION, 0, gesture as usize as *mut _);
+    }
+    if has("win|wallpaperQuality") {
+        // Windows makes its small copy of the picture again.
+        let picture = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER).open_subkey(r"Control Panel\Desktop").and_then(|k| k.get_value::<String, _>("Wallpaper")).unwrap_or_default();
+        if !picture.is_empty() {
+            unsafe { SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, wide(&picture).as_mut_ptr().cast(), SPIF_SENDCHANGE) };
+        }
+    }
+    if has("win|soundWarnings") {
+        // "Off" writes only the flag.
+        let kind = value("WindowsEffect").unwrap_or(0);
+        let mut info: SOUNDSENTRYW = unsafe { std::mem::zeroed() };
+        info.cbSize = std::mem::size_of::<SOUNDSENTRYW>() as u32;
+        info.iWindowsEffect = kind as u32;
+        info.dwFlags = SSF_AVAILABLE | if kind != 0 { SSF_SOUNDSENTRYON } else { 0 };
+        let size = info.cbSize;
+        unsafe { SystemParametersInfoW(SPI_SETSOUNDSENTRY, size, (&mut info as *mut SOUNDSENTRYW).cast(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE) };
+    }
+    accessibility_flags(entries);
     if has("win|accessKeys") {
         spi(SPI_SETKEYBOARDCUES, 0, value("On").unwrap_or(0) as usize as *mut _);
     }

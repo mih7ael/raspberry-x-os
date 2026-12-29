@@ -2,7 +2,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as KeyEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { inTauri, setupPower } from "./api";
+import { dragWindow, inTauri, setupPower } from "./api";
 import type { ProfileKey, WinUpdate } from "./types";
 import osLogo from "./assets/logo-os.svg";
 import launcherLogo from "./assets/logo-launcher.svg";
@@ -492,9 +492,48 @@ export function Mark({ height }: { height: number }) {
 }
 
 /** Window buttons. The first setup cannot be closed and hides the Start menu, so it has a power button instead. */
+/* Moving the window like other apps: a click does nothing, only a real move with the button held drags it.
+   The drag region of Tauri starts the move at the first click already. After a quick click the window then hung on the mouse or got big. */
+const dragArea = (target: EventTarget | null) => target instanceof Element && target.closest("[data-drag]") !== null && !target.closest("button, input, a, .titlebar-search");
+function useWindowDrag(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    let from: { x: number; y: number } | null = null;
+    const down = (e: MouseEvent) => {
+      from = e.button === 0 && dragArea(e.target) ? { x: e.screenX, y: e.screenY } : null;
+      if (from) (document.activeElement as HTMLElement | null)?.blur?.();
+    };
+    const move = (e: MouseEvent) => {
+      if (!from) return;
+      if (!(e.buttons & 1)) from = null;
+      else if (Math.hypot(e.screenX - from.x, e.screenY - from.y) >= 4) {
+        from = null;
+        void dragWindow();
+      }
+    };
+    const up = () => {
+      from = null;
+    };
+    const twice = (e: MouseEvent) => {
+      if (e.button === 0 && dragArea(e.target)) void getCurrentWindow().toggleMaximize();
+    };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", up);
+    document.addEventListener("dblclick", twice);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("mousemove", move);
+      document.removeEventListener("mouseup", up);
+      document.removeEventListener("dblclick", twice);
+    };
+  }, [on]);
+}
+
 export function TitleBar({ children, setup, locked }: { children?: ReactNode; setup?: boolean; locked?: boolean }) {
   const [maximized, setMaximized] = useState(false);
   const [power, setPower] = useState(false);
+  useWindowDrag(inTauri && !setup);
 
   useEffect(() => {
     if (!inTauri || setup) return;
@@ -517,9 +556,9 @@ export function TitleBar({ children, setup, locked }: { children?: ReactNode; se
     if (inTauri) void getCurrentWindow()[action]();
   };
   return (
-    <header className="titlebar" data-tauri-drag-region={setup ? undefined : true}>
+    <header className="titlebar" data-drag={setup ? undefined : true}>
       {children}
-      <div className="titlebar-fill" data-tauri-drag-region={setup ? undefined : true} />
+      <div className="titlebar-fill" data-drag={setup ? undefined : true} />
       <div className="window-controls">
         {!setup && (
           <>

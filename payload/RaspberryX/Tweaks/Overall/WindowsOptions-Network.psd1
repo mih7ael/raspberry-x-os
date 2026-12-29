@@ -9,7 +9,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Warning     = 'After the next restart there is no Wi-Fi until you turn this on again. Only do this when the PC uses a network cable.'
             Short       = 'Off removes Wi-Fi completely, not only the connection.'
             Description = 'Turns off the Wi-Fi service (WlanSvc). Windows then finds no networks and shows no Wi-Fi button. Good for a PC that always uses a cable. A cable works as before.'
@@ -85,7 +84,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'See PCs, TVs and printers in your network.'
             Description = 'Turns off the services that look for devices in the network and show this PC to them (FDResPub, fdPHost, SSDPSRV, upnphost). Some games and apps open ports on the router with one of them (UPnP).'
             OnText      = 'Devices in your network are found.'
@@ -111,7 +109,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'restart'
             Short       = 'Other PCs can open folders you share.'
             Description = 'Turns off the Server service (LanmanServer). You can still open folders on other PCs.'
             OnText      = 'Shared folders can be opened from other PCs.'

@@ -31,11 +31,11 @@ function Sidebar({ page, go }: { page: PageId; go: Go }) {
   };
   return (
     <nav className="sidebar" aria-label="Main">
-      <div className="brand" data-tauri-drag-region>
+      <div className="brand" data-drag>
         <Logo />
       </div>
       <div className="nav">{pages.map((p) => item(p.id))}</div>
-      <div className="sidebar-fill" data-tauri-drag-region />
+      <div className="sidebar-fill" data-drag />
       {update?.updateAvailable && update.latest && (
         <div className="sidebar-update">
           <span>{updateTitle(update, state.version)}</span>

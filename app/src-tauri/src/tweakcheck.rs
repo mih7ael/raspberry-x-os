@@ -54,7 +54,7 @@ fn changed_by_update(seen: Option<&Value>, version: &str, now: &[Value]) -> Vec<
 fn read(root: &Path) -> Result<Option<Vec<Value>>, String> {
     let saved = saved_setup(root);
     // After an update of the app all tweaks are applied again anyway.
-    let Some(profile) = saved.profile.filter(|_| rx_os() && !saved.new_tweaks && !app_updated(root)) else { return Ok(None) };
+    let Some(profile) = saved.profile.filter(|_| rx_os() && !saved.reverted && !saved.new_tweaks && !app_updated(root)) else { return Ok(None) };
     let report = run_options_mode(root, &["-CheckTweaks", "-Profile", &profile], &saved.options, "tweak-check.json")?;
     let list = report["Changed"].as_array().cloned().unwrap_or_default();
     *LAST.lock().unwrap_or_else(|e| e.into_inner()) = keys_of(&list);

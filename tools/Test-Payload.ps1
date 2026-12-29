@@ -220,7 +220,7 @@ function Invoke-PlanTest {
     Assert-Equal $plan.RemoveEdgeOption $true ($Name + ' removeEdge default option')
     Assert-Equal $plan.WallpaperApplied 'planned' ($Name + ' wallpaper applied after profile confirm')
     Assert-Equal $plan.WallpaperMode 'raspberry' ($Name + ' default background mode')
-    Assert-Equal @($plan.WindowsOptions).Count 222 ($Name + ' Windows option count')
+    Assert-Equal @($plan.WindowsOptions).Count 273 ($Name + ' Windows option count')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Key -notmatch '^win\|' -or -not $_.Short -or -not $_.Description -or -not $_.Group -or -not $_.Name }).Count 0 ($Name + ' Windows options have short and full explanations')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Toggle' -and ($_.Value -isnot [bool]) }).Count 0 ($Name + ' toggle option values are booleans')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Choice' -and -not (@($_.Choices | ForEach-Object { $_.Value }) -contains [string]$_.Value) }).Count 0 ($Name + ' choice option values are valid')
@@ -413,7 +413,7 @@ function Invoke-DisabledTweaksTest {
     Assert-Equal $plan.PowerPlan 'Raspberry X Ultimate' 'disabled tweaks: power plan label unchanged'
     Assert-Equal $plan.EdgeRemovalPlanned $false 'disabled tweaks: removeEdge=false skips Edge'
     Assert-Equal $plan.RemoveEdgeOption $false 'disabled tweaks: removeEdge option stored'
-    Assert-Equal $plan.Counts.RegistryPlanned 240 'disabled tweaks: registry count reduced by one'
+    Assert-Equal $plan.Counts.RegistryPlanned 249 'disabled tweaks: registry count reduced by one'
     Assert-Equal (@($plan.Registry | Where-Object { $_.Key -eq $registryKey }).Count) 0 'disabled tweaks: registry entry removed'
     Assert-Equal $plan.Counts.ServicesPlanned 22 'disabled tweaks: service count reduced by one'
     Assert-Equal (@($plan.Services | Where-Object { $_.Name -eq 'Spooler' }).Count) 0 'disabled tweaks: Spooler removed'
@@ -479,8 +479,8 @@ function Invoke-WindowsOptionsTest {
     if (Test-Path -LiteralPath $planPath) {
         $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json
         Assert-Equal $plan.WallpaperMode 'black' 'Windows options: black background mode'
-        Assert-Equal $plan.Counts.RegistryPlanned 241 'Windows options: overlay does not remove baseline registry entries'
-        Assert-Equal @($plan.WindowsOptions).Count 222 'Windows options: count unchanged by overrides'
+        Assert-Equal $plan.Counts.RegistryPlanned 250 'Windows options: overlay does not remove baseline registry entries'
+        Assert-Equal @($plan.WindowsOptions).Count 273 'Windows options: count unchanged by overrides'
         $byKey = @{}
         foreach ($option in @($plan.WindowsOptions)) { $byKey[[string]$option.Key] = $option }
         Assert-Equal $byKey['win|background'].Value 'black' 'Windows options: background value saved'
@@ -614,7 +614,7 @@ function Invoke-WindowsOptionsTest {
     if (Test-Path -LiteralPath $reportPath) {
         $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
         $reportOptions = if ($report.PSObject.Properties['WindowsOptions']) { @($report.WindowsOptions) } else { @($report) }
-        Assert-Equal $reportOptions.Count 222 'options report lists every option'
+        Assert-Equal $reportOptions.Count 273 'options report lists every option'
         Assert-Equal @($reportOptions | Where-Object { $_.Kind -eq 'Toggle' -and $_.Current -isnot [bool] }).Count 0 'options report: toggles have a live value'
         Assert-Equal @($reportOptions | Where-Object { $null -eq $_.Default -or ($_.Kind -eq 'Toggle' -and $_.Default -isnot [bool]) }).Count 0 'options report: every option has a Raspberry X value for Apply'
     }
@@ -810,7 +810,7 @@ if (Test-Path -LiteralPath $tweaker) {
     Assert-Equal ($tweakerText -match '(?s)\$signature\.Status -ne ''Valid''.*?Start-Process -FilePath \$file') $true 'only signed Microsoft uninstallers of Copilot and OneDrive are started'
     Assert-Equal ($tweakerText -match 'if \(\$script:AppList -contains ''Microsoft\.OneDriveSync''\) \{\s+if \(\$BeforeFirstSignIn\) \{ Remove-OneDriveFromNewAccounts \}\s+Remove-OneDriveLeftovers\s+\}') $true 'OneDrive stays when the user keeps it'
     Assert-Equal ($tweakerText -match '(?s)-Name ''AllowUninstall'' -Value.*?finally \{.*?foreach \(\$key in \$madeValues\) \{ Remove-ItemProperty[^\r\n]*\s+foreach \(\$key in \$madeKeys\) \{ Remove-Item ') $true 'Edge may be removed in the EU too, and the switch for it is taken away again'
-    Assert-Equal ($tweakerText -match '(?s)function Set-RaspberryXAccountName.*?if \(-not \(Test-OwnPc\)\) \{ return \}.*?AccountNameSet -eq 1\) \{ return \}.*?PrincipalSource -ne ''Local''') $true 'the account name changes once, only with Install on this PC and only for a local account'
+    Assert-Equal ($tweakerText -match 'Set-LocalUser|Rename-LocalUser') $false 'no apply changes the account name'
     Assert-Equal ($tweakerText -match '-Name ''msedgewebview2|msedge\*') $false 'WebView2 is never closed'
     Assert-Equal ($tweakerText -like '*function Clear-StartPinnedApps*') $true 'tweaker clears Start pinned apps after apply'
     Assert-Equal ($tweakerText -like '*start2.bin*') $true 'tweaker deletes the Start pin database'
@@ -995,10 +995,10 @@ if (Test-Path -LiteralPath $appExe) {
             @('How a reinstall works', 'the ISO maker opens with its own welcome page'),
             @('badge={!embedded && <span className="chip chip-ok">Recommended</span>}', 'the start page recommends the fresh install'),
             @('onClick={() => setView("here")}', 'the start page offers Install on this PC'),
-            @('To undo everything, reinstall Windows.', 'Install on this PC says what cannot be undone'),
+            @('Removed apps stay removed.', 'Install on this PC says what can be undone'),
             @('Apps and settings you already have may stop working.', 'Install on this PC warns before it starts'),
             @('<AppCheck name="Microsoft Edge" checked={!own.removeEdge}', 'a tick keeps Edge, for the ISO and for this PC'),
-            @('(tab === "apps" ? isOff(key) : !isOff(key))', 'a switch that is on keeps an app under Microsoft apps'),
+            @('(tab === "apps" ? isOff(item) : !isOff(item))', 'a switch that is on keeps an app under Microsoft apps'),
             @('openLink("docs")', 'the documentation is on the start page'),
             @('games.webp', 'game artwork on the welcome screen'),
             @('setFocusMode(true)', 'setup covers the screen'),
@@ -1133,7 +1133,7 @@ if (Test-Path -LiteralPath (Join-Path $overallDir 'power-plan.txt')) {
 $baseline = Import-PowerShellDataFile -LiteralPath (Join-Path $overallDir 'Baseline.psd1')
 Assert-Equal $baseline.Name 'Overall baseline' 'baseline name'
 Assert-Equal @($baseline.SafetyRules).Count 7 'baseline has safety rules'
-Assert-Equal @($baseline.Registry).Count 241 'baseline registry value count'
+Assert-Equal @($baseline.Registry).Count 250 'baseline registry value count'
 Assert-Equal @($baseline.Registry | Where-Object { $_.Name -eq 'FontSmoothing' -and $_.Value -eq '0' }).Count 1 'smooth text is off by default (user decision)'
 Assert-Equal @($baseline.Registry | Where-Object { $_.Name -eq 'SystemResponsiveness' -and $_.Value -eq 10 }).Count 1 'SystemResponsiveness is 10, because Windows treats lower values as 20'
 Assert-Equal @($baseline.ServicesToDisable).Count 23 'baseline service count'
@@ -1152,10 +1152,11 @@ if (-not (Test-Path -LiteralPath $docsDir)) { $docsDir = Join-Path $root 'docs' 
 $siteText = [IO.File]::ReadAllText((Join-Path $docsDir 'raspberry-x.json'))
 $site = $siteText | ConvertFrom-Json
 Assert-Equal $site.version ([IO.File]::ReadAllText((Join-Path $root 'app\src-tauri\tauri.conf.json')) | ConvertFrom-Json).version 'website data: version of the app'
-Assert-Equal ((@($site.tweaks | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.scope, $_.path, $_.name, $_.value }) | Sort-Object) -join ';') ((@($baseline.Registry | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.Scope, $_.Path, $_.Name, $_.Value }) | Sort-Object) -join ';') 'website data: the same tweaks as the app'
+Assert-Equal ((@($site.tweaks | ForEach-Object { $_; $_.also } | Where-Object { $_ } | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.scope, $_.path, $_.name, $_.value }) | Sort-Object) -join ';') ((@($baseline.Registry | ForEach-Object { '{0}|{1}|{2}={3}' -f $_.Scope, $_.Path, $_.Name, $_.Value }) | Sort-Object) -join ';') 'website data: the same tweaks as the app'
 $siteOptions = @(Get-ChildItem (Join-Path $overallDir 'WindowsOptions*.psd1') | ForEach-Object { (Import-PowerShellDataFile $_.FullName).Options } | Where-Object { $_ })
 $siteApps = @(Get-Content -LiteralPath (Join-Path $overallDir 'remove-apps.txt') | Where-Object { $_.Trim() -and $_ -notmatch '^\s*#' })
-$realCounts = [ordered]@{ tweaks = @($baseline.Registry).Count; commands = @($baseline.CommandsToRun).Count; services = @($baseline.ServicesToDisable).Count; tasks = @($baseline.TasksToDisable).Count
+# Values for all users and for the account are one tweak: 221 rows for 250 values.
+$realCounts = [ordered]@{ tweaks = 221; commands = @($baseline.CommandsToRun).Count; services = @($baseline.ServicesToDisable).Count; tasks = @($baseline.TasksToDisable).Count
     apps = $siteApps.Count; appsRemovedByDefault = @($siteApps | Where-Object { $_.Trim() -notin 'Microsoft.WindowsStore', 'Microsoft.StorePurchaseApp' }).Count; settings = $siteOptions.Count }
 Assert-Equal (@($site.counts.PSObject.Properties.Name) -join ',') (@($realCounts.Keys) -join ',') 'website data: every count is checked'
 foreach ($name in $realCounts.Keys) {
@@ -1209,7 +1210,7 @@ foreach ($optionFile in @(Get-ChildItem -LiteralPath $overallDir -Filter 'Window
     Assert-Equal @($moreOptions | Where-Object { -not $_.OnlyWhenSet -and $_.Key -notin $alwaysWritten }).Count 0 ('added options are written only when the user sets them: ' + $optionFile.Name)
     $allWindowsOptions += $moreOptions
 }
-Assert-Equal $allWindowsOptions.Count 222 'Windows options count'
+Assert-Equal $allWindowsOptions.Count 273 'Windows options count'
 Assert-Equal @($allWindowsOptions | Where-Object { $_.Key -eq 'win|windowedGames' -and $_.Default -and -not $_.OnlyWhenSet }).Count 1 'optimizations for windowed games are on by default (less input lag)'
 # Apply on the Profiles page writes the default of every option. A default that is not the value of the tweak
 # would turn the tweak off again: this turned all app permissions on.
@@ -1219,16 +1220,17 @@ foreach ($option in $allWindowsOptions) {
     $entries = if ($option.Kind -eq 'Toggle') { if ($option.Default) { $option.On } else { $option.Off } } else { @($option.Choices | Where-Object { $_.Value -eq $option.Default })[0].Registry }
     foreach ($entry in @($entries | Where-Object { $_ })) {
         $tweakKey = '{0}|{1}|{2}' -f $entry.Scope, $entry.Path, $entry.Name
-        if (-not $tweakValues.ContainsKey($tweakKey)) { continue }
+        # Laptops and desktops have another value. A profile leaves this option alone (PROFILE_OWNS).
+        if (-not $tweakValues.ContainsKey($tweakKey) -or $option.Key -eq 'win|powerThrottling') { continue }
         Assert-Equal ([string]$entry['Value']) $tweakValues[$tweakKey] ('the default of an option is the value of the tweak: ' + $option.Key + ' ' + $entry.Name)
     }
 }
 Assert-Equal @($allWindowsOptions | Where-Object { $_.Key -like 'win|perm*' -and $_.Default }).Count 0 'no app permission is on by default'
 Assert-Equal @($baseline.Registry | Where-Object { $_.Path -like '*\ConsentStore\graphicsCapture*' }).Count 0 'screen capture stays on (Discord, OBS)'
 $tweakerText = Get-Content -LiteralPath $tweaker -Raw
-Assert-Equal ([regex]::Matches($tweakerText, 'Set-AppPermission -Scope').Count) 2 'tweaks and options both change the real switch of an app permission'
+Assert-Equal ([regex]::Matches($tweakerText, 'Set-AppPermission -Scope').Count) 3 'tweaks, options and revert all change the real switch of an app permission'
 Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src\pages\applyprofile.tsx') -Raw).Contains('FORMATS = ["win|clockFormat", "win|firstDay", "win|dateFormat"]')) $true 'a profile never changes the clock and date format'
-Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src\pages\applyprofile.tsx') -Raw).Contains('PROFILE_OWNS = ["win|gpuScheduling", "win|preload"]')) $true 'the profile decides about GPU scheduling and SysMain'
+Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src\pages\applyprofile.tsx') -Raw).Contains('PROFILE_OWNS = ["win|gpuScheduling", "win|preload", "win|powerThrottling"]')) $true 'the profile decides about GPU scheduling and SysMain'
 $cleanupText = Get-Content -LiteralPath $cleanupPs1 -Raw
 Assert-Equal ($cleanupText.Contains('PinListPlacement="Replace"') -and $cleanupText.Contains('Microsoft.Windows.Explorer') -and $cleanupText.Contains("'SearchboxTaskbarMode', 1") -and $cleanupText.Contains("'ShowTaskViewButton', 0")) $true 'the ISO has a clean taskbar with the search icon'
 Assert-Equal @($allWindowsOptions | Where-Object { $_.Key -eq 'win|fontSmoothing' -and -not $_.Default }).Count 1 'smooth text can be turned on in the app'
@@ -1251,8 +1253,8 @@ foreach ($winOption in $allWindowsOptions) {
                 Assert-Equal ($entry.Scope -in @('HKLM', 'HKCU')) $true ('option registry scope valid: ' + $keyName + ' ' + $stateName)
                 Assert-Equal ([bool]($entry.Path -and $entry.Name)) $true ('option registry path and name present: ' + $keyName + ' ' + $stateName)
                 Assert-Equal (@('Value', 'Remove', 'RemoveKey' | Where-Object { $entry.ContainsKey($_) }).Count) 1 ('option registry entry does one thing: ' + $keyName + ' ' + $stateName)
-                if ($entry.ContainsKey('RemoveKey')) { Assert-Equal ($entry.Path -match '^(Software\\Classes\\CLSID\\\{[0-9a-f-]{36}\}|SOFTWARE\\Classes\\ms-gam(ebar|ebarservices|ingoverlay)\\shell|SOFTWARE\\Classes\\(\*|Directory)\\shell\\runas)$') $true ('only keys made by Raspberry X are deleted: ' + $keyName) }
-                if ($entry.ContainsKey('Type')) { Assert-Equal ($entry.Type -in @('DWord', 'String')) $true ('option registry type valid: ' + $keyName + ' ' + $stateName) }
+                if ($entry.ContainsKey('RemoveKey')) { Assert-Equal ($entry.Path -match '^(Software\\Classes\\CLSID\\\{[0-9a-f-]{36}\}|SOFTWARE\\Classes\\ms-gam(ebar|ebarservices|ingoverlay)\\shell|SOFTWARE\\Classes\\(\*|Directory)\\shell\\runas|SYSTEM\\CurrentControlSet\\Control\\(Network\\NewNetworkWindowOff|SafeBoot\\(Minimal|Network)\\MSIServer))$') $true ('only keys made by Raspberry X are deleted: ' + $keyName) }
+                if ($entry.ContainsKey('Type')) { Assert-Equal ($entry.Type -in @('DWord', 'String') -or ($entry.Type -eq 'Binary' -and $entry.Bit)) $true ('option registry type valid: ' + $keyName + ' ' + $stateName) }
             }
         }
     }
@@ -1281,7 +1283,20 @@ foreach ($choice in $updateOption.Choices) { Assert-Equal ((@($choice.Registry |
 # There are only the three main profiles (user decision).
 foreach ($gone in @('app\src-tauri\src\myprofiles.rs', 'app\src\pages\myprofiles.tsx')) { Assert-Equal (Test-Path -LiteralPath (Join-Path $root $gone)) $false ('custom profiles are gone: ' + $gone) }
 # The user can turn protection off. Raspberry X never does it by itself and always warns first.
-$protectionOptions = @($allWindowsOptions | Where-Object { $_.Group -eq 'Protection' })
+$moreProtection = @('networkProtection', 'folderProtection', 'defenderLoad', 'defenderPriority', 'firewallNotices', 'blockIncoming', 'healthReports' | ForEach-Object { "win|$_" })
+foreach ($key in $moreProtection) {
+    $option = @($allWindowsOptions | Where-Object { $_.Key -eq $key })[0]
+    Assert-Equal ($option.Group -eq 'Protection' -and $option.OnlyWhenSet -and $option.Default -eq $option.Windows) $true ('extra protection keeps the value of Windows until the user changes it: ' + $key)
+}
+# WarnOn: the warning comes when the user turns it on, so it must be off by default.
+foreach ($option in @($allWindowsOptions | Where-Object { $_.WarnOn })) { Assert-Equal ($option.Kind -eq 'Toggle' -and [bool]$option.Warning -and -not $option.Default -and -not $option.Windows -and $option.OnlyWhenSet) $true ('risky to turn on, so it is off by default: ' + $option.Key) }
+foreach ($optionFile in @('WindowsOptions-Control.psd1', 'WindowsOptions-Safety.psd1')) {
+    foreach ($option in (Import-PowerShellDataFile -LiteralPath (Join-Path $overallDir $optionFile)).Options) { Assert-Equal ($option.OnlyWhenSet -and ($option.Default -eq $option.Windows -or $option.Key -eq 'win|powerThrottling')) $true ('nothing changes until the user changes it: ' + $option.Key) }
+}
+Assert-Equal @($baseline.CommandsToRun | Where-Object { $_.Program -notin @('reg.exe', 'setx.exe') -and -not $_.Undo }).Count 0 'every command has a way back for Revert changes'
+Assert-Equal ($tweakerText.LastIndexOf('    Save-BeforeApply') -lt $tweakerText.LastIndexOf('        Clear-StartPinnedApps') -and $tweakerText.LastIndexOf('    Save-BeforeApply') -gt $tweakerText.IndexOf('# Before the first change.')) $true 'the old values are saved before the first change'
+Assert-Equal ($tweakerText.Contains("'Config\before.json'") -and $tweakerText.Contains('if ($Revert) { Invoke-Revert }')) $true 'Revert changes uses the saved values'
+$protectionOptions = @($allWindowsOptions | Where-Object { $_.Group -eq 'Protection' -and $_.Key -notin $moreProtection })
 Assert-Equal $protectionOptions.Count 9 'protection option count'
 foreach ($option in $protectionOptions) {
     Assert-Equal ($option.OnlyWhenSet -and $option.Default -and $option.Windows -and [bool]$option.Warning) $true ('protection stays on by default and warns first: ' + $option.Key)
@@ -1464,6 +1479,10 @@ foreach ($build in @(@(22631, $false), @(26100, $false), @(26200, $true), @(2630
     Assert-Equal (Test-SupportedBuild $build[0]) $build[1] ('ISO builder checks for a Windows with updates: ' + $build[0])
 }
 $updateText = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\selfupdate.rs') -Raw
+$pinText = Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\launch.rs') -Raw
+$pinXml = [xml][regex]::Match($pinText, '(?s)<\?xml version="1.0" encoding="utf-8"\?>.*?</LayoutModificationTemplate>').Value
+Assert-Equal ($pinXml.LayoutModificationTemplate.CustomTaskbarLayoutCollection.TaskbarLayout.TaskbarPinList.DesktopApp.DesktopApplicationLinkPath -like '*\Raspberry X Manager.lnk') $true 'Install on this PC pins the app to the taskbar'
+Assert-Equal ($pinXml.OuterXml -match 'PinListPlacement') $false 'Install on this PC keeps the taskbar icons of the user'
 # An update is also found when the version stays the same: the text of the release names its build.
 $news = Get-Content -LiteralPath (Join-Path $root 'app\src\news.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 Assert-Equal ($news.build -ge 2 -and $news.date -match '^20\d\d-\d\d-\d\d$') $true 'the news name a build number and a date'
@@ -1479,7 +1498,7 @@ Assert-Equal ($updateText.Contains('root.join("Update")') -and $updateText.Conta
 Assert-Equal ($updateText.IndexOf('join("Ready.exe")') -gt $updateText.IndexOf('match download_release(')) $true 'only a checked update gets the name that is started'
 $tweakerText = Get-Content -LiteralPath (Join-Path $payloadDir 'Tweaker.ps1') -Raw
 Assert-Equal ($tweakerText -match 'if \(-not \$AfterUpdate\) \{\s+Invoke-AppRemoval\s+Invoke-EdgeRemoval\s+Clear-StartPinnedApps\s+\}') $true 'an update removes no apps and no Start pins'
-Assert-Equal ($tweakerText -match 'if \(-not \$AfterUpdate\) \{\s+Invoke-PowerPlan [^\r\n]+\s+Set-RaspberryXWallpaper\s+Set-RaspberryXLockScreen\s+Set-RaspberryXAccent\s+Set-RaspberryXUserPicture\s+Set-RaspberryXAccountName\s+Invoke-AppRemovalCheck\s+\}') $true 'an update keeps the power plan, the pictures, the accent color and the apps'
+Assert-Equal ($tweakerText -match 'if \(-not \$AfterUpdate\) \{\s+Invoke-PowerPlan [^\r\n]+\s+Set-RaspberryXWallpaper\s+Set-RaspberryXLockScreen\s+Set-RaspberryXAccent\s+Set-RaspberryXUserPicture\s+Invoke-AppRemovalCheck\s+\}') $true 'an update keeps the power plan, the pictures, the accent color and the apps'
 Assert-Equal ((Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\lib.rs') -Raw).Contains('args.push("-AfterUpdate".into())')) $true 'the app applies new tweaks with -AfterUpdate'
 
 $allOptionPaths = @($allWindowsOptions | Where-Object { $_.Group -ne 'Protection' -and $_.Key -notin @('win|securityIcon', 'win|ipSix') -and $_.Kind -eq 'Toggle' } | ForEach-Object { $_.On; $_.Off } | ForEach-Object { [string]$_.Path })
@@ -1513,7 +1532,7 @@ if (Test-Path -LiteralPath $manifestPath) {
         }
     }
 }
-Assert-Equal $manifest.Count 241 'baseline manifest line count'
+Assert-Equal $manifest.Count 250 'baseline manifest line count'
 $seenBaseline = @{}
 foreach ($item in @($baseline.Registry)) {
     $actualType = if ($item.ContainsKey('Type')) { [string]$item.Type } else { 'DWord' }
@@ -1740,7 +1759,7 @@ catch {
 
 # 4. Power plan helper checks using pure functions from the tweaker.
 $planAst = [System.Management.Automation.Language.Parser]::ParseFile($tweaker, [ref]$null, [ref]$null)
-foreach ($fnName in @('Find-PowerPlan', 'Select-PowerPlan', 'Find-ExactPowerPlan')) {
+foreach ($fnName in @('ConvertFrom-PowerPlanText', 'Find-PowerPlan', 'Select-PowerPlan', 'Find-ExactPowerPlan')) {
     $fnAst = $planAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $fnName }, $true)
     if ($fnAst) { Invoke-Expression $fnAst.Extent.Text }
     else { Assert-Equal $true $false ('power plan helper present: ' + $fnName) }
@@ -1753,6 +1772,13 @@ $samplePlans = @(
     [pscustomobject]@{ Guid = 'a3f5c2e1-7b4d-4c9a-9e2f-6d1b8a4c0e52'; Name = 'Raspberry X Balanced' },
     [pscustomobject]@{ Guid = 'a3f5c2e1-7b4d-4c9a-9e2f-6d1b8a4c0e53'; Name = 'Raspberry X Ultimate' }
 )
+# Windows translates the list. On a German Windows no plan was found, so every apply made copies.
+$germanPlans = @(ConvertFrom-PowerPlanText -Text "Bestehende Energieschemen (* Aktiv)`n-----------------------------------`nGUID des Energieschemas: 381b4222-f694-41f0-9685-ff5bb260df2e  (Ausbalanciert)`nGUID des Energieschemas: a3f5c2e1-7b4d-4c9a-9e2f-6d1b8a4c0e53  (Raspberry X Ultimate) *`nGUID des Energieschemas: 7dd2d7ec-5327-4f1d-9f3f-66a1ae9e15e5  (Mein Plan (alt))")
+Assert-Equal $germanPlans.Count 3 'power plans are found on a German Windows'
+Assert-Equal $germanPlans[2].Name 'Mein Plan (alt)' 'a plan name can have brackets'
+Assert-Equal (Find-ExactPowerPlan -Plans $germanPlans -Name 'Raspberry X Ultimate' -Guid 'a3f5c2e1-7b4d-4c9a-9e2f-6d1b8a4c0e53').Name 'Raspberry X Ultimate' 'the Raspberry X plan is found on a German Windows'
+$translatedUltimate = @([pscustomobject]@{ Guid = '7dd2d7ec-5327-4f1d-9f3f-66a1ae9e15e5'; Name = 'Ultimative Leistung'; IsUltimate = $true })
+Assert-Equal (Select-PowerPlan -Plans $translatedUltimate -SelectedProfile 'High').NeedsDuplicate $false 'a translated Ultimate Performance plan is not copied again'
 $pickHigh = Select-PowerPlan -Plans $samplePlans -SelectedProfile 'High'
 Assert-Equal $pickHigh.Guid '7dd2d7ec-5327-4f1d-9f3f-66a1ae9e15e5' 'High fallback picks Ultimate Performance with a new GUID'
 Assert-Equal $pickHigh.Name 'Ultimate Performance' 'High fallback picks Ultimate Performance name'
@@ -1791,17 +1817,17 @@ Assert-Equal ($null -eq $exactNone) $true 'exact plan match ignores partial name
 # 5. Dry-run plan tests with simulated hardware.
 $hostBefore = Get-HostSnapshot
 
-Invoke-PlanTest -Name 'low_hdd_laptop' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $true -ExpectHags 1 -ExpectThrottle 0 -ExpectBackground 1 -ExpectHibernate $false -ExpectRegistryCount 239 -Hardware (New-HardwareFixture -Name 'low_hdd_laptop' -Ram 4 -Logical 2 -IsLaptop $true -SlowDisk $true -FastDisk $false -Hags $true)
-Invoke-PlanTest -Name 'low_4gb_ssd_desktop' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 241 -Hardware (New-HardwareFixture -Name 'low_4gb_ssd_desktop' -Ram 4 -Logical 4 -Hags $true)
-Invoke-PlanTest -Name 'balanced_8gb' -ProfileArg 'Auto' -ExpectSelected 'Balanced' -ExpectRecommended 'Balanced' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 241 -Hardware (New-HardwareFixture -Name 'balanced_8gb' -Ram 8 -Logical 4 -Hags $true)
-Invoke-PlanTest -Name 'high_16gb' -ProfileArg 'Auto' -ExpectSelected 'High' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 2 -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 241 -Hardware (New-HardwareFixture -Name 'high_16gb' -Ram 16 -Logical 8 -Hags $true)
-Invoke-PlanTest -Name 'high_vm' -ProfileArg 'Auto' -ExpectSelected 'High' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags $null -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 240 -Hardware (New-HardwareFixture -Name 'high_vm' -Ram 16 -Logical 8 -IsVm $true -Hags $false)
-Invoke-PlanTest -Name 'high_16gb_laptop' -ProfileArg 'Auto' -ExpectSelected 'High' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 2 -ExpectThrottle 0 -ExpectBackground 1 -ExpectHibernate $false -ExpectRegistryCount 239 -Hardware (New-HardwareFixture -Name 'high_16gb_laptop' -Ram 16 -Logical 8 -IsLaptop $true -Hags $true)
-Invoke-PlanTest -Name 'balanced_16gb_6threads' -ProfileArg 'Auto' -ExpectSelected 'Balanced' -ExpectRecommended 'Balanced' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 241 -Hardware (New-HardwareFixture -Name 'balanced_16gb_6threads' -Ram 16 -Logical 6 -Hags $true)
-Invoke-PlanTest -Name 'low_32gb_hdd' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $true -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 241 -Hardware (New-HardwareFixture -Name 'low_32gb_hdd' -Ram 32 -Logical 16 -SlowDisk $true -FastDisk $false -Hags $true)
-Invoke-PlanTest -Name 'low_vm_4gb' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $false -ExpectHags $null -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 240 -Hardware (New-HardwareFixture -Name 'low_vm_4gb' -Ram 4 -Logical 2 -IsVm $true -Hags $false)
-Invoke-PlanTest -Name 'override_high_to_low' -ProfileArg 'Low' -ExpectSelected 'Low' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 241 -Hardware (New-HardwareFixture -Name 'override_high_to_low' -Ram 32 -Logical 16 -Hags $true)
-Invoke-PlanTest -Name 'override_high_to_balanced' -ProfileArg 'Balanced' -ExpectSelected 'Balanced' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 241 -Hardware (New-HardwareFixture -Name 'override_high_to_balanced' -Ram 32 -Logical 16 -Hags $true)
+Invoke-PlanTest -Name 'low_hdd_laptop' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $true -ExpectHags 1 -ExpectThrottle 0 -ExpectBackground 1 -ExpectHibernate $false -ExpectRegistryCount 248 -Hardware (New-HardwareFixture -Name 'low_hdd_laptop' -Ram 4 -Logical 2 -IsLaptop $true -SlowDisk $true -FastDisk $false -Hags $true)
+Invoke-PlanTest -Name 'low_4gb_ssd_desktop' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 250 -Hardware (New-HardwareFixture -Name 'low_4gb_ssd_desktop' -Ram 4 -Logical 4 -Hags $true)
+Invoke-PlanTest -Name 'balanced_8gb' -ProfileArg 'Auto' -ExpectSelected 'Balanced' -ExpectRecommended 'Balanced' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 250 -Hardware (New-HardwareFixture -Name 'balanced_8gb' -Ram 8 -Logical 4 -Hags $true)
+Invoke-PlanTest -Name 'high_16gb' -ProfileArg 'Auto' -ExpectSelected 'High' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 2 -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 250 -Hardware (New-HardwareFixture -Name 'high_16gb' -Ram 16 -Logical 8 -Hags $true)
+Invoke-PlanTest -Name 'high_vm' -ProfileArg 'Auto' -ExpectSelected 'High' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags $null -ExpectThrottle 1 -ExpectBackground 1 -ExpectHibernate $true -ExpectRegistryCount 249 -Hardware (New-HardwareFixture -Name 'high_vm' -Ram 16 -Logical 8 -IsVm $true -Hags $false)
+Invoke-PlanTest -Name 'high_16gb_laptop' -ProfileArg 'Auto' -ExpectSelected 'High' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 2 -ExpectThrottle 0 -ExpectBackground 1 -ExpectHibernate $false -ExpectRegistryCount 248 -Hardware (New-HardwareFixture -Name 'high_16gb_laptop' -Ram 16 -Logical 8 -IsLaptop $true -Hags $true)
+Invoke-PlanTest -Name 'balanced_16gb_6threads' -ProfileArg 'Auto' -ExpectSelected 'Balanced' -ExpectRecommended 'Balanced' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 250 -Hardware (New-HardwareFixture -Name 'balanced_16gb_6threads' -Ram 16 -Logical 6 -Hags $true)
+Invoke-PlanTest -Name 'low_32gb_hdd' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $true -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 250 -Hardware (New-HardwareFixture -Name 'low_32gb_hdd' -Ram 32 -Logical 16 -SlowDisk $true -FastDisk $false -Hags $true)
+Invoke-PlanTest -Name 'low_vm_4gb' -ProfileArg 'Auto' -ExpectSelected 'Low' -ExpectRecommended 'Low' -ExpectSysMain $false -ExpectHags $null -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 249 -Hardware (New-HardwareFixture -Name 'low_vm_4gb' -Ram 4 -Logical 2 -IsVm $true -Hags $false)
+Invoke-PlanTest -Name 'override_high_to_low' -ProfileArg 'Low' -ExpectSelected 'Low' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 250 -Hardware (New-HardwareFixture -Name 'override_high_to_low' -Ram 32 -Logical 16 -Hags $true)
+Invoke-PlanTest -Name 'override_high_to_balanced' -ProfileArg 'Balanced' -ExpectSelected 'Balanced' -ExpectRecommended 'High' -ExpectSysMain $false -ExpectHags 1 -ExpectThrottle 1 -ExpectBackground 1 -ExpectRegistryCount 250 -Hardware (New-HardwareFixture -Name 'override_high_to_balanced' -Ram 32 -Logical 16 -Hags $true)
 Invoke-CustomPowerPlanTest
 Invoke-TweakCheckTest
 Invoke-DisabledTweaksTest

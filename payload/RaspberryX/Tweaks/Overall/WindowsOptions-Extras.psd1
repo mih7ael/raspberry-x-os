@@ -49,7 +49,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Keep this on. Turn it off only when an old game stutters.'
             Description = 'Windows runs full screen games in a fast borderless mode. For most games this is as fast as real full screen and Alt+Tab is quicker. Turn it off to test a single old game that stutters or has input lag.'
             OnText      = 'Windows uses its fast borderless mode.'
@@ -353,7 +352,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Do not compress jpg wallpapers.'
             Description = 'Windows lowers the quality of jpg wallpapers a little. This keeps the full quality. Choose the wallpaper again to see it.'
             OnText      = 'jpg wallpapers keep their quality.'
@@ -431,7 +429,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Off stops switching by accident in games.'
             Description = 'Turns the old shortcuts Alt+Shift and Ctrl+Shift on or off. Windows key + Space still changes the language.'
             OnText      = 'Alt+Shift changes the language.'
@@ -575,7 +572,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'The beep that old programs and the console make.'
             Description = 'Turns off the simple beep. Other sounds stay.'
             OnText      = 'Programs can beep.'
@@ -594,7 +590,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'signout'
             Short       = 'Show a circle where you touch the screen.'
             Description = 'Only for touch screens.'
             OnText      = 'You see where you touch.'

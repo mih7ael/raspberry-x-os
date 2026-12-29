@@ -30,7 +30,7 @@ A **setting** changes at once when you click it. If it needs a restart or a new 
 - **Feature off**: safe, but it turns off something you may use.
 - **Risky**: only on some settings, never on a tweak of a profile. The app asks you first.
 
-If you turn off a tweak that already ran, it is left out the next time. Its old value does not come back by itself.
+If you turn off a tweak that already ran, it is left out the next time. Its old value does not come back by itself. **Revert changes** under **System** > **This PC** brings back all old values at once.
 
 ## Get apps
 

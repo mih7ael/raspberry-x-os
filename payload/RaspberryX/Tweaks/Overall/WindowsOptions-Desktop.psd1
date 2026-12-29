@@ -385,7 +385,6 @@
             Kind        = 'Toggle'
             Default     = $false
             Windows     = $true
-            Restart     = 'signout'
             Short       = 'Drag a window to an edge to resize it.'
             Description = 'Sets WindowArrangementActive for your account.'
             OnText      = 'Windows snap to the edges.'
@@ -532,7 +531,6 @@
             Default     = $false
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Off shows only a frame. Can help on slow PCs.'
             Description = 'Sets DragFullWindows for your account.'
             OnText      = 'The whole window moves.'
@@ -569,7 +567,6 @@
             Default     = $false
             Windows     = $false
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Short       = 'Turn Num Lock on when you sign in.'
             Description = 'Sets InitialKeyboardIndicators for your account.'
             OnText      = 'Num Lock starts on.'

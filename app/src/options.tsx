@@ -64,16 +64,16 @@ export function OptionControl({ option }: { option: WindowsOption }) {
   if (option.Kind === "Toggle") {
     return (
       <>
-        <Toggle checked={option.Current === true} label={option.Name} onChange={(v) => (option.Warning && !v ? setAsking(true) : option.Key === "win|defender" ? void defenderOn() : void changeOption(option, v))} />
+        <Toggle checked={option.Current === true} label={option.Name} onChange={(v) => (option.Warning && v === Boolean(option.WarnOn) ? setAsking(true) : option.Key === "win|defender" ? void defenderOn() : void changeOption(option, v))} />
         {asking && (
           <Confirm
-            title={`Turn off ${option.Name}?`}
-            action="Turn off"
+            title={`Turn ${option.WarnOn ? "on" : "off"} ${option.Name}?`}
+            action={option.WarnOn ? "Turn on" : "Turn off"}
             onNo={() => setAsking(false)}
             onYes={() => {
               setAsking(false);
               if (option.Key === "win|defender") setTamper(true);
-              else void changeOption(option, false);
+              else void changeOption(option, Boolean(option.WarnOn));
             }}
           >
             {option.Warning}
@@ -127,7 +127,7 @@ export function OptionRow({ option }: { option: WindowsOption }) {
   const planned = state.plan?.WindowsOptions.find((o) => o.Key === option.Key)?.Value === value;
   return (
     <>
-      <Row title={option.Name} text={option.Short} info={() => setOpen(true)} badge={isRisky(option) && <LevelChip level="risky" label={option.Kind === "Toggle" ? "Risky to turn off" : "Has risky choices"} />}>
+      <Row title={option.Name} text={option.Short} info={() => setOpen(true)} badge={isRisky(option) && <LevelChip level="risky" label={option.Kind === "Toggle" ? (option.WarnOn ? "Risky to turn on" : "Risky to turn off") : "Has risky choices"} />}>
         <OptionControl option={option} />
       </Row>
       {open && <InfoModal detail={windowsOptionDetail(option, value, planned ? (state.plan?.OptionRegistry ?? []) : [])} onClose={() => setOpen(false)} />}

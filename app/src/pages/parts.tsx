@@ -9,16 +9,18 @@ import { Card, Confirm, Icon, Loading, Modal, PictureTiles, Row, Select, Slider,
 const day = (seconds: number) => new Date(seconds * 1000).toLocaleDateString();
 const size = (bytes: number) => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`);
 
-/** Changes one thing and says so. Null when it did not work or the user closed the file window. */
+/** Changes one thing. Null when it did not work or the user closed the file window. */
 function useChange() {
   const { run, notify, restart } = useStore();
   return useCallback(async (part: string, action: string, data: object = {}, text = ""): Promise<PartAnswer | null> => {
     let answer: PartAnswer | null = null;
+    const started = Date.now();
     const worked = await run(async () => (answer = await changePart(part, action, data)));
     const got = answer as PartAnswer | null;
     if (!worked || !got || got.canceled) return null;
-    if (got.restart) notify({ kind: "ok", text: `${text} Restart the PC to finish.`.trim(), action: { label: "Restart now", run: restart } });
-    else if (text) notify({ kind: "ok", text });
+    if (got.restart) notify({ kind: "ok", text: "Restart your PC to finish.", action: { label: "Restart now", run: restart } });
+    // A change that was done at once shows on the page. Only long work says that it is finished.
+    else if (text && Date.now() - started > 4000) notify({ kind: "ok", text });
     return got;
   }, [run, notify, restart]);
 }
@@ -310,7 +312,7 @@ export function ProxyCard() {
 const FEATURES: Record<string, [string, string]> = {
   NetFx3: [".NET Framework 3.5", "Some old programs need it."],
   DirectPlay: ["DirectPlay", "Some very old games need it."],
-  WindowsMediaPlayer: ["Windows Media Player (old)", "The classic player."],
+  WindowsMediaPlayer: ["Windows Media Player (old)", "The classic player. It is a separate program and stays next to the new Media Player app. Turn it off if you do not need it."],
   "Microsoft-Windows-Subsystem-Linux": ["Linux in Windows (WSL)", "For developers."],
   VirtualMachinePlatform: ["Virtual Machine Platform", "WSL and some Android emulators need it. Can slow down VirtualBox."],
   "Containers-DisposableClientVM": ["Windows Sandbox", "A clean Windows in a window, to test programs. Can slow down VirtualBox."],
@@ -513,7 +515,7 @@ export function TouchpadCard() {
   const { data, act, busy, wait } = usePart("touchpad");
   const { notify } = useStore();
   const set = async (change: object) => {
-    if (await act("set", change)) notify({ kind: "ok", text: "Used after you sign in again." });
+    if (await act("set", change)) notify({ kind: "ok", text: "Sign out to finish." });
   };
   return (
     <Card title="Touchpad">
@@ -553,7 +555,7 @@ export function LanguageCards() {
     return names.find((k) => k.id === id)?.name ?? names.find((k) => k.id.endsWith(layout))?.name ?? id;
   };
   const use = async (id: string) => {
-    if (await languages.act("use", { id }, "", id)) notify({ kind: "ok", text: `Windows uses ${languageName(id)} after you sign in again.` });
+    if (await languages.act("use", { id }, "", id)) notify({ kind: "ok", text: "Sign out to finish." });
   };
   const working = languages.busy !== "";
   return (
@@ -664,10 +666,109 @@ export function LicenseCard() {
   );
 }
 
+export function AccountCard() {
+  const { data, act, busy, wait } = usePart("account");
+  const [name, setName] = useState<string | null>(null);
+  const shown = name ?? data?.name ?? "";
+  const clean = shown.trim();
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (clean && (await act("set", { name: clean }))) setName(null);
+  };
+  return (
+    <Card title="Account name">
+      {wait}
+      {data && !data.local && <Row title={data.name} text="This name belongs to your Microsoft account. You can change it at account.microsoft.com." />}
+      {data?.local && (
+        <form className="setting-row" onSubmit={(e) => void save(e)}>
+          <div className="setting-text">
+            <div className="setting-title">{data.name}</div>
+            <div className="setting-desc">The name in Start and on the sign-in page. Your folder stays C:\Users\{data.login}.</div>
+          </div>
+          <div className="setting-control">
+            <input className="text-field" aria-label="Account name" value={shown} maxLength={64} spellCheck={false} onChange={(e) => setName(e.target.value)} />
+            <button type="submit" className="btn btn-primary" disabled={busy !== "" || !clean || clean === data.name}>Rename</button>
+          </div>
+        </form>
+      )}
+    </Card>
+  );
+}
+
+/** Two ways back: the restore point of Windows and only the changes of Raspberry X. */
+export function UndoCard() {
+  const { data, act, busy, wait } = usePart("undo");
+  const { restart } = useStore();
+  const [step, setStep] = useState<"ask" | "done" | null>(null);
+  const revert = async () => {
+    setStep(null);
+    if (await act("revert")) setStep("done");
+  };
+  const again = () => window.location.reload();
+  return (
+    <Card title="Undo">
+      {wait}
+      {data && (
+        <>
+          <Row title="Restore point" text="Windows saves its system files and settings, so you can go back to today.">
+            <button type="button" className="btn btn-secondary" disabled={busy !== ""} onClick={() => void act("point", {}, "The restore point is made.")}>{busy === "point" ? "Creating…" : "Create"}</button>
+          </Row>
+          <Row title="Revert changes" text={!data.saved ? "Nothing is saved yet. The app saves the old values before its first change." : data.late ? "Goes back to the values from before this version. Older changes were not saved. Use a restore point for them." : "Takes back only what Raspberry X changed. Your files and apps stay."}>
+            <button type="button" className="btn btn-secondary" disabled={busy !== "" || !data.saved} onClick={() => setStep("ask")}>{busy === "revert" ? "Reverting…" : "Revert"}</button>
+          </Row>
+        </>
+      )}
+      {step === "ask" && (
+        <Confirm title="Revert all changes?" action="Revert" onNo={() => setStep(null)} onYes={() => void revert()}>
+          Every Windows setting that Raspberry X changed goes back to its old value, also the ones you changed in this app. Apps that were removed do not come back. You can install them from the Microsoft Store. The PC needs a restart.
+        </Confirm>
+      )}
+      {step === "done" && (
+        <Confirm title="Your old settings are back" action="Restart now" cancel="Later" onNo={again} onYes={() => { setStep(null); restart(); }}>
+          Restart your PC to finish.
+        </Confirm>
+      )}
+    </Card>
+  );
+}
+
+export function CompactCard() {
+  const { data, act, busy, wait } = usePart("compact");
+  return (
+    <Card title="Windows files">
+      {wait}
+      {data && (
+        <Row title="Compress Windows" text={busy ? "This can take 20 minutes. You can go on working." : "Saves about 2 GB. Good for small drives, but opening programs can take a little longer."}>
+          <Toggle label="Compress Windows" checked={data.on} disabled={busy !== ""} onChange={(on) => void act("set", { on }, on ? "Windows is compressed." : "Windows is not compressed any more.")} />
+        </Row>
+      )}
+    </Card>
+  );
+}
+
+export function SpatialCard() {
+  const { data, act, busy } = usePart("spatial");
+  if (!data?.available) return null;
+  return (
+    <Card title="Spatial sound">
+      <Row title="Windows Sonic for headphones" text="Sound comes from all around you. Only for headphones.">
+        <Toggle label="Windows Sonic for headphones" checked={data.on} disabled={busy !== ""} onChange={(on) => void act("set", { on })} />
+      </Row>
+    </Card>
+  );
+}
+
 export function RepairCard() {
   const change = useChange();
   const [busy, setBusy] = useState(false);
+  const { notify } = useStore();
+  const [counting, setCounting] = useState(false);
   const [ask, setAsk] = useState<"start" | "reset" | null>(null);
+  const counters = async () => {
+    setCounting(true);
+    await change("repair", "counters", {}, "The counters are repaired.");
+    setCounting(false);
+  };
   const repair = async () => {
     setBusy(true);
     await change("repair", "run", {}, "The Windows files are fine.");
@@ -677,6 +778,12 @@ export function RepairCard() {
     <Card title="Repair and recovery">
       <Row title="Repair Windows files" text={busy ? "Windows checks all of its files. This can take 20 minutes, you can go on working." : "Checks the files of Windows and replaces damaged ones."}>
         <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void repair()}>{busy ? "Repairing…" : "Repair"}</button>
+      </Row>
+      <Row title="Performance counters" text="Builds the counters again that Task Manager and other tools read. Helps when they show nothing.">
+        <button type="button" className="btn btn-secondary" disabled={counting} onClick={() => void counters()}>{counting ? "Repairing…" : "Repair"}</button>
+      </Row>
+      <Row title="All Windows settings" text="Puts a folder on your desktop with every page of the old Control Panel. Some call it God Mode.">
+        <button type="button" className="btn btn-secondary" onClick={() => void change("repair", "allSettings").then((a) => a && notify({ kind: "ok", text: "The folder is on your desktop." }))}>Create</button>
       </Row>
       <Row title="Recovery menu" text="Restarts the PC into the blue menu with Safe Mode, Startup Repair and more.">
         <button type="button" className="btn btn-secondary" onClick={() => setAsk("start")}>Restart</button>

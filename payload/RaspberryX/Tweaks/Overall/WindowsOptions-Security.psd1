@@ -58,7 +58,6 @@
             Default     = $true
             Windows     = $true
             OnlyWhenSet = $true
-            Restart     = 'signout'
             Warning     = 'SmartScreen warns you before you open an unknown or dangerous download. Without it a bad file opens at once.'
             Short       = 'Warns before unknown downloads open.'
             Description = 'Off removes the message "Windows protected your PC" for programs from the internet.'
