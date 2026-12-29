@@ -73,9 +73,8 @@
             Group       = 'Protection'
             Name        = 'Virus checks give way to other apps'
             Kind        = 'Toggle'
-            Default     = $false
+            Default     = $true
             Windows     = $false
-            OnlyWhenSet = $true
             Short       = 'Planned virus checks run with low priority.'
             Description = 'Games and programs come first while Microsoft Defender checks the PC.'
             OnText      = 'Virus checks give way.'
@@ -314,9 +313,8 @@
             Group       = 'Data'
             Name        = 'Old Media Player goes online'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Short       = 'The old player looks for covers and song names on the internet.'
             Description = 'Changes only Media Player (old). The new Media Player has its own settings.'
             OnText      = 'The old player looks things up.'

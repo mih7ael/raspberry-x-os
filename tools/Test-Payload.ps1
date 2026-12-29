@@ -224,9 +224,9 @@ function Invoke-PlanTest {
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Key -notmatch '^win\|' -or -not $_.Short -or -not $_.Description -or -not $_.Group -or -not $_.Name }).Count 0 ($Name + ' Windows options have short and full explanations')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Toggle' -and ($_.Value -isnot [bool]) }).Count 0 ($Name + ' toggle option values are booleans')
     Assert-Equal @($plan.WindowsOptions | Where-Object { $_.Kind -eq 'Choice' -and -not (@($_.Choices | ForEach-Object { $_.Value }) -contains [string]$_.Value) }).Count 0 ($Name + ' choice option values are valid')
-    Assert-Equal @($plan.OptionRegistry).Count 72 ($Name + ' option registry entry count')
+    Assert-Equal @($plan.OptionRegistry).Count 87 ($Name + ' option registry entry count')
     Assert-Equal @($plan.OptionRegistry | Where-Object { $_.Key -notmatch '^opt\|' -or $_.Note -notlike 'Windows option:*' }).Count 0 ($Name + ' option registry keys and notes')
-    Assert-Equal $plan.Counts.OptionRegistryPlanned 72 ($Name + ' option registry planned count')
+    Assert-Equal $plan.Counts.OptionRegistryPlanned 87 ($Name + ' option registry planned count')
     Assert-Equal @($plan.AppCatalog).Count 66 ($Name + ' app catalog count')
     Assert-Equal @($plan.Registry | Where-Object { -not $_.Key }).Count 0 ($Name + ' registry entries have keys')
     Assert-Equal @($plan.Services | Where-Object { -not $_.Key }).Count 0 ($Name + ' services have keys')
@@ -523,7 +523,7 @@ function Invoke-WindowsOptionsTest {
         Assert-Equal ($logText.Contains('[DRY-RUN] WALLPAPER set a plain black background')) $true 'Windows options: black background logged'
         Assert-Equal ($logText.Contains('[DRY-RUN] OPTION REG HKCU:\Software\Microsoft\GameBar :: AutoGameModeEnabled = 0')) $true 'Windows options: Game Mode registry log line'
         Assert-Equal ($logText.Contains('[DRY-RUN] VISUAL EFFECTS on')) $true 'Windows options: all visual effects follow the animations option'
-        Assert-Equal ($logText.Contains('Windows options planned: 72; failed: 0')) $true 'Windows options: planned count logged'
+        Assert-Equal ($logText.Contains('Windows options planned: 87; failed: 0')) $true 'Windows options: planned count logged'
     }
 
     $badPath = Join-Path $caseRoot 'options-bad.json'
@@ -1203,7 +1203,9 @@ Assert-Equal @($windowsOptionsDef.Options).Count 52 'main Windows options count'
 # The other files add options to the same groups. Import-PowerShellDataFile cannot read one file of this size.
 $allWindowsOptions = @($windowsOptionsDef.Options)
 $looksOff = @('snap', 'snapFlyout', 'snapBar', 'snapSuggest', 'snapGroups', 'taskbarBadges', 'navGallery', 'touchFeedback', 'dynamicLighting', 'signInBlur', 'frequentFolders', 'autocorrect', 'spellcheck', 'stickyKeysShortcut', 'filterKeysShortcut', 'toggleKeysShortcut', 'trayBell', 'menuShare', 'menuVersions', 'menuCast', 'menuCompat', 'edgeSwipe', 'startupSound', 'diagnostics', 'dataUsage', 'searchIndex')
-$alwaysWritten = @(@('nvidiaReports', 'securityIcon', 'altTabTabs', 'classicMenu', 'explorerOpenTo', 'storageSense') + $looksOff | ForEach-Object { "win|$_" })
+# User decision (30 December): what games do not need is off, also when it is new.
+$gamesFirst = @('lockScreen', 'fastStartup', 'sleepStudy', 'storeBackground', 'insiderService', 'diagnosticsHub', 'folderSizeTip', 'oldPlayerOnline', 'highContrastShortcut', 'defenderPriority')
+$alwaysWritten = @(@('nvidiaReports', 'securityIcon', 'altTabTabs', 'classicMenu', 'explorerOpenTo', 'storageSense') + $looksOff + $gamesFirst | ForEach-Object { "win|$_" })
 foreach ($optionFile in @(Get-ChildItem -LiteralPath $overallDir -Filter 'WindowsOptions-*.psd1')) {
     $moreOptions = @((Import-PowerShellDataFile -LiteralPath $optionFile.FullName).Options)
     # User decision: games come before other apps, and everything that is only for looks is off. These are written by every apply.
@@ -1280,10 +1282,14 @@ Assert-Equal ([bool]$updateChoices.manual.Warning -and [bool]$updateChoices.off.
 Assert-Equal ((@($updateChoices.manual.Registry | Where-Object { -not $_['Remove'] } | ForEach-Object { $_.Name })) -join ',') 'NoAutoUpdate' 'manual updates stop only the automatic ones'
 Assert-Equal ((@($updateChoices.off.Registry | ForEach-Object { '{0}={1}' -f $_.Name, $_.Value })) -join ',') 'NoAutoUpdate=1,UseWUServer=1,DoNotConnectToWindowsUpdateInternetLocations=1,DisableWindowsUpdateAccess=1,WUServer= ,WUStatusServer= ,UpdateServiceUrlAlternate= ' 'updates off uses the values of Microsoft'
 foreach ($choice in $updateOption.Choices) { Assert-Equal ((@($choice.Registry | ForEach-Object { $_.Path + $_.Name })) -join '|') ((@($updateChoices.auto.Registry | ForEach-Object { $_.Path + $_.Name })) -join '|') ('every update choice sets the same values: ' + $choice.Value) }
+foreach ($key in $gamesFirst) {
+    $option = @($allWindowsOptions | Where-Object { $_.Key -eq "win|$key" })[0]
+    Assert-Equal (-not $option.OnlyWhenSet -and [bool]$option.Default -eq ($key -eq 'defenderPriority')) $true ('every apply sets it for games: ' + $key)
+}
 # There are only the three main profiles (user decision).
 foreach ($gone in @('app\src-tauri\src\myprofiles.rs', 'app\src\pages\myprofiles.tsx')) { Assert-Equal (Test-Path -LiteralPath (Join-Path $root $gone)) $false ('custom profiles are gone: ' + $gone) }
 # The user can turn protection off. Raspberry X never does it by itself and always warns first.
-$moreProtection = @('networkProtection', 'folderProtection', 'defenderLoad', 'defenderPriority', 'firewallNotices', 'blockIncoming', 'healthReports' | ForEach-Object { "win|$_" })
+$moreProtection = @('networkProtection', 'folderProtection', 'defenderLoad', 'firewallNotices', 'blockIncoming', 'healthReports' | ForEach-Object { "win|$_" })
 foreach ($key in $moreProtection) {
     $option = @($allWindowsOptions | Where-Object { $_.Key -eq $key })[0]
     Assert-Equal ($option.Group -eq 'Protection' -and $option.OnlyWhenSet -and $option.Default -eq $option.Windows) $true ('extra protection keeps the value of Windows until the user changes it: ' + $key)
@@ -1291,19 +1297,19 @@ foreach ($key in $moreProtection) {
 # WarnOn: the warning comes when the user turns it on, so it must be off by default.
 foreach ($option in @($allWindowsOptions | Where-Object { $_.WarnOn })) { Assert-Equal ($option.Kind -eq 'Toggle' -and [bool]$option.Warning -and -not $option.Default -and -not $option.Windows -and $option.OnlyWhenSet) $true ('risky to turn on, so it is off by default: ' + $option.Key) }
 foreach ($optionFile in @('WindowsOptions-Control.psd1', 'WindowsOptions-Safety.psd1')) {
-    foreach ($option in (Import-PowerShellDataFile -LiteralPath (Join-Path $overallDir $optionFile)).Options) { Assert-Equal ($option.OnlyWhenSet -and ($option.Default -eq $option.Windows -or $option.Key -eq 'win|powerThrottling')) $true ('nothing changes until the user changes it: ' + $option.Key) }
+    foreach ($option in (Import-PowerShellDataFile -LiteralPath (Join-Path $overallDir $optionFile)).Options) { if ($option.Key -replace '^win\|' -in $gamesFirst) { continue }; Assert-Equal ($option.OnlyWhenSet -and ($option.Default -eq $option.Windows -or $option.Key -eq 'win|powerThrottling')) $true ('nothing changes until the user changes it: ' + $option.Key) }
 }
 Assert-Equal @($baseline.CommandsToRun | Where-Object { $_.Program -notin @('reg.exe', 'setx.exe') -and -not $_.Undo }).Count 0 'every command has a way back for Revert changes'
 Assert-Equal ($tweakerText.LastIndexOf('    Save-BeforeApply') -lt $tweakerText.LastIndexOf('        Clear-StartPinnedApps') -and $tweakerText.LastIndexOf('    Save-BeforeApply') -gt $tweakerText.IndexOf('# Before the first change.')) $true 'the old values are saved before the first change'
 Assert-Equal ($tweakerText.Contains("Global\RaspberryXTweaker") -and $tweakerText.Contains('if ($UnattendedApply -or $Revert -or $RepairTweaks) { Enter-OnlyRun }') -and (Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\lib.rs') -Raw).Contains('"Global\\RaspberryXTweaker\0"')) $true 'only one run changes Windows at a time, app and tweaker use the same lock'
 Assert-Equal ($tweakerText.Contains("'Config\before.json'") -and $tweakerText.Contains('if ($Revert) { Invoke-Revert }')) $true 'Revert changes uses the saved values'
-$protectionOptions = @($allWindowsOptions | Where-Object { $_.Group -eq 'Protection' -and $_.Key -notin $moreProtection })
+$protectionOptions = @($allWindowsOptions | Where-Object { $_.Group -eq 'Protection' -and $_.Key -notin (@($moreProtection) + 'win|defenderPriority') })
 Assert-Equal $protectionOptions.Count 9 'protection option count'
 foreach ($option in $protectionOptions) {
     Assert-Equal ($option.OnlyWhenSet -and $option.Default -and $option.Windows -and [bool]$option.Warning) $true ('protection stays on by default and warns first: ' + $option.Key)
 }
 # Everything can be turned off, but Raspberry X never turns off the network or a service people need by itself.
-foreach ($key in @('win|wifi', 'win|bluetooth', 'win|networkDiscovery', 'win|fileSharing', 'win|networkFolders', 'win|netbios', 'win|localNames', 'win|ipSix', 'win|preload', 'win|nvidiaContainer', 'win|compatEngine', 'win|faultHeap', 'win|shortNames', 'win|restorePoints', 'win|lockScreen')) {
+foreach ($key in @('win|wifi', 'win|bluetooth', 'win|networkDiscovery', 'win|fileSharing', 'win|networkFolders', 'win|netbios', 'win|localNames', 'win|ipSix', 'win|preload', 'win|nvidiaContainer', 'win|compatEngine', 'win|faultHeap', 'win|shortNames', 'win|restorePoints')) {
     $option = @($allWindowsOptions | Where-Object { $_.Key -eq $key })[0]
     Assert-Equal ($option.OnlyWhenSet -and $option.Default -and $option.Windows) $true ('stays on until the user turns it off: ' + $key)
 }

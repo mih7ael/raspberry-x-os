@@ -6098,7 +6098,7 @@
                          "short":  "Counts how big a folder is when the mouse rests on it.",
                          "description":  "Part of the pop-up descriptions. Off is faster for folders with very many files or on a network drive.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -6323,7 +6323,7 @@
                          "short":  "Left Alt + left Shift + Print Screen turns high contrast on.",
                          "description":  "Changes only the shortcut. You can still turn on contrast themes in Windows Settings.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -6474,7 +6474,7 @@
                          "short":  "Windows writes down what used power during sleep.",
                          "description":  "Off means less writing on the drive. The command powercfg /sleepstudy then has nothing to show.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -6487,7 +6487,7 @@
                          "short":  "Apps from the Store may work while they are closed.",
                          "description":  "Off stops it for every account of this PC. Messages, alarms and mails of Store apps then come only while the app is open.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -6526,7 +6526,7 @@
                          "short":  "Needed only for test versions of Windows.",
                          "description":  "Off stops the service. You cannot join the Windows Insider Program then.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -6539,7 +6539,7 @@
                          "short":  "Collects data for programmers who use Visual Studio.",
                          "description":  "Most people never need it.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -7933,7 +7933,7 @@
                          "short":  "The picture before you sign in.",
                          "description":  "Uses the policy \"Do not display the lock screen\" of Microsoft. Off shows the password field at once. Your password stays.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -8185,7 +8185,7 @@
                          "short":  "Planned virus checks run with low priority.",
                          "description":  "Games and programs come first while Microsoft Defender checks the PC.",
                          "kind":  "Toggle",
-                         "default":  "Off",
+                         "default":  "On",
                          "choices":  [
 
                                      ],
@@ -8343,7 +8343,7 @@
                          "short":  "The old player looks for covers and song names on the internet.",
                          "description":  "Changes only Media Player (old). The new Media Player has its own settings.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],
@@ -8859,7 +8859,7 @@
                          "short":  "Start faster after a shutdown. Needs hibernation, which the profiles turn off on desktop PCs.",
                          "description":  "Sets HiberbootEnabled for this PC. Fast startup saves part of Windows to the drive when you shut down.",
                          "kind":  "Toggle",
-                         "default":  "On",
+                         "default":  "Off",
                          "choices":  [
 
                                      ],

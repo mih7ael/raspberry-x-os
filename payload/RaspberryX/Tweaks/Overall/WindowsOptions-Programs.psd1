@@ -294,9 +294,8 @@
             Group       = 'Power'
             Name        = 'Lock screen'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Short       = 'The picture before you sign in.'
             Description = 'Uses the policy "Do not display the lock screen" of Microsoft. Off shows the password field at once. Your password stays.'
             OnText      = 'The picture is shown first.'

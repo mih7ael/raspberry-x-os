@@ -28,9 +28,8 @@
             Group       = 'Explorer'
             Name        = 'Folder size in descriptions'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Restart     = 'explorer'
             Short       = 'Counts how big a folder is when the mouse rests on it.'
             Description = 'Part of the pop-up descriptions. Off is faster for folders with very many files or on a network drive.'
@@ -337,9 +336,8 @@
             Group       = 'Accessibility'
             Name        = 'High contrast shortcut'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Restart     = 'signout'
             Short       = 'Left Alt + left Shift + Print Screen turns high contrast on.'
             Description = 'Changes only the shortcut. You can still turn on contrast themes in Windows Settings.'
@@ -530,9 +528,8 @@
             Group       = 'Performance'
             Name        = 'Sleep reports'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Restart     = 'restart'
             Short       = 'Windows writes down what used power during sleep.'
             Description = 'Off means less writing on the drive. The command powercfg /sleepstudy then has nothing to show.'
@@ -556,9 +553,8 @@
             Group       = 'Performance'
             Name        = 'Store apps in the background'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Restart     = 'signout'
             Short       = 'Apps from the Store may work while they are closed.'
             Description = 'Off stops it for every account of this PC. Messages, alarms and mails of Store apps then come only while the app is open.'
@@ -617,9 +613,8 @@
             Group       = 'Performance'
             Name        = 'Windows Insider service'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Short       = 'Needed only for test versions of Windows.'
             Description = 'Off stops the service. You cannot join the Windows Insider Program then.'
             OnText      = 'The service can start.'
@@ -636,9 +631,8 @@
             Group       = 'Performance'
             Name        = 'Diagnostics Hub service'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Short       = 'Collects data for programmers who use Visual Studio.'
             Description = 'Most people never need it.'
             OnText      = 'The service can start.'

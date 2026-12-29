@@ -113,7 +113,7 @@ How files and folders are shown.
 | **Frequent folders in Home** | Show folders you use often in File Explorer Home. | Off |
 | **Full path in the title bar** | Show the whole folder path in the File Explorer title bar. | Off |
 | **Pop-up descriptions** | A small text when the mouse rests on a file or folder. | On |
-| **Folder size in descriptions** | Counts how big a folder is when the mouse rests on it. | On |
+| **Folder size in descriptions** | Counts how big a folder is when the mouse rests on it. | Off |
 | **Network in the side list** | Other PCs and shared folders in your network. | On |
 | **Libraries in the side list** | Collections of folders, known from Windows 7. | Off |
 | **Compressed files in color** | Compressed files get blue names and encrypted files green ones. | Off |
@@ -240,7 +240,7 @@ Text size, scrollbars and keyboard help.
 | --- | --- | --- |
 | **Lock Sticky Keys** | Pressing Shift, Ctrl or Alt twice keeps the key down. | On |
 | **Show sounds on the screen** | A flash when Windows plays a warning sound. | Off |
-| **High contrast shortcut** | Left Alt + left Shift + Print Screen turns high contrast on. | On |
+| **High contrast shortcut** | Left Alt + left Shift + Print Screen turns high contrast on. | Off |
 | **Narrator shortcut** | Windows + Ctrl + Enter starts the voice that reads the screen. | On |
 | **Text size** | Bigger text in Windows and apps, without changing the resolution. | 100% |
 | **Always show scrollbars** | Keep scrollbars visible in Windows apps. | Off |
@@ -295,8 +295,8 @@ How Windows shuts down and starts.
 | **Brightness follows the picture** | The screen gets darker with dark pictures to save battery. | On battery |
 | **Close apps without asking** ⚠️ | Shutting down closes every app at once. | Off |
 | **Wait less for services** ⚠️ | Windows gives its services 2 seconds to stop and not 5. | Off |
-| **Lock screen** | The picture before you sign in. | On |
-| **Fast startup** | Start faster after a shutdown. Needs hibernation, which the profiles turn off on desktop PCs. | On |
+| **Lock screen** | The picture before you sign in. | Off |
+| **Fast startup** | Start faster after a shutdown. Needs hibernation, which the profiles turn off on desktop PCs. | Off |
 
 ## Sound behavior
 
@@ -337,7 +337,7 @@ What this PC sends and shares.
 | **NVIDIA reports** | What the NVIDIA driver sends to NVIDIA. | Off |
 | **Nearby sharing** | Send files to PCs near you. | Off |
 | **Remote Desktop** ⚠️ | Use this PC from another PC. | Off |
-| **Old Media Player goes online** | The old player looks for covers and song names on the internet. | On |
+| **Old Media Player goes online** | The old player looks for covers and song names on the internet. | Off |
 | **Microsoft accounts** ⚠️ | You can add a Microsoft account to Windows. | On |
 
 ## Protection
@@ -353,7 +353,7 @@ Defender and other protection of Windows.
 | **Block dangerous websites everywhere** | Microsoft Defender stops every program from opening known dangerous addresses. | Off |
 | **Protect my folders from ransomware** ⚠️ | Only known programs may change your documents and pictures. | Off |
 | **Processor use of virus checks** | How much of the processor a planned virus check may use. | Windows default |
-| **Virus checks give way to other apps** | Planned virus checks run with low priority. | Off |
+| **Virus checks give way to other apps** | Planned virus checks run with low priority. | On |
 | **Firewall messages** | Windows asks when a new program wants to accept connections. | On |
 | **Block all incoming connections** ⚠️ | The firewall also blocks the programs you allowed. | Off |
 | **Health page in Windows Security** | The page "Device performance and health". | On |
@@ -385,12 +385,12 @@ What runs in the background and what apps may use.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| **Sleep reports** | Windows writes down what used power during sleep. | On |
-| **Store apps in the background** | Apps from the Store may work while they are closed. | On |
+| **Sleep reports** | Windows writes down what used power during sleep. | Off |
+| **Store apps in the background** | Apps from the Store may work while they are closed. | Off |
 | **Slow down background apps** | Windows gives apps in the background less power. | Off |
 | **Pause desktop apps during sleep** ⚠️ | A driver that stops programs while a laptop sleeps. | On |
-| **Windows Insider service** | Needed only for test versions of Windows. | On |
-| **Diagnostics Hub service** | Collects data for programmers who use Visual Studio. | On |
+| **Windows Insider service** | Needed only for test versions of Windows. | Off |
+| **Diagnostics Hub service** | Collects data for programmers who use Visual Studio. | Off |
 | **Load apps in advance** | Windows keeps apps you use often ready in memory (SysMain). | On |
 | **Search index** | Finds files fast. Runs in the background. | Off |
 | **Precise timer for all programs** | For tools that ask Windows for a more exact timer. | Off |

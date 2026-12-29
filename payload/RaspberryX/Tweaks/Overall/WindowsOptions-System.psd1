@@ -561,9 +561,8 @@
             Group       = 'Power'
             Name        = 'Fast startup'
             Kind        = 'Toggle'
-            Default     = $true
+            Default     = $false
             Windows     = $true
-            OnlyWhenSet = $true
             Short       = 'Start faster after a shutdown. Needs hibernation, which the profiles turn off on desktop PCs.'
             Description = 'Sets HiberbootEnabled for this PC. Fast startup saves part of Windows to the drive when you shut down.'
             OnText      = 'Fast startup is on when hibernation is available.'
