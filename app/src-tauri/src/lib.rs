@@ -916,6 +916,26 @@ fn preview_plan_blocking(
     host_plan(root, profile, &options)
 }
 
+/// An apply goes on without the app when the app closes or crashes. A new one waits for its end, else both change the same things.
+/// The lock belongs to `Enter-OnlyRun` in `Tweaker.ps1`. False: the other one is still not finished.
+fn wait_for_other_run() -> bool {
+    use windows_sys::Win32::Foundation::{CloseHandle, WAIT_TIMEOUT};
+    use windows_sys::Win32::System::Threading::{CreateMutexW, ReleaseMutex, WaitForSingleObject};
+    let name: Vec<u16> = "Global\\RaspberryXTweaker\0".encode_utf16().collect();
+    unsafe {
+        let lock = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
+        if lock.is_null() {
+            return true;
+        }
+        let free = WaitForSingleObject(lock, 20 * 60 * 1000) != WAIT_TIMEOUT;
+        if free {
+            ReleaseMutex(lock);
+        }
+        CloseHandle(lock);
+        free
+    }
+}
+
 fn apply_profile_blocking(
     root: &Path,
     profile: &str,
@@ -987,6 +1007,9 @@ fn apply_profile_blocking(
     fs::create_dir_all(&config_dir).map_err(|e| format!("Could not create config folder: {}", e))?;
     fs::create_dir_all(&log_dir).map_err(|e| format!("Could not create log folder: {}", e))?;
     let _turn = OPTIONS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if !wait_for_other_run() {
+        return Ok(json!({ "ok": false, "exitCode": -1, "message": "The tweaks are still being applied from before. Restart your PC and try again." }));
+    }
     // The apply changes settings itself. They are not choices of the user.
     let _ = fs::remove_file(seen_file(root));
     tweakcheck::forget(root);

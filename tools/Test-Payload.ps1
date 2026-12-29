@@ -1295,6 +1295,7 @@ foreach ($optionFile in @('WindowsOptions-Control.psd1', 'WindowsOptions-Safety.
 }
 Assert-Equal @($baseline.CommandsToRun | Where-Object { $_.Program -notin @('reg.exe', 'setx.exe') -and -not $_.Undo }).Count 0 'every command has a way back for Revert changes'
 Assert-Equal ($tweakerText.LastIndexOf('    Save-BeforeApply') -lt $tweakerText.LastIndexOf('        Clear-StartPinnedApps') -and $tweakerText.LastIndexOf('    Save-BeforeApply') -gt $tweakerText.IndexOf('# Before the first change.')) $true 'the old values are saved before the first change'
+Assert-Equal ($tweakerText.Contains("Global\RaspberryXTweaker") -and $tweakerText.Contains('if ($UnattendedApply -or $Revert -or $RepairTweaks) { Enter-OnlyRun }') -and (Get-Content -LiteralPath (Join-Path $root 'app\src-tauri\src\lib.rs') -Raw).Contains('"Global\\RaspberryXTweaker\0"')) $true 'only one run changes Windows at a time, app and tweaker use the same lock'
 Assert-Equal ($tweakerText.Contains("'Config\before.json'") -and $tweakerText.Contains('if ($Revert) { Invoke-Revert }')) $true 'Revert changes uses the saved values'
 $protectionOptions = @($allWindowsOptions | Where-Object { $_.Group -eq 'Protection' -and $_.Key -notin $moreProtection })
 Assert-Equal $protectionOptions.Count 9 'protection option count'

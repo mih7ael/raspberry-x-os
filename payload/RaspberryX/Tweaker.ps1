@@ -477,6 +477,22 @@ function Add-BeforeEntries {
     Close-RegistryNow
 }
 
+# Only one run may change Windows at a time, on the whole PC. When the app closes or crashes, its run goes on without it.
+# Windows frees the lock when the process ends. The app looks at the same name (wait_for_other_run in lib.rs).
+function Enter-OnlyRun {
+    if ($script:IsDryRun -or $script:OnlyRun) { return }
+    try { $script:OnlyRun = New-Object System.Threading.Mutex($false, 'Global\RaspberryXTweaker') }
+    catch { Write-Log ('No lock for this run: ' + $_.Exception.Message) 'WARN'; return }
+    try {
+        if ($script:OnlyRun.WaitOne(0)) { return }
+        Write-Log 'Another run is still changing Windows. This one starts after it.' 'STEP'
+        Save-LogBuffer
+        if ($script:OnlyRun.WaitOne([TimeSpan]::FromMinutes(20))) { return }
+    }
+    catch [System.Threading.AbandonedMutexException] { return }
+    throw 'Another run is still changing Windows. Nothing was changed. Restart the PC and try again.'
+}
+
 function Save-BeforeApply {
     # Everything that a profile changes, right before it does.
     if ($script:IsDryRun) { return }
@@ -3025,6 +3041,7 @@ try {
         Invoke-OptionsServer
         exit 0
     }
+    if ($UnattendedApply -or $Revert -or $RepairTweaks) { Enter-OnlyRun }
     if ($OptionsReport -or $ApplyOptions -or $InstallPowerPlan -or $CheckTweaks -or $RepairTweaks -or $RemoveApps -or $Revert) {
         if ($Revert) { Invoke-Revert }
         elseif ($RemoveApps) { Invoke-SetupAppRemoval }
@@ -3082,6 +3099,7 @@ try {
         Write-Ui ''
     }
 
+    Enter-OnlyRun
     # Before the first change. The functions below write to Windows.
     Save-BeforeApply
     if (-not $AfterUpdate) {

@@ -32,6 +32,8 @@ A **setting** changes at once when you click it. If it needs a restart or a new 
 
 If you turn off a tweak that already ran, it is left out the next time. Its old value does not come back by itself. **Revert changes** under **System** > **This PC** brings back all old values at once.
 
+If the app closes while it applies a profile, the tweaks still finish in the background. Open the app and apply again: it waits until the first one is done, so two never run at the same time.
+
 ## Get apps
 
 **Apps > Get apps** installs these with one click:
