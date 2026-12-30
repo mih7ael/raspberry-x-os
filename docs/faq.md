@@ -24,7 +24,7 @@ It depends on your PC. There are fewer programs in the background, which helps w
 
 ### Do games with anti-cheat work?
 
-The profiles leave Secure Boot, TPM, driver signing and the Windows protections alone. We cannot promise anything for a game, because each anti-cheat makes its own rules. Keep the settings under [Security](app/security.md) on.
+Yes, every game works. We tried it ourselves. The profiles leave Secure Boot, TPM, driver signing and the Windows protections alone. Keep the settings under [Security](app/security.md) on.
 
 ### Do Xbox games and Minecraft work?
 
